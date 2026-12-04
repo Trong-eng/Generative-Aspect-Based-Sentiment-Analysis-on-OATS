@@ -1,0 +1,171 @@
+{
+  "dev_rows": 916,
+  "dev_reviews": 185,
+  "conditions": {
+    "A": {
+      "tp": 146,
+      "fp": 692,
+      "fn": 661,
+      "precision": 0.17422434367541767,
+      "recall": 0.1809169764560099,
+      "f1": 0.17750759878419453,
+      "aspect_sentiment_f1": 0.3890577507598785,
+      "empty_gold_fp": 165,
+      "paired_dev_review_bootstrap_delta_f1_95pct": [
+        0.0,
+        0.0
+      ]
+    },
+    "B": {
+      "tp": 152,
+      "fp": 531,
+      "fn": 655,
+      "precision": 0.2225475841874085,
+      "recall": 0.18835192069392812,
+      "f1": 0.2040268456375839,
+      "aspect_sentiment_f1": 0.39731543624161075,
+      "empty_gold_fp": 125,
+      "paired_dev_review_bootstrap_delta_f1_95pct": [
+        0.003020625835133306,
+        0.05004637380169899
+      ]
+    },
+    "C": {
+      "tp": 145,
+      "fp": 606,
+      "fn": 662,
+      "precision": 0.19307589880159787,
+      "recall": 0.17967781908302355,
+      "f1": 0.18613607188703465,
+      "aspect_sentiment_f1": 0.37612323491655975,
+      "empty_gold_fp": 144,
+      "paired_dev_review_bootstrap_delta_f1_95pct": [
+        -0.008600951997924565,
+        0.02594819040411592
+      ]
+    },
+    "D": {
+      "tp": 177,
+      "fp": 1049,
+      "fn": 630,
+      "precision": 0.14437194127243066,
+      "recall": 0.21933085501858737,
+      "f1": 0.17412690605017214,
+      "aspect_sentiment_f1": 0.35907525823905556,
+      "empty_gold_fp": 314,
+      "paired_dev_review_bootstrap_delta_f1_95pct": [
+        -0.02622576575865118,
+        0.020134317776143572
+      ]
+    },
+    "A+source-filter": {
+      "tp": 146,
+      "fp": 593,
+      "fn": 661,
+      "precision": 0.1975642760487145,
+      "recall": 0.1809169764560099,
+      "f1": 0.1888745148771022,
+      "aspect_sentiment_f1": 0.3596377749029755,
+      "empty_gold_fp": 149,
+      "paired_dev_review_bootstrap_delta_f1_95pct": [
+        0.008667640484036315,
+        0.01436494232808118
+      ]
+    }
+  },
+  "run_metadata": {
+    "A": {
+      "steps": 240,
+      "train_examples_seen_by_domain": {
+        "coursera": 1920
+      },
+      "training_seconds": 92.28998945799685,
+      "evaluation_seconds": 18.822243167000124,
+      "generation_without_eos_at_cap": 5
+    },
+    "B": {
+      "steps": 240,
+      "train_examples_seen_by_domain": {
+        "coursera": 1920
+      },
+      "training_seconds": 82.04292474999966,
+      "evaluation_seconds": 12.501401667002938,
+      "generation_without_eos_at_cap": 1
+    },
+    "C": {
+      "steps": 240,
+      "train_examples_seen_by_domain": {
+        "coursera": 1920
+      },
+      "training_seconds": 84.79282820899971,
+      "evaluation_seconds": 15.758154917006323,
+      "generation_without_eos_at_cap": 4
+    },
+    "D": {
+      "steps": 240,
+      "train_examples_seen_by_domain": {
+        "coursera": 960,
+        "amazon_ff": 480,
+        "hotels": 480
+      },
+      "training_seconds": 86.01083204200404,
+      "evaluation_seconds": 22.107131917000515,
+      "generation_without_eos_at_cap": 20
+    }
+  },
+  "sensitivity_excluding_dev_texts_matching_corrected_train_rows": {
+    "removed_rows": 7,
+    "conditions": {
+      "A": {
+        "tp": 139,
+        "fp": 692,
+        "fn": 661,
+        "precision": 0.16726835138387486,
+        "recall": 0.17375,
+        "f1": 0.17044757817290007,
+        "aspect_sentiment_f1": 0.3838136112814224,
+        "empty_gold_fp": 165
+      },
+      "B": {
+        "tp": 146,
+        "fp": 531,
+        "fn": 654,
+        "precision": 0.21565731166912852,
+        "recall": 0.1825,
+        "f1": 0.1976980365605958,
+        "aspect_sentiment_f1": 0.39268788083953954,
+        "empty_gold_fp": 125
+      },
+      "C": {
+        "tp": 139,
+        "fp": 606,
+        "fn": 661,
+        "precision": 0.1865771812080537,
+        "recall": 0.17375,
+        "f1": 0.17993527508090615,
+        "aspect_sentiment_f1": 0.3715210355987055,
+        "empty_gold_fp": 144
+      },
+      "D": {
+        "tp": 170,
+        "fp": 1049,
+        "fn": 630,
+        "precision": 0.13945857260049221,
+        "recall": 0.2125,
+        "f1": 0.16840019811788015,
+        "aspect_sentiment_f1": 0.3546310054482417,
+        "empty_gold_fp": 314
+      },
+      "A+source-filter": {
+        "tp": 139,
+        "fp": 593,
+        "fn": 661,
+        "precision": 0.18989071038251365,
+        "recall": 0.17375,
+        "f1": 0.18146214099216706,
+        "aspect_sentiment_f1": 0.35378590078328986,
+        "empty_gold_fp": 149
+      }
+    }
+  }
+}
