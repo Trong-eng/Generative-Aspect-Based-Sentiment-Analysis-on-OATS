@@ -1,0 +1,112 @@
+{
+  "dev_rows": 987,
+  "dev_reviews": 184,
+  "conditions": {
+    "A": {
+      "tp": 313,
+      "fp": 918,
+      "fn": 826,
+      "precision": 0.25426482534524775,
+      "recall": 0.27480245829675154,
+      "f1": 0.2641350210970464,
+      "aspect_sentiment_f1": 0.5088607594936709,
+      "empty_gold_fp": 17,
+      "paired_dev_review_bootstrap_delta_f1_95pct": [
+        0.0,
+        0.0
+      ]
+    },
+    "B": {
+      "tp": 320,
+      "fp": 857,
+      "fn": 819,
+      "precision": 0.27187765505522515,
+      "recall": 0.28094820017559263,
+      "f1": 0.27633851468048354,
+      "aspect_sentiment_f1": 0.513816925734024,
+      "empty_gold_fp": 12,
+      "paired_dev_review_bootstrap_delta_f1_95pct": [
+        -0.0068532403726633785,
+        0.03172865078911743
+      ]
+    }
+  },
+  "run_metadata": {
+    "A": {
+      "steps": 240,
+      "train_examples_seen_by_domain": {
+        "hotels": 1920
+      },
+      "training_seconds": 97.09336329199141,
+      "evaluation_seconds": 28.55067174998112,
+      "generation_without_eos_at_cap": 19,
+      "arm": "baseline",
+      "base_revision": "df1b051c49625cf57a3d0d8d3863ed4d13564fe4",
+      "checkpoint_sha256": "d90affd4a3aea024f4a734fcbbfe313b71b9b6baef14ff712beb71d2c0de1cd0",
+      "train_quadruples_seen": 2225,
+      "unique_train_examples_seen_by_domain": {
+        "hotels": 1920
+      }
+    },
+    "B": {
+      "steps": 240,
+      "train_examples_seen_by_domain": {
+        "hotels": 1920
+      },
+      "training_seconds": 88.39237458299613,
+      "evaluation_seconds": 22.134038458985742,
+      "generation_without_eos_at_cap": 25,
+      "arm": "corrected",
+      "base_revision": "df1b051c49625cf57a3d0d8d3863ed4d13564fe4",
+      "checkpoint_sha256": "b857daf5a694f59015e00c36a553e0ac6113b2e389b9bd1f13b951c4066da71f",
+      "train_quadruples_seen": 2282,
+      "unique_train_examples_seen_by_domain": {
+        "hotels": 1920
+      }
+    }
+  },
+  "sensitivity_excluding_dev_texts_matching_corrected_train_rows": {
+    "removed_rows": 3,
+    "conditions": {
+      "A": {
+        "tp": 310,
+        "fp": 918,
+        "fn": 826,
+        "precision": 0.252442996742671,
+        "recall": 0.272887323943662,
+        "f1": 0.26226734348561764,
+        "aspect_sentiment_f1": 0.5076142131979695,
+        "empty_gold_fp": 17
+      },
+      "B": {
+        "tp": 317,
+        "fp": 857,
+        "fn": 819,
+        "precision": 0.27001703577512776,
+        "recall": 0.2790492957746479,
+        "f1": 0.2744588744588744,
+        "aspect_sentiment_f1": 0.5125541125541125,
+        "empty_gold_fp": 12
+      }
+    }
+  },
+  "domain": "hotels",
+  "seed": 42,
+  "corrected_train_sentences": 45,
+  "corrected_train_reviews": 41,
+  "source_sha256": "fec1c10833f93fdfc499fe57aab621ab376477b980ca16f0db3e55218aa80c65",
+  "correction_manifest_sha256": "7b6ac86c37c50fb2844325514b9b5d9eab63679548c07f2298cf8896c2014c43",
+  "train_order_sha256": "49af66184319da4fa38089a4e7a9a785ee27b35709fed86558eb099d7075a334",
+  "predictions_sha256": {
+    "baseline": "5b177af4f8f5bba8be06ff7318dbd83d7608b0f2332c97635fab1d04924aab8c",
+    "corrected": "54b9978eb3db81add4a3b000be9d99c7ed3e109981911b755f17ff1126c00ca0"
+  },
+  "corrected_minus_baseline": {
+    "tp": 7,
+    "fp": -61,
+    "fn": -7,
+    "precision": 0.017612829709977407,
+    "recall": 0.006145741878841093,
+    "f1": 0.012203493583437142
+  }
+}

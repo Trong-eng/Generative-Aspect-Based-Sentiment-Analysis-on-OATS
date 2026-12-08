@@ -32,6 +32,8 @@ Nhóm có thể xác nhận lại 45 nhãn rồi chuyển thí nghiệm baseline
 
 Nhóm dừng hướng trộn dữ liệu Amazon, Coursera và Hotels, kể cả đề xuất khởi động đa domain ngày 2026-12-05. Các lượt mới trên Coursera so sánh baseline, bổ sung nhãn train và học vị trí cụm từ. Kết quả bốn lượt ngày 2026-12-05 được lưu trong [bảng pilot](../../experiments/core/pilot_results.json). Có thể tái chạy thiết kế lịch sử tại commit `7175c6f`.
 
+Cũng trong ngày 2026-12-08, nhóm áp dụng cách rà soát nhãn train cho Amazon Fine Foods và Hotels. Mỗi domain được huấn luyện và đánh giá riêng. [Đối chiếu hai cặp baseline và bản sửa](2026-12-08-domain-label-audit.md)
+
 ## Chạy ba cấu hình Coursera
 
 Lượt ngày 2026-12-04 đến 2026-12-05 dùng Python 3.12.5, PyTorch 2.12.0, Transformers 5.23.0, Tokenizers 0.23.3 và NumPy 1.26.4. Checkpoint gốc là `google-t5/t5-small` tại revision `df1b051c49625cf57a3d0d8d3863ed4d13564fe4`. Các trọng số được lưu riêng tại `artifacts/core_experiments/t5-small`. Smoke test riêng với Transformers 4.57.6 chạy một bước trên CPU.
