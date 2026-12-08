@@ -26,7 +26,7 @@ def digest(value):
     return hashlib.sha256(payload.encode("utf-8")).hexdigest()
 
 
-def arm_provenance(path, arm, domain, train, final_rows, source_hash):
+def arm_provenance(path, arm, domain, train, final_rows, source_hash, legacy_baseline_hash=None):
     meta = read_json(path / "metadata.json")
     fingerprints = meta["source_fingerprints"]
     if (meta["arm"] != arm or set(fingerprints) != {domain} or fingerprints[domain]["sha256"] != source_hash
@@ -50,13 +50,19 @@ def arm_provenance(path, arm, domain, train, final_rows, source_hash):
         learned_rows = apply_corrections(train, snapshot, domain=domain)
         if learned_rows != final_rows:
             raise ValueError(f"Checkpoint was trained on different corrections: {path}")
+        changed = sum(a["quadruples"] != b["quadruples"] for a, b in zip(train, final_rows, strict=True))
+        if meta["corrected_training_sentences_applied"] != changed:
+            raise ValueError(f"Checkpoint training log has a different number of edits: {path}")
     if arm == "baseline" and meta["corrected_training_sentences_applied"] != 0:
         raise ValueError(f"Baseline received corrected labels: {path}")
     train_by_id = {identity(row): row for row in learned_rows}
     if not set(ordered_ids) <= train_by_id.keys():
         raise ValueError(f"Training schedule includes non-train rows: {path}")
     checkpoint_hash = sha256_file(path / "checkpoint" / "model.safetensors")
-    if "checkpoint_sha256" in meta and checkpoint_hash != meta["checkpoint_sha256"]:
+    expected_hash = meta.get("checkpoint_sha256")
+    if expected_hash is None and arm == "baseline":
+        expected_hash = legacy_baseline_hash
+    if checkpoint_hash != expected_hash:
         raise ValueError(f"Checkpoint weights hash mismatch: {path}")
     return meta, ordered_ids, {
         "checkpoint_sha256": checkpoint_hash, "train_order_sha256": meta["train_order_sha256"],
@@ -71,6 +77,7 @@ def main():
     parser.add_argument("--baseline", required=True, type=Path, help="baseline arm directory")
     parser.add_argument("--corrected", required=True, type=Path, help="corrected arm directory")
     parser.add_argument("--corrections", required=True, type=Path, help="frozen final train manifest")
+    parser.add_argument("--legacy-baseline-sha256", help="pinned hash for an archived baseline missing this field")
     parser.add_argument("--output", required=True, type=Path, help="new directory for paired test outputs")
     parser.add_argument("--device", choices=("mps", "cuda", "cpu"), default="mps")
     args = parser.parse_args()
@@ -86,14 +93,15 @@ def main():
     paths = {"baseline": args.baseline, "corrected": args.corrected}
     provenance = {}
     for arm, path in paths.items():
-        meta, ids, provenance[arm] = arm_provenance(path, arm, args.domain, train, final_rows, source_hash)
+        meta, ids, provenance[arm] = arm_provenance(path, arm, args.domain, train, final_rows, source_hash,
+                                                   args.legacy_baseline_sha256)
         if not edits.issubset(ids):
             raise ValueError(f"Training schedule omits final edits: {path}")
         if arm == "baseline":
             shared_ids, shared_settings = ids, {key: meta[key] for key in settings}
         elif ids != shared_ids or any(meta[key] != shared_settings[key] for key in settings):
             raise ValueError("Training order or settings differ across arms")
-    for filename in ("tokenizer.json", "tokenizer_config.json", "generation_config.json"):
+    for filename in ("config.json", "tokenizer.json", "tokenizer_config.json", "generation_config.json"):
         if sha256_file(args.baseline / "checkpoint" / filename) != sha256_file(args.corrected / "checkpoint" / filename):
             raise ValueError(f"Checkpoints disagree on {filename}")
 
