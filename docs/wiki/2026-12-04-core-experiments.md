@@ -54,3 +54,5 @@ Ngày 2026-12-04, pilot dùng AdamW, learning rate `5e-4`, greedy decoding và t
 Ngày 2026-12-05, nhóm khôi phục và đối chiếu byte theo SHA-256 của manifest mà pilot đã đọc. Một sửa đổi câu chữ trong phần lý do xuất hiện sau khi lượt chạy bắt đầu. Cả hai bản tạo ra cùng nhãn trên 7.175 câu train. Runner trong nhánh pilot lưu bản sao đúng byte của manifest vào mỗi thư mục kết quả để lần sau có thể kiểm tra lại trực tiếp. [Mã lưu manifest](../../experiments/core/annotation.py)
 
 [Quay về mục lục](index.md)
+
+Ngày 2026-12-08, hai ranh giới cụm opinion trong 45 câu train Coursera được duyệt lại và chỉnh sửa cho lượt đánh giá cuối. [Bản nhãn cuối và đối chứng trên test](2026-12-08-final-test.md)

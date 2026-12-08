@@ -57,3 +57,5 @@ done
 ```
 
 [Quay về mục lục](index.md)
+
+Ngày 2026-12-08, nhóm tiếp tục duyệt 135 câu của ba domain, chốt phiên bản nhãn mới và đánh giá các cặp mô hình trên test. Số dev phía trên thuộc phiên bản nhãn thí điểm. [Bản nhãn cuối và đối chứng trên test](2026-12-08-final-test.md)
