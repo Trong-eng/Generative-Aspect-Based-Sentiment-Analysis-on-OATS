@@ -1,0 +1,992 @@
+{
+  "domain": "coursera",
+  "split": "clean_split",
+  "split_seed": 42,
+  "partition": "train",
+  "source_project_commit": "1789d28cdf99c9950cdf4eacd93b18d8fd6375dc",
+  "source_dataset_commit": "2089631462f06fc0d0ac07186fa65236e19784ce",
+  "review_status": "final_ai_adjudicated",
+  "review_method": "An AI reviewer adjudicated all 45 provisional Coursera candidate edits using the source training sentences, their neighboring review context and comparable annotated training sentences. The review checked the explicit or implicit target and opinion, aspect, polarity, span boundaries and completeness of each proposed correction. This is a train-only AI adjudication without human sign-off.",
+  "train_rows_sha256": "e65d458444dcd8e4ca69ffab2842b99e37eb04c3a226747252a27eb7a7850c7e",
+  "corrections": [
+    {
+      "review_id": "168",
+      "sentence_id": "168: 4",
+      "text": "I highly recommend this course for beginners .",
+      "expected_quadruples": [],
+      "corrected_quadruples": [
+        {
+          "target": "course",
+          "aspect": "course general",
+          "opinion": "highly recommend",
+          "sentiment": "positive"
+        }
+      ],
+      "review_reason": "The reviewer recommends the course to beginners.",
+      "candidate_source": "explicit_evaluation_in_empty_train_sentence"
+    },
+    {
+      "review_id": "175",
+      "sentence_id": "175: 2",
+      "text": "The instructor is superb .",
+      "expected_quadruples": [],
+      "corrected_quadruples": [
+        {
+          "target": "instructor",
+          "aspect": "faculty general",
+          "opinion": "superb",
+          "sentiment": "positive"
+        }
+      ],
+      "review_reason": "The sentence directly praises the instructor.",
+      "candidate_source": "explicit_evaluation_in_empty_train_sentence"
+    },
+    {
+      "review_id": "175",
+      "sentence_id": "175: 3",
+      "text": "I ' ll recommend this course .",
+      "expected_quadruples": [],
+      "corrected_quadruples": [
+        {
+          "target": "course",
+          "aspect": "course general",
+          "opinion": "recommend",
+          "sentiment": "positive"
+        }
+      ],
+      "review_reason": "The reviewer explicitly says they will recommend the course.",
+      "candidate_source": "explicit_evaluation_in_empty_train_sentence"
+    },
+    {
+      "review_id": "181",
+      "sentence_id": "181: 4",
+      "text": "Disappointed .",
+      "expected_quadruples": [],
+      "corrected_quadruples": [
+        {
+          "target": "NULL",
+          "aspect": "course general",
+          "opinion": "disappointed",
+          "sentiment": "negative"
+        }
+      ],
+      "review_reason": "The final sentence summarizes the overall disappointment after criticism of the course format.",
+      "candidate_source": "explicit_evaluation_in_empty_train_sentence"
+    },
+    {
+      "review_id": "184",
+      "sentence_id": "184: 0",
+      "text": "What a fantastic course !",
+      "expected_quadruples": [],
+      "corrected_quadruples": [
+        {
+          "target": "course",
+          "aspect": "course general",
+          "opinion": "fantastic",
+          "sentiment": "positive"
+        }
+      ],
+      "review_reason": "The exclamation directly praises the course; the next sentence describes what it covers.",
+      "candidate_source": "explicit_evaluation_in_empty_train_sentence"
+    },
+    {
+      "review_id": "188",
+      "sentence_id": "188: 0",
+      "text": "Great course .",
+      "expected_quadruples": [],
+      "corrected_quadruples": [
+        {
+          "target": "course",
+          "aspect": "course general",
+          "opinion": "great",
+          "sentiment": "positive"
+        }
+      ],
+      "review_reason": "The first sentence praises the course. The next sentence separately praises the instructor.",
+      "candidate_source": "mixed_empty_same_text_train_review",
+      "matching_annotated_train_sentence_id": "667: 1"
+    },
+    {
+      "review_id": "188",
+      "sentence_id": "188: 1",
+      "text": "Very very good instructor .",
+      "expected_quadruples": [],
+      "corrected_quadruples": [
+        {
+          "target": "instructor",
+          "aspect": "faculty general",
+          "opinion": "very very good",
+          "sentiment": "positive"
+        }
+      ],
+      "review_reason": "The sentence praises the instructor separately from the course assessment in the previous sentence.",
+      "candidate_source": "explicit_evaluation_in_empty_train_sentence"
+    },
+    {
+      "review_id": "192",
+      "sentence_id": "192: 0",
+      "text": "Terrific instructor .",
+      "expected_quadruples": [],
+      "corrected_quadruples": [
+        {
+          "target": "instructor",
+          "aspect": "faculty general",
+          "opinion": "terrific",
+          "sentiment": "positive"
+        }
+      ],
+      "review_reason": "The praise names the instructor as its target.",
+      "candidate_source": "explicit_evaluation_in_empty_train_sentence"
+    },
+    {
+      "review_id": "194",
+      "sentence_id": "194: 4",
+      "text": "I highly recommend it .",
+      "expected_quadruples": [],
+      "corrected_quadruples": [
+        {
+          "target": "NULL",
+          "aspect": "course general",
+          "opinion": "highly recommend",
+          "sentiment": "positive"
+        }
+      ],
+      "review_reason": "The final recommendation refers back to the course discussed in the review.",
+      "candidate_source": "mixed_empty_same_text_train_review",
+      "matching_annotated_train_sentence_id": "1599: 4"
+    },
+    {
+      "review_id": "196",
+      "sentence_id": "196: 0",
+      "text": "This course is great .",
+      "expected_quadruples": [],
+      "corrected_quadruples": [
+        {
+          "target": "course",
+          "aspect": "course general",
+          "opinion": "great",
+          "sentiment": "positive"
+        }
+      ],
+      "review_reason": "The opening sentence directly rates the course.",
+      "candidate_source": "mixed_empty_same_text_train_review",
+      "matching_annotated_train_sentence_id": "790: 0"
+    },
+    {
+      "review_id": "197",
+      "sentence_id": "197: 0",
+      "text": "Such a great course !",
+      "expected_quadruples": [],
+      "corrected_quadruples": [
+        {
+          "target": "course",
+          "aspect": "course general",
+          "opinion": "great",
+          "sentiment": "positive"
+        }
+      ],
+      "review_reason": "The opening sentence is a direct course-level assessment.",
+      "candidate_source": "explicit_evaluation_in_empty_train_sentence"
+    },
+    {
+      "review_id": "198",
+      "sentence_id": "198: 0",
+      "text": "I enjoyed the course .",
+      "expected_quadruples": [],
+      "corrected_quadruples": [
+        {
+          "target": "course",
+          "aspect": "course general",
+          "opinion": "enjoyed",
+          "sentiment": "positive"
+        }
+      ],
+      "review_reason": "The reviewer directly says they enjoyed the course.",
+      "candidate_source": "explicit_evaluation_in_empty_train_sentence"
+    },
+    {
+      "review_id": "202",
+      "sentence_id": "202: 3",
+      "text": "The course project is truly frustrating !",
+      "expected_quadruples": [],
+      "corrected_quadruples": [
+        {
+          "target": "course project",
+          "aspect": "assignments quality",
+          "opinion": "truly frustrating",
+          "sentiment": "negative"
+        }
+      ],
+      "review_reason": "The reviewer explicitly criticizes the course project, which the preceding sentences identify as required work.",
+      "candidate_source": "explicit_evaluation_in_empty_train_sentence"
+    },
+    {
+      "review_id": "206",
+      "sentence_id": "206: 5",
+      "text": "I strongly recommend this course for anybody , who wants to start with informatics .",
+      "expected_quadruples": [],
+      "corrected_quadruples": [
+        {
+          "target": "course",
+          "aspect": "course general",
+          "opinion": "strongly recommend",
+          "sentiment": "positive"
+        }
+      ],
+      "review_reason": "The reviewer directly recommends the current course to new informatics students.",
+      "candidate_source": "mixed_empty_same_text_train_review",
+      "matching_annotated_train_sentence_id": "978: 5"
+    },
+    {
+      "review_id": "207",
+      "sentence_id": "207: 0",
+      "text": "Very informative .",
+      "expected_quadruples": [],
+      "corrected_quadruples": [
+        {
+          "target": "NULL",
+          "aspect": "course quality",
+          "opinion": "very informative",
+          "sentiment": "positive"
+        }
+      ],
+      "review_reason": "The opening appraisal is followed by an explanation of how the course teaches difficult concepts.",
+      "candidate_source": "mixed_empty_same_text_train_review",
+      "matching_annotated_train_sentence_id": "1352: 1"
+    },
+    {
+      "review_id": "210",
+      "sentence_id": "210: 0",
+      "text": "This is an amazing course .",
+      "expected_quadruples": [],
+      "corrected_quadruples": [
+        {
+          "target": "course",
+          "aspect": "course general",
+          "opinion": "amazing",
+          "sentiment": "positive"
+        }
+      ],
+      "review_reason": "The opening sentence directly praises the course.",
+      "candidate_source": "mixed_empty_same_text_train_review",
+      "matching_annotated_train_sentence_id": "337: 0"
+    },
+    {
+      "review_id": "217",
+      "sentence_id": "217: 0",
+      "text": "This was a pretty great course .",
+      "expected_quadruples": [],
+      "corrected_quadruples": [
+        {
+          "target": "course",
+          "aspect": "course general",
+          "opinion": "pretty great",
+          "sentiment": "positive"
+        }
+      ],
+      "review_reason": "The contiguous phrase rates the course, which the reviewer describes in the next sentence.",
+      "candidate_source": "explicit_evaluation_in_empty_train_sentence"
+    },
+    {
+      "review_id": "224",
+      "sentence_id": "224: 4",
+      "text": "I would recommend this course to anyone who wants to learn the Korean language .",
+      "expected_quadruples": [],
+      "corrected_quadruples": [
+        {
+          "target": "course",
+          "aspect": "course general",
+          "opinion": "would recommend",
+          "sentiment": "positive"
+        }
+      ],
+      "review_reason": "The reviewer directly recommends the Korean-language course to others.",
+      "candidate_source": "explicit_evaluation_in_empty_train_sentence"
+    },
+    {
+      "review_id": "228",
+      "sentence_id": "228: 0",
+      "text": "Excellent course .",
+      "expected_quadruples": [],
+      "corrected_quadruples": [
+        {
+          "target": "course",
+          "aspect": "course general",
+          "opinion": "excellent",
+          "sentiment": "positive"
+        }
+      ],
+      "review_reason": "The review opens with a direct evaluation of the course.",
+      "candidate_source": "mixed_empty_same_text_train_review",
+      "matching_annotated_train_sentence_id": "1831: 0"
+    },
+    {
+      "review_id": "229",
+      "sentence_id": "229: 0",
+      "text": "I definitely Recommend this class to anyone who wants to learn about the basics of web design , HTML5 , and coding .",
+      "expected_quadruples": [],
+      "corrected_quadruples": [
+        {
+          "target": "class",
+          "aspect": "course general",
+          "opinion": "definitely recommend",
+          "sentiment": "positive"
+        }
+      ],
+      "review_reason": "The reviewer directly recommends the class to prospective students.",
+      "candidate_source": "explicit_evaluation_in_empty_train_sentence"
+    },
+    {
+      "review_id": "230",
+      "sentence_id": "230: 0",
+      "text": "Excellent course !",
+      "expected_quadruples": [],
+      "corrected_quadruples": [
+        {
+          "target": "course",
+          "aspect": "course general",
+          "opinion": "excellent",
+          "sentiment": "positive"
+        }
+      ],
+      "review_reason": "The reviewer calls the course excellent before making a distinct complaint about tools.",
+      "candidate_source": "mixed_empty_same_text_train_review",
+      "matching_annotated_train_sentence_id": "1758: 0"
+    },
+    {
+      "review_id": "234",
+      "sentence_id": "234: 0",
+      "text": "Great Course !",
+      "expected_quadruples": [],
+      "corrected_quadruples": [
+        {
+          "target": "course",
+          "aspect": "course general",
+          "opinion": "great",
+          "sentiment": "positive"
+        }
+      ],
+      "review_reason": "Review-opening praise explicitly names the course.",
+      "candidate_source": "mixed_empty_same_text_train_review",
+      "matching_annotated_train_sentence_id": "587: 0"
+    },
+    {
+      "review_id": "234",
+      "sentence_id": "234: 2",
+      "text": "Professor Aric Rindfleisch is excellent .",
+      "expected_quadruples": [],
+      "corrected_quadruples": [
+        {
+          "target": "professor aric rindfleisch",
+          "aspect": "faculty general",
+          "opinion": "excellent",
+          "sentiment": "positive"
+        }
+      ],
+      "review_reason": "The sentence directly praises the named professor.",
+      "candidate_source": "explicit_evaluation_in_empty_train_sentence"
+    },
+    {
+      "review_id": "238",
+      "sentence_id": "238: 0",
+      "text": "Wonderful class .",
+      "expected_quadruples": [],
+      "corrected_quadruples": [
+        {
+          "target": "class",
+          "aspect": "course general",
+          "opinion": "wonderful",
+          "sentiment": "positive"
+        }
+      ],
+      "review_reason": "The adjective directly describes the class under review.",
+      "candidate_source": "explicit_evaluation_in_empty_train_sentence"
+    },
+    {
+      "review_id": "244",
+      "sentence_id": "244: 0",
+      "text": "This is probably the best course that I have done in my life .",
+      "expected_quadruples": [],
+      "corrected_quadruples": [
+        {
+          "target": "course",
+          "aspect": "course general",
+          "opinion": "best",
+          "sentiment": "positive"
+        }
+      ],
+      "review_reason": "The reviewer ranks the course above the other courses they have taken.",
+      "candidate_source": "explicit_evaluation_in_empty_train_sentence"
+    },
+    {
+      "review_id": "246",
+      "sentence_id": "246: 1",
+      "text": "It ' s a great course ! !",
+      "expected_quadruples": [],
+      "corrected_quadruples": [
+        {
+          "target": "course",
+          "aspect": "course general",
+          "opinion": "great",
+          "sentiment": "positive"
+        }
+      ],
+      "review_reason": "The exclamation directly rates the course.",
+      "candidate_source": "explicit_evaluation_in_empty_train_sentence"
+    },
+    {
+      "review_id": "246",
+      "sentence_id": "246: 3",
+      "text": "All in all I highly recommend this course .",
+      "expected_quadruples": [],
+      "corrected_quadruples": [
+        {
+          "target": "course",
+          "aspect": "course general",
+          "opinion": "highly recommend",
+          "sentiment": "positive"
+        }
+      ],
+      "review_reason": "The closing sentence gives an explicit positive recommendation for the current course.",
+      "candidate_source": "explicit_evaluation_in_empty_train_sentence"
+    },
+    {
+      "review_id": "247",
+      "sentence_id": "247: 0",
+      "text": "This is an excellent course .",
+      "expected_quadruples": [],
+      "corrected_quadruples": [
+        {
+          "target": "course",
+          "aspect": "course general",
+          "opinion": "excellent",
+          "sentiment": "positive"
+        }
+      ],
+      "review_reason": "The opening sentence directly praises the course.",
+      "candidate_source": "mixed_empty_same_text_train_review",
+      "matching_annotated_train_sentence_id": "1935: 0"
+    },
+    {
+      "review_id": "255",
+      "sentence_id": "255: 0",
+      "text": "This was a very informative course .",
+      "expected_quadruples": [],
+      "corrected_quadruples": [
+        {
+          "target": "course",
+          "aspect": "course quality",
+          "opinion": "very informative",
+          "sentiment": "positive"
+        }
+      ],
+      "review_reason": "The reviewer directly describes the course as informative.",
+      "candidate_source": "explicit_evaluation_in_empty_train_sentence"
+    },
+    {
+      "review_id": "259",
+      "sentence_id": "259: 1",
+      "text": "I enjoyed every moment of this class .",
+      "expected_quadruples": [],
+      "corrected_quadruples": [
+        {
+          "target": "class",
+          "aspect": "course general",
+          "opinion": "enjoyed",
+          "sentiment": "positive"
+        }
+      ],
+      "review_reason": "The reviewer expresses enjoyment of the entire class.",
+      "candidate_source": "explicit_evaluation_in_empty_train_sentence"
+    },
+    {
+      "review_id": "263",
+      "sentence_id": "263: 2",
+      "text": "The course can also be very helpful in everyday life no matter what your proficiency is .",
+      "expected_quadruples": [],
+      "corrected_quadruples": [
+        {
+          "target": "course",
+          "aspect": "course general",
+          "opinion": "very helpful",
+          "sentiment": "positive"
+        }
+      ],
+      "review_reason": "The sentence explicitly says the course can be helpful in everyday life.",
+      "candidate_source": "explicit_evaluation_in_empty_train_sentence"
+    },
+    {
+      "review_id": "265",
+      "sentence_id": "265: 0",
+      "text": "This course is a great one .",
+      "expected_quadruples": [],
+      "corrected_quadruples": [
+        {
+          "target": "course",
+          "aspect": "course general",
+          "opinion": "great",
+          "sentiment": "positive"
+        }
+      ],
+      "review_reason": "The predicate evaluates the explicitly named course.",
+      "candidate_source": "explicit_evaluation_in_empty_train_sentence"
+    },
+    {
+      "review_id": "265",
+      "sentence_id": "265: 4",
+      "text": "I ' d recommend this course to every wanna be web - developer !",
+      "expected_quadruples": [],
+      "corrected_quadruples": [
+        {
+          "target": "course",
+          "aspect": "course general",
+          "opinion": "recommend",
+          "sentiment": "positive"
+        }
+      ],
+      "review_reason": "A conditional recommendation directly names this course and its intended audience.",
+      "candidate_source": "explicit_evaluation_in_empty_train_sentence"
+    },
+    {
+      "review_id": "281",
+      "sentence_id": "281: 3",
+      "text": "I ' ve enjoyed this course and will be back for the Data Structures module soon : )",
+      "expected_quadruples": [],
+      "corrected_quadruples": [
+        {
+          "target": "course",
+          "aspect": "course general",
+          "opinion": "enjoyed",
+          "sentiment": "positive"
+        }
+      ],
+      "review_reason": "The reviewer first evaluates the current course, then mentions a future module.",
+      "candidate_source": "explicit_evaluation_in_empty_train_sentence"
+    },
+    {
+      "review_id": "283",
+      "sentence_id": "283: 0",
+      "text": "I thoroughly enjoyed the course .",
+      "expected_quadruples": [],
+      "corrected_quadruples": [
+        {
+          "target": "course",
+          "aspect": "course general",
+          "opinion": "thoroughly enjoyed",
+          "sentiment": "positive"
+        }
+      ],
+      "review_reason": "The reviewer explicitly says they thoroughly enjoyed the course.",
+      "candidate_source": "explicit_evaluation_in_empty_train_sentence"
+    },
+    {
+      "review_id": "491",
+      "sentence_id": "491: 0",
+      "text": "Excellent .",
+      "expected_quadruples": [],
+      "corrected_quadruples": [
+        {
+          "target": "NULL",
+          "aspect": "course general",
+          "opinion": "excellent",
+          "sentiment": "positive"
+        }
+      ],
+      "review_reason": "The following sentence identifies the evaluated subject as the course and explains its breadth.",
+      "candidate_source": "mixed_empty_same_text_train_review",
+      "matching_annotated_train_sentence_id": "1654: 0"
+    },
+    {
+      "review_id": "946",
+      "sentence_id": "946: 3",
+      "text": "Nonetheless , this is a great course for introducing the fundamentals of traditional marketing and communication tools .",
+      "expected_quadruples": [],
+      "corrected_quadruples": [
+        {
+          "target": "course",
+          "aspect": "course general",
+          "opinion": "great",
+          "sentiment": "positive"
+        }
+      ],
+      "review_reason": "The final clause praises the course for introducing the marketing fundamentals.",
+      "candidate_source": "explicit_evaluation_in_empty_train_sentence"
+    },
+    {
+      "review_id": "1089",
+      "sentence_id": "1089: 2",
+      "text": "Really a great course !",
+      "expected_quadruples": [],
+      "corrected_quadruples": [
+        {
+          "target": "course",
+          "aspect": "course general",
+          "opinion": "great",
+          "sentiment": "positive"
+        }
+      ],
+      "review_reason": "The sentence directly praises the course between descriptions of its content and instructor.",
+      "candidate_source": "explicit_evaluation_in_empty_train_sentence"
+    },
+    {
+      "review_id": "1132",
+      "sentence_id": "1132: 0",
+      "text": "What an amazing class !",
+      "expected_quadruples": [],
+      "corrected_quadruples": [
+        {
+          "target": "class",
+          "aspect": "course general",
+          "opinion": "amazing",
+          "sentiment": "positive"
+        }
+      ],
+      "review_reason": "The adjective directly describes the class under review.",
+      "candidate_source": "explicit_evaluation_in_empty_train_sentence"
+    },
+    {
+      "review_id": "1134",
+      "sentence_id": "1134: 0",
+      "text": "I really liked this course .",
+      "expected_quadruples": [],
+      "corrected_quadruples": [
+        {
+          "target": "course",
+          "aspect": "course general",
+          "opinion": "really liked",
+          "sentiment": "positive"
+        }
+      ],
+      "review_reason": "The reviewer directly states that they liked this course.",
+      "candidate_source": "mixed_empty_same_text_train_review",
+      "matching_annotated_train_sentence_id": "412: 0"
+    },
+    {
+      "review_id": "1228",
+      "sentence_id": "1228: 4",
+      "text": "Thank you Andrew !",
+      "expected_quadruples": [],
+      "corrected_quadruples": [
+        {
+          "target": "andrew",
+          "aspect": "faculty general",
+          "opinion": "thank you",
+          "sentiment": "positive"
+        }
+      ],
+      "review_reason": "The same review identifies Andrew as the instructor, and the thank-you addresses him by name.",
+      "candidate_source": "mixed_empty_same_text_train_review",
+      "matching_annotated_train_sentence_id": "676: 4"
+    },
+    {
+      "review_id": "1286",
+      "sentence_id": "1286: 3",
+      "text": "I had every field in the new parcels layer but only got 4 points .",
+      "expected_quadruples": [],
+      "corrected_quadruples": [
+        {
+          "target": "NULL",
+          "aspect": "grades general",
+          "opinion": "only got 4 points",
+          "sentiment": "negative"
+        }
+      ],
+      "review_reason": "The preceding sentence says the final assignment was marked down, and the next sentence identifies a grading mistake.",
+      "candidate_source": "mixed_empty_same_text_train_review",
+      "matching_annotated_train_sentence_id": "1983: 3"
+    },
+    {
+      "review_id": "1292",
+      "sentence_id": "1292: 0",
+      "text": "I so thoroughly enjoyed this course",
+      "expected_quadruples": [],
+      "corrected_quadruples": [
+        {
+          "target": "course",
+          "aspect": "course general",
+          "opinion": "so thoroughly enjoyed",
+          "sentiment": "positive"
+        }
+      ],
+      "review_reason": "The opening sentence expresses enjoyment of the course before the reviewer praises the instructor.",
+      "candidate_source": "explicit_evaluation_in_empty_train_sentence"
+    },
+    {
+      "review_id": "1669",
+      "sentence_id": "1669: 3",
+      "text": "So i had to consult these additional resources when i find lectures confusing .",
+      "expected_quadruples": [],
+      "corrected_quadruples": [
+        {
+          "target": "lectures",
+          "aspect": "presentation comprehensiveness",
+          "opinion": "confusing",
+          "sentiment": "negative"
+        }
+      ],
+      "review_reason": "The reviewer says they sometimes found the lectures confusing and consulted other resources as a result.",
+      "candidate_source": "explicit_evaluation_in_empty_train_sentence"
+    },
+    {
+      "review_id": "1699",
+      "sentence_id": "1699: 0",
+      "text": "Excellent !",
+      "expected_quadruples": [],
+      "corrected_quadruples": [
+        {
+          "target": "NULL",
+          "aspect": "course general",
+          "opinion": "excellent",
+          "sentiment": "positive"
+        }
+      ],
+      "review_reason": "The review opens with a summary rating and then describes the course focus, lectures, and exercises separately.",
+      "candidate_source": "mixed_empty_same_text_train_review",
+      "matching_annotated_train_sentence_id": "1874: 0"
+    }
+  ],
+  "audit": {
+    "source_manifest": "coursera_train_corrections.json",
+    "source_manifest_sha256": "bce900c380a6474b602514b25eb7369601dd158321b7700896f9025723558c89",
+    "candidate_count": 45,
+    "kept_ids": [
+      "168: 4",
+      "175: 2",
+      "175: 3",
+      "181: 4",
+      "184: 0",
+      "188: 0",
+      "188: 1",
+      "192: 0",
+      "194: 4",
+      "196: 0",
+      "197: 0",
+      "198: 0",
+      "202: 3",
+      "206: 5",
+      "207: 0",
+      "210: 0",
+      "217: 0",
+      "224: 4",
+      "228: 0",
+      "229: 0",
+      "230: 0",
+      "234: 0",
+      "234: 2",
+      "238: 0",
+      "246: 1",
+      "246: 3",
+      "247: 0",
+      "255: 0",
+      "259: 1",
+      "263: 2",
+      "265: 0",
+      "265: 4",
+      "281: 3",
+      "283: 0",
+      "491: 0",
+      "946: 3",
+      "1089: 2",
+      "1132: 0",
+      "1134: 0",
+      "1228: 4",
+      "1286: 3",
+      "1669: 3",
+      "1699: 0"
+    ],
+    "revised_ids": [
+      "244: 0",
+      "1292: 0"
+    ],
+    "dropped_ids": [],
+    "decision_reasons": {
+      "168: 4": "Beginners are the audience for the recommendation. The sentence makes one judgment about the course.",
+      "181: 4": "The review closes after criticizing how the course was delivered. The standalone adjective expresses an overall negative judgment with an implicit target.",
+      "188: 1": "Both repetitions of very intensify good. Training annotations retain repeated intensifiers at 1581: 4.",
+      "194: 4": "The pronoun refers to the course. Two same-text annotations use an implicit target and exclude the pronoun from the opinion.",
+      "202: 3": "The first two sentences identify the project as required work. Frustrating evaluates the project overall, as disappointing does for another project at 988: 1.",
+      "207: 0": "The next sentence explains what the reviewer learned. The exact wording has two course quality precedents and also has a course general precedent. The explanation favors quality.",
+      "224: 4": "The prospective learner group describes the audience. The near-parallel recommendation at 1421: 3 includes would in the opinion.",
+      "234: 2": "The title and full name refer to one person. A parallel named-professor annotation at 502: 1 retains both.",
+      "244: 0": "The superlative carries the evaluation. Training comparisons 926: 1 and 1894: 0 omit the determiner from this construction.",
+      "255: 0": "The next sentence describes what the reviewer learned. Very informative is a course quality annotation with an explicit course target at 1837: 0.",
+      "263: 2": "Everyday usefulness is a broad benefit. The course general annotation at 1352: 3 uses the same helpful-in construction. Other reviews use course quality for helpful in isolation.",
+      "281: 3": "The plan to return concerns a future module. Enjoyed is the only judgment about the current course.",
+      "491: 0": "The next sentence names the course and describes its breadth, resolving the implicit target of the opening assessment.",
+      "946: 3": "The purpose clause identifies the subject matter for which the course is praised. Great is the only evaluative expression in the sentence.",
+      "1089: 2": "The determiner separates really from great. The same opening at 1704: 0 labels great.",
+      "1132: 0": "Amazing directly modifies the class. Training examples vary on including the opening exclamation; 497: 0 retains just the evaluative adjective.",
+      "1228: 4": "The same review names Andrew and praises his teaching at 1228: 1. The identical direct address at 676: 4 annotates both the explicit target and the expression of thanks.",
+      "1286: 3": "The preceding sentence reports a deduction and the next alleges a grading mistake. The exact annotated sentence at 1983: 3 uses the score phrase as the opinion and leaves its target implicit.",
+      "1292: 0": "Both contiguous adverbs intensify the enjoyment. Compare the base phrase at 322: 0 and the retained stacked modifiers at 618: 1.",
+      "1669: 3": "Row 1669: 1 associates confusing lectures with presentation comprehensiveness. Here using additional material is explicitly a consequence of struggling with the lectures and supplies negative polarity. The sentence does not separately evaluate the resources.",
+      "1699: 0": "The next sentence evaluates the course focus. The lectures and exercises receive separate judgments later in the review."
+    },
+    "annotated_train_comparisons": {
+      "168: 4": [
+        "1248: 4",
+        "1467: 3"
+      ],
+      "175: 2": [
+        "1514: 0",
+        "1922: 0"
+      ],
+      "175: 3": [
+        "527: 2"
+      ],
+      "181: 4": [
+        "725: 4",
+        "957: 2"
+      ],
+      "184: 0": [
+        "1103: 0",
+        "497: 0"
+      ],
+      "188: 0": [
+        "667: 1"
+      ],
+      "188: 1": [
+        "1922: 0",
+        "1581: 4"
+      ],
+      "192: 0": [
+        "1825: 2"
+      ],
+      "194: 4": [
+        "1599: 4",
+        "1522: 4",
+        "347: 2"
+      ],
+      "196: 0": [
+        "790: 0"
+      ],
+      "197: 0": [
+        "587: 0"
+      ],
+      "198: 0": [
+        "781: 0"
+      ],
+      "202: 3": [
+        "1349: 2",
+        "988: 1"
+      ],
+      "206: 5": [
+        "978: 5"
+      ],
+      "207: 0": [
+        "1352: 1",
+        "1565: 0",
+        "1962: 1"
+      ],
+      "210: 0": [
+        "337: 0"
+      ],
+      "217: 0": [
+        "1324: 3"
+      ],
+      "224: 4": [
+        "1421: 3",
+        "730: 5"
+      ],
+      "228: 0": [
+        "1831: 0"
+      ],
+      "229: 0": [
+        "1752: 4",
+        "1421: 3"
+      ],
+      "230: 0": [
+        "1758: 0"
+      ],
+      "234: 0": [
+        "587: 0",
+        "1781: 0"
+      ],
+      "234: 2": [
+        "502: 1"
+      ],
+      "238: 0": [
+        "651: 0",
+        "1897: 0"
+      ],
+      "244: 0": [
+        "926: 1",
+        "1894: 0",
+        "1928: 0"
+      ],
+      "246: 1": [
+        "729: 0"
+      ],
+      "246: 3": [
+        "1630: 3"
+      ],
+      "247: 0": [
+        "1935: 0"
+      ],
+      "255: 0": [
+        "1837: 0",
+        "1260: 0"
+      ],
+      "259: 1": [
+        "1519: 0"
+      ],
+      "263: 2": [
+        "1352: 3",
+        "819: 0",
+        "961: 0"
+      ],
+      "265: 0": [
+        "729: 0"
+      ],
+      "265: 4": [
+        "860: 5",
+        "527: 2"
+      ],
+      "281: 3": [
+        "781: 0"
+      ],
+      "283: 0": [
+        "322: 0",
+        "1009: 2"
+      ],
+      "491: 0": [
+        "1654: 0"
+      ],
+      "946: 3": [
+        "585: 4"
+      ],
+      "1089: 2": [
+        "1704: 0"
+      ],
+      "1132: 0": [
+        "337: 0",
+        "497: 0",
+        "1397: 0"
+      ],
+      "1134: 0": [
+        "412: 0",
+        "818: 0"
+      ],
+      "1228: 4": [
+        "676: 4",
+        "1432: 4"
+      ],
+      "1286: 3": [
+        "1983: 3",
+        "1286: 4"
+      ],
+      "1292: 0": [
+        "322: 0",
+        "618: 1"
+      ],
+      "1669: 3": [
+        "1669: 1",
+        "680: 3"
+      ],
+      "1699: 0": [
+        "1874: 0",
+        "1699: 1"
+      ]
+    }
+  }
+}

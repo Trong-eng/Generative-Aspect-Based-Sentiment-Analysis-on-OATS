@@ -1,0 +1,1151 @@
+{
+  "domain": "amazon_ff",
+  "split": "clean_split",
+  "split_seed": 42,
+  "partition": "train",
+  "source_project_commit": "4538278da5ee065cebeaaa0b90ce4f7360fabf8c",
+  "source_dataset_commit": "2089631462f06fc0d0ac07186fa65236e19784ce",
+  "review_status": "final_ai_adjudicated",
+  "review_method": "An AI adjudicator re-read all 45 historical candidate sentences, their surrounding training review, and analogous source training annotations in the seed-42 clean split. The historical independent AI review supplied six flagged cases. Decisions used training text and source annotations only. The resulting overlay has no human adjudication.",
+  "train_rows_sha256": "2eb1f65a60cd1d37cacbd8ae13fb17a6a0bcf06f743b22abeab7d63463d77549",
+  "corrections": [
+    {
+      "review_id": "317",
+      "sentence_id": "317: 2",
+      "text": "Now my little toddler loves them too !",
+      "expected_quadruples": [],
+      "corrected_quadruples": [
+        {
+          "target": "NULL",
+          "aspect": "food general",
+          "opinion": "loves",
+          "sentiment": "positive"
+        }
+      ],
+      "review_reason": "The reviewer says their toddler also loves the snack bars.",
+      "candidate_source": "explicit_evaluation_in_empty_train_sentence"
+    },
+    {
+      "review_id": "323",
+      "sentence_id": "323: 4",
+      "text": "I can ' t wait to try the other flavors .",
+      "expected_quadruples": [],
+      "corrected_quadruples": [
+        {
+          "target": "NULL",
+          "aspect": "food general",
+          "opinion": "can ' t wait to try the other flavors",
+          "sentiment": "positive"
+        }
+      ],
+      "review_reason": "After praising the product, the reviewer expresses enthusiasm for trying its other flavors.",
+      "candidate_source": "mixed_empty_same_text_train_review",
+      "matching_annotated_train_sentence_id": "1056: 2"
+    },
+    {
+      "review_id": "346",
+      "sentence_id": "346: 3",
+      "text": "We enjoy this tea with Splenda and sometimes with lemon for extra flavor .",
+      "expected_quadruples": [],
+      "corrected_quadruples": [
+        {
+          "target": "tea",
+          "aspect": "food general",
+          "opinion": "enjoy",
+          "sentiment": "positive"
+        }
+      ],
+      "review_reason": "The reviewer expresses enjoyment of the tea and identifies how they drink it.",
+      "candidate_source": "explicit_evaluation_in_empty_train_sentence"
+    },
+    {
+      "review_id": "361",
+      "sentence_id": "361: 4",
+      "text": "We love it !",
+      "expected_quadruples": [],
+      "corrected_quadruples": [
+        {
+          "target": "NULL",
+          "aspect": "food general",
+          "opinion": "love",
+          "sentiment": "positive"
+        }
+      ],
+      "review_reason": "The household expresses overall approval of the instant coffee.",
+      "candidate_source": "mixed_empty_same_text_train_review",
+      "matching_annotated_train_sentence_id": "1479: 3"
+    },
+    {
+      "review_id": "365",
+      "sentence_id": "365: 5",
+      "text": "I ' ll definitely buy them again .",
+      "expected_quadruples": [],
+      "corrected_quadruples": [
+        {
+          "target": "NULL",
+          "aspect": "food general",
+          "opinion": "definitely buy them again",
+          "sentiment": "positive"
+        }
+      ],
+      "review_reason": "The reviewer intends to repurchase the coffee used on a trip.",
+      "candidate_source": "mixed_empty_same_text_train_review",
+      "matching_annotated_train_sentence_id": "783: 5"
+    },
+    {
+      "review_id": "367",
+      "sentence_id": "367: 0",
+      "text": "Although it was a nice sample , there were too many of certain flavors .",
+      "expected_quadruples": [],
+      "corrected_quadruples": [
+        {
+          "target": "sample",
+          "aspect": "food general",
+          "opinion": "nice",
+          "sentiment": "positive"
+        },
+        {
+          "target": "sample",
+          "aspect": "food style_options",
+          "opinion": "too many of certain flavors",
+          "sentiment": "negative"
+        }
+      ],
+      "review_reason": "The reviewer likes the sample overall and objects to the imbalance among its flavors.",
+      "candidate_source": "explicit_evaluation_in_empty_train_sentence"
+    },
+    {
+      "review_id": "367",
+      "sentence_id": "367: 2",
+      "text": "Would have liked a little more variety .",
+      "expected_quadruples": [],
+      "corrected_quadruples": [
+        {
+          "target": "NULL",
+          "aspect": "food style_options",
+          "opinion": "would have liked a little more variety",
+          "sentiment": "negative"
+        }
+      ],
+      "review_reason": "The preceding sentences describe repeated flavors in a sampler. The reviewer wanted a broader selection.",
+      "candidate_source": "explicit_evaluation_in_empty_train_sentence"
+    },
+    {
+      "review_id": "391",
+      "sentence_id": "391: 0",
+      "text": "I have ordered this stuff numerous times now and I haven ' t been disappointed .",
+      "expected_quadruples": [],
+      "corrected_quadruples": [
+        {
+          "target": "stuff",
+          "aspect": "food general",
+          "opinion": "haven ' t been disappointed",
+          "sentiment": "positive"
+        }
+      ],
+      "review_reason": "The noun phrase \"this stuff\" identifies the ordered product whose performance satisfies the reviewer. Train uses the target stuff in 1484: 1 and 1324: 0. The repeated-order analogue 1093: 3 has only a pronoun.",
+      "candidate_source": "explicit_evaluation_in_empty_train_sentence"
+    },
+    {
+      "review_id": "393",
+      "sentence_id": "393: 4",
+      "text": "This gum gets five stars !",
+      "expected_quadruples": [],
+      "corrected_quadruples": [
+        {
+          "target": "gum",
+          "aspect": "food general",
+          "opinion": "five stars",
+          "sentiment": "positive"
+        }
+      ],
+      "review_reason": "The reviewer gives the gum an explicit five-star rating.",
+      "candidate_source": "explicit_evaluation_in_empty_train_sentence"
+    },
+    {
+      "review_id": "409",
+      "sentence_id": "409: 2",
+      "text": "Try it .",
+      "expected_quadruples": [],
+      "corrected_quadruples": [
+        {
+          "target": "NULL",
+          "aspect": "food recommendation",
+          "opinion": "try it",
+          "sentiment": "positive"
+        }
+      ],
+      "review_reason": "The reviewer urges readers to try the Kona blend and explicitly recommends it later.",
+      "candidate_source": "explicit_evaluation_in_empty_train_sentence"
+    },
+    {
+      "review_id": "427",
+      "sentence_id": "427: 1",
+      "text": "Will no longer purchase this brand .",
+      "expected_quadruples": [],
+      "corrected_quadruples": [
+        {
+          "target": "brand",
+          "aspect": "food general",
+          "opinion": "will no longer purchase",
+          "sentiment": "negative"
+        }
+      ],
+      "review_reason": "After receiving a substandard batch of mushrooms, the reviewer rejects future purchases of this brand.",
+      "candidate_source": "explicit_evaluation_in_empty_train_sentence"
+    },
+    {
+      "review_id": "431",
+      "sentence_id": "431: 4",
+      "text": "Do not pass up trying this coffee .",
+      "expected_quadruples": [],
+      "corrected_quadruples": [
+        {
+          "target": "coffee",
+          "aspect": "food recommendation",
+          "opinion": "do not pass up trying",
+          "sentiment": "positive"
+        }
+      ],
+      "review_reason": "The reviewer explicitly encourages readers to try this coffee.",
+      "candidate_source": "explicit_evaluation_in_empty_train_sentence"
+    },
+    {
+      "review_id": "442",
+      "sentence_id": "442: 4",
+      "text": "A +",
+      "expected_quadruples": [],
+      "corrected_quadruples": [
+        {
+          "target": "NULL",
+          "aspect": "food general",
+          "opinion": "a +",
+          "sentiment": "positive"
+        }
+      ],
+      "review_reason": "The final grade gives the tea an overall positive evaluation.",
+      "candidate_source": "mixed_empty_same_text_train_review",
+      "matching_annotated_train_sentence_id": "1398: 5"
+    },
+    {
+      "review_id": "445",
+      "sentence_id": "445: 3",
+      "text": "I will be ordering more !",
+      "expected_quadruples": [],
+      "corrected_quadruples": [
+        {
+          "target": "NULL",
+          "aspect": "food general",
+          "opinion": "ordering more",
+          "sentiment": "positive"
+        }
+      ],
+      "review_reason": "The reviewer intends to buy more of the treats their bulldogs enjoy.",
+      "candidate_source": "mixed_empty_same_text_train_review",
+      "matching_annotated_train_sentence_id": "1243: 3"
+    },
+    {
+      "review_id": "494",
+      "sentence_id": "494: 0",
+      "text": "These are so good .",
+      "expected_quadruples": [],
+      "corrected_quadruples": [
+        {
+          "target": "NULL",
+          "aspect": "food general",
+          "opinion": "so good",
+          "sentiment": "positive"
+        }
+      ],
+      "review_reason": "The opening sentence praises the fruit snacks eaten by the reviewer and their husband.",
+      "candidate_source": "explicit_evaluation_in_empty_train_sentence"
+    },
+    {
+      "review_id": "518",
+      "sentence_id": "518: 4",
+      "text": "Very disappointing !",
+      "expected_quadruples": [],
+      "corrected_quadruples": [
+        {
+          "target": "NULL",
+          "aspect": "food general",
+          "opinion": "very disappointing",
+          "sentiment": "negative"
+        }
+      ],
+      "review_reason": "The final judgment sums up the reviewer's disappointment with the coffee.",
+      "candidate_source": "explicit_evaluation_in_empty_train_sentence"
+    },
+    {
+      "review_id": "524",
+      "sentence_id": "524: 3",
+      "text": "Delicious .",
+      "expected_quadruples": [],
+      "corrected_quadruples": [
+        {
+          "target": "NULL",
+          "aspect": "food quality",
+          "opinion": "delicious",
+          "sentiment": "positive"
+        }
+      ],
+      "review_reason": "The writer praises the taste of the cereal they eat for breakfast.",
+      "candidate_source": "mixed_empty_same_text_train_review",
+      "matching_annotated_train_sentence_id": "1406: 2"
+    },
+    {
+      "review_id": "577",
+      "sentence_id": "577: 1",
+      "text": "My household hated it .",
+      "expected_quadruples": [],
+      "corrected_quadruples": [
+        {
+          "target": "NULL",
+          "aspect": "food quality",
+          "opinion": "hated",
+          "sentiment": "negative"
+        }
+      ],
+      "review_reason": "The preceding clause says readers \"either love the flavor or hate it\"; \"My household hated it\" directly answers that contrast about flavor. In 1535: 4, by comparison, the explicit object of hated is the pops themselves.",
+      "candidate_source": "explicit_evaluation_in_empty_train_sentence"
+    },
+    {
+      "review_id": "584",
+      "sentence_id": "584: 3",
+      "text": "Buy it now !",
+      "expected_quadruples": [],
+      "corrected_quadruples": [
+        {
+          "target": "NULL",
+          "aspect": "food recommendation",
+          "opinion": "buy it now",
+          "sentiment": "positive"
+        }
+      ],
+      "review_reason": "The closing imperative recommends buying the salt praised earlier in the review.",
+      "candidate_source": "explicit_evaluation_in_empty_train_sentence"
+    },
+    {
+      "review_id": "587",
+      "sentence_id": "587: 3",
+      "text": "If you crave good bar - b - q chips , look no further .",
+      "expected_quadruples": [],
+      "corrected_quadruples": [
+        {
+          "target": "NULL",
+          "aspect": "food recommendation",
+          "opinion": "look no further",
+          "sentiment": "positive"
+        }
+      ],
+      "review_reason": "The hypothetical craving refers to barbecue chips as a class. The recommendation refers to the particular product previously mentioned, with no explicit target in the recommendation. The conditional \"look no further\" analogue in 1191: 0 has target NULL.",
+      "candidate_source": "explicit_evaluation_in_empty_train_sentence"
+    },
+    {
+      "review_id": "916",
+      "sentence_id": "916: 3",
+      "text": "Well worth trying ! !",
+      "expected_quadruples": [],
+      "corrected_quadruples": [
+        {
+          "target": "NULL",
+          "aspect": "food recommendation",
+          "opinion": "well worth trying",
+          "sentiment": "positive"
+        }
+      ],
+      "review_reason": "The reviewer encourages readers to try the brownie mix.",
+      "candidate_source": "explicit_evaluation_in_empty_train_sentence"
+    },
+    {
+      "review_id": "1101",
+      "sentence_id": "1101: 1",
+      "text": "Well I won ' t try it again .",
+      "expected_quadruples": [],
+      "corrected_quadruples": [
+        {
+          "target": "NULL",
+          "aspect": "food general",
+          "opinion": "won ' t try it again",
+          "sentiment": "negative"
+        }
+      ],
+      "review_reason": "The reviewer rejects using this creamer again and describes the problems it caused.",
+      "candidate_source": "explicit_evaluation_in_empty_train_sentence"
+    },
+    {
+      "review_id": "1277",
+      "sentence_id": "1277: 2",
+      "text": "You could add honey to it but it tastes very flavourful and sweet without .",
+      "expected_quadruples": [],
+      "corrected_quadruples": [
+        {
+          "target": "NULL",
+          "aspect": "food quality",
+          "opinion": "very flavourful",
+          "sentiment": "positive"
+        },
+        {
+          "target": "NULL",
+          "aspect": "food quality",
+          "opinion": "sweet",
+          "sentiment": "positive"
+        }
+      ],
+      "review_reason": "The reviewer praises the tea's flavor and its sweetness even without honey.",
+      "candidate_source": "explicit_evaluation_in_empty_train_sentence"
+    },
+    {
+      "review_id": "1412",
+      "sentence_id": "1412: 2",
+      "text": "The shipping was really fast .",
+      "expected_quadruples": [],
+      "corrected_quadruples": [
+        {
+          "target": "shipping",
+          "aspect": "shipment delivery",
+          "opinion": "really fast",
+          "sentiment": "positive"
+        }
+      ],
+      "review_reason": "The reviewer explicitly praises how quickly the order shipped.",
+      "candidate_source": "explicit_evaluation_in_empty_train_sentence"
+    },
+    {
+      "review_id": "1473",
+      "sentence_id": "1473: 0",
+      "text": "I am a huge fan of these .",
+      "expected_quadruples": [],
+      "corrected_quadruples": [
+        {
+          "target": "NULL",
+          "aspect": "food general",
+          "opinion": "huge fan",
+          "sentiment": "positive"
+        }
+      ],
+      "review_reason": "The reviewer expresses strong overall approval of the snacks they go on to describe.",
+      "candidate_source": "explicit_evaluation_in_empty_train_sentence"
+    },
+    {
+      "review_id": "1520",
+      "sentence_id": "1520: 0",
+      "text": "I actually stopped using my Keurig coffee machine for several months before finding these tasty SF Bay fog chasers .",
+      "expected_quadruples": [],
+      "corrected_quadruples": [
+        {
+          "target": "sf bay fog chasers",
+          "aspect": "food quality",
+          "opinion": "tasty",
+          "sentiment": "positive"
+        }
+      ],
+      "review_reason": "The reviewer describes the named coffee pods as tasty.",
+      "candidate_source": "explicit_evaluation_in_empty_train_sentence"
+    },
+    {
+      "review_id": "1561",
+      "sentence_id": "1561: 2",
+      "text": "I hate the parmesan and garlic though - I taste almost a fishy after taste .",
+      "expected_quadruples": [],
+      "corrected_quadruples": [
+        {
+          "target": "parmesan and garlic",
+          "aspect": "food quality",
+          "opinion": "hate",
+          "sentiment": "negative"
+        },
+        {
+          "target": "parmesan and garlic",
+          "aspect": "food quality",
+          "opinion": "fishy after taste",
+          "sentiment": "negative"
+        }
+      ],
+      "review_reason": "After ranking the other flavors, the writer identifies the disliked parmesan and garlic variety and its fishy aftertaste.",
+      "candidate_source": "explicit_evaluation_in_empty_train_sentence"
+    },
+    {
+      "review_id": "1577",
+      "sentence_id": "1577: 3",
+      "text": "I love it black !",
+      "expected_quadruples": [],
+      "corrected_quadruples": [
+        {
+          "target": "NULL",
+          "aspect": "food general",
+          "opinion": "love it black",
+          "sentiment": "positive"
+        }
+      ],
+      "review_reason": "The reviewer likes this coffee served black after praising its strength and flavor.",
+      "candidate_source": "mixed_empty_same_text_train_review",
+      "matching_annotated_train_sentence_id": "1348: 3"
+    },
+    {
+      "review_id": "1589",
+      "sentence_id": "1589: 3",
+      "text": "However , it should be noted that the price hiked 150 % in 1 month .",
+      "expected_quadruples": [],
+      "corrected_quadruples": [
+        {
+          "target": "NULL",
+          "aspect": "food prices",
+          "opinion": "price hiked 150 %",
+          "sentiment": "negative"
+        }
+      ],
+      "review_reason": "The reviewer objects to the rapid price increase and calls the new price ridiculous in the next sentence.",
+      "candidate_source": "explicit_evaluation_in_empty_train_sentence"
+    },
+    {
+      "review_id": "1591",
+      "sentence_id": "1591: 3",
+      "text": "I would like it to be 50 % less heat , but the same wonderful flavor .",
+      "expected_quadruples": [],
+      "corrected_quadruples": [
+        {
+          "target": "NULL",
+          "aspect": "food quality",
+          "opinion": "would like it to be 50 % less heat",
+          "sentiment": "negative"
+        },
+        {
+          "target": "NULL",
+          "aspect": "food quality",
+          "opinion": "wonderful flavor",
+          "sentiment": "positive"
+        }
+      ],
+      "review_reason": "The reviewer wants the seasoning to be milder and explicitly praises its flavor.",
+      "candidate_source": "explicit_evaluation_in_empty_train_sentence"
+    },
+    {
+      "review_id": "1723",
+      "sentence_id": "1723: 1",
+      "text": "Their shipping cost is out rageous .",
+      "expected_quadruples": [],
+      "corrected_quadruples": [
+        {
+          "target": "shipping cost",
+          "aspect": "shipment prices",
+          "opinion": "out rageous",
+          "sentiment": "negative"
+        }
+      ],
+      "review_reason": "The reviewer objects to the vendor's shipping charge and gives the minimum amount in the following sentences.",
+      "candidate_source": "explicit_evaluation_in_empty_train_sentence"
+    },
+    {
+      "review_id": "1727",
+      "sentence_id": "1727: 3",
+      "text": "I think another reviewer who described it as a \" burnt \" flavor may have gotten it right .",
+      "expected_quadruples": [],
+      "corrected_quadruples": [
+        {
+          "target": "NULL",
+          "aspect": "food quality",
+          "opinion": "burnt",
+          "sentiment": "negative"
+        }
+      ],
+      "review_reason": "The reviewer agrees that the green tea has a burnt flavor, after describing the same tea as strange-tasting.",
+      "candidate_source": "explicit_evaluation_in_empty_train_sentence"
+    },
+    {
+      "review_id": "1751",
+      "sentence_id": "1751: 3",
+      "text": "This is definitely worth the price for the amount of oil that you get .",
+      "expected_quadruples": [],
+      "corrected_quadruples": [
+        {
+          "target": "oil",
+          "aspect": "food prices",
+          "opinion": "definitely worth the price",
+          "sentiment": "positive"
+        }
+      ],
+      "review_reason": "The reviewer endorses the price for the amount of coconut oil supplied.",
+      "candidate_source": "explicit_evaluation_in_empty_train_sentence"
+    },
+    {
+      "review_id": "1797",
+      "sentence_id": "1797: 3",
+      "text": "3 of 12 were dented .",
+      "expected_quadruples": [],
+      "corrected_quadruples": [
+        {
+          "target": "NULL",
+          "aspect": "shipment quality",
+          "opinion": "dented",
+          "sentiment": "negative"
+        }
+      ],
+      "review_reason": "The writer checked an earlier delivery of canned bread and reports damage to three cans.",
+      "candidate_source": "explicit_evaluation_in_empty_train_sentence"
+    },
+    {
+      "review_id": "1838",
+      "sentence_id": "1838: 4",
+      "text": "Yum !",
+      "expected_quadruples": [],
+      "corrected_quadruples": [
+        {
+          "target": "NULL",
+          "aspect": "food quality",
+          "opinion": "yum",
+          "sentiment": "positive"
+        }
+      ],
+      "review_reason": "The closing exclamation praises the taste of the applesauce.",
+      "candidate_source": "mixed_empty_same_text_train_review",
+      "matching_annotated_train_sentence_id": "1379: 1"
+    },
+    {
+      "review_id": "1906",
+      "sentence_id": "1906: 2",
+      "text": "My husband loves the Caramel .",
+      "expected_quadruples": [],
+      "corrected_quadruples": [
+        {
+          "target": "caramel",
+          "aspect": "food general",
+          "opinion": "loves",
+          "sentiment": "positive"
+        }
+      ],
+      "review_reason": "The reviewer identifies the caramel seasoning as the variety their husband loves.",
+      "candidate_source": "explicit_evaluation_in_empty_train_sentence"
+    },
+    {
+      "review_id": "1916",
+      "sentence_id": "1916: 2",
+      "text": "A \" must try \" products .",
+      "expected_quadruples": [],
+      "corrected_quadruples": [
+        {
+          "target": "products",
+          "aspect": "food recommendation",
+          "opinion": "must try",
+          "sentiment": "positive"
+        }
+      ],
+      "review_reason": "The reviewer urges readers to try the fudge-dipped granola bars.",
+      "candidate_source": "explicit_evaluation_in_empty_train_sentence"
+    },
+    {
+      "review_id": "1916",
+      "sentence_id": "1916: 4",
+      "text": "Yum .",
+      "expected_quadruples": [],
+      "corrected_quadruples": [
+        {
+          "target": "NULL",
+          "aspect": "food quality",
+          "opinion": "yum",
+          "sentiment": "positive"
+        }
+      ],
+      "review_reason": "The closing exclamation praises the flavor of the granola bars described as tasty earlier in the review.",
+      "candidate_source": "explicit_evaluation_in_empty_train_sentence"
+    },
+    {
+      "review_id": "1917",
+      "sentence_id": "1917: 1",
+      "text": "I was Very happy I got it .",
+      "expected_quadruples": [],
+      "corrected_quadruples": [
+        {
+          "target": "NULL",
+          "aspect": "food general",
+          "opinion": "very happy",
+          "sentiment": "positive"
+        }
+      ],
+      "review_reason": "The writer is very happy to have obtained the tea praised in the preceding sentence.",
+      "candidate_source": "mixed_empty_same_text_train_review",
+      "matching_annotated_train_sentence_id": "1070: 1"
+    },
+    {
+      "review_id": "1946",
+      "sentence_id": "1946: 2",
+      "text": "No aftertaste as well .",
+      "expected_quadruples": [],
+      "corrected_quadruples": [
+        {
+          "target": "NULL",
+          "aspect": "food quality",
+          "opinion": "no aftertaste",
+          "sentiment": "positive"
+        }
+      ],
+      "review_reason": "The reviewer lists the absence of aftertaste as another favorable feature of the drink.",
+      "candidate_source": "explicit_evaluation_in_empty_train_sentence"
+    },
+    {
+      "review_id": "1954",
+      "sentence_id": "1954: 2",
+      "text": "It comes in liquid filled pouches , mine smelled like rotten fish .",
+      "expected_quadruples": [],
+      "corrected_quadruples": [
+        {
+          "target": "NULL",
+          "aspect": "food quality",
+          "opinion": "smelled like rotten fish",
+          "sentiment": "negative"
+        }
+      ],
+      "review_reason": "The reviewer describes a repulsive odor from the rice in their pouch.",
+      "candidate_source": "explicit_evaluation_in_empty_train_sentence"
+    }
+  ],
+  "audit": {
+    "source_manifest": "experiments/core/amazon_ff_train_corrections.json",
+    "source_manifest_sha256": "a09679dc95b860388cc790b35150c8ba12aa8704d5fbe860656775c28e0c31ff",
+    "candidate_count": 45,
+    "kept_ids": [
+      "317: 2",
+      "323: 4",
+      "346: 3",
+      "361: 4",
+      "365: 5",
+      "367: 0",
+      "367: 2",
+      "393: 4",
+      "409: 2",
+      "427: 1",
+      "431: 4",
+      "442: 4",
+      "445: 3",
+      "494: 0",
+      "518: 4",
+      "524: 3",
+      "584: 3",
+      "916: 3",
+      "1101: 1",
+      "1277: 2",
+      "1412: 2",
+      "1473: 0",
+      "1520: 0",
+      "1561: 2",
+      "1577: 3",
+      "1589: 3",
+      "1591: 3",
+      "1723: 1",
+      "1727: 3",
+      "1751: 3",
+      "1797: 3",
+      "1838: 4",
+      "1906: 2",
+      "1916: 2",
+      "1916: 4",
+      "1917: 1",
+      "1946: 2",
+      "1954: 2"
+    ],
+    "revised_ids": [
+      "391: 0",
+      "577: 1",
+      "587: 3"
+    ],
+    "dropped_ids": [
+      "430: 0",
+      "514: 3",
+      "522: 3",
+      "733: 3"
+    ],
+    "decisions": [
+      {
+        "sentence_id": "317: 2",
+        "decision": "keep",
+        "train_evidence_ids": [
+          "1672: 3"
+        ]
+      },
+      {
+        "sentence_id": "323: 4",
+        "decision": "keep",
+        "train_evidence_ids": [
+          "1056: 2"
+        ]
+      },
+      {
+        "sentence_id": "346: 3",
+        "decision": "keep",
+        "train_evidence_ids": [
+          "1011: 0",
+          "1555: 3"
+        ]
+      },
+      {
+        "sentence_id": "361: 4",
+        "decision": "keep",
+        "train_evidence_ids": [
+          "1479: 3"
+        ]
+      },
+      {
+        "sentence_id": "365: 5",
+        "decision": "keep",
+        "train_evidence_ids": [
+          "783: 5"
+        ]
+      },
+      {
+        "sentence_id": "367: 0",
+        "decision": "keep",
+        "train_evidence_ids": [
+          "1610: 4",
+          "1537: 0",
+          "367: 1"
+        ],
+        "reason": "The counts in 367: 1 make the second clause a complaint about the composition of the sampler. The first clause independently praises the sample."
+      },
+      {
+        "sentence_id": "367: 2",
+        "decision": "keep",
+        "train_evidence_ids": [
+          "1537: 0",
+          "1500: 2",
+          "367: 1"
+        ]
+      },
+      {
+        "sentence_id": "391: 0",
+        "decision": "revise",
+        "train_evidence_ids": [
+          "1484: 1",
+          "1324: 0",
+          "1093: 3"
+        ],
+        "change": {
+          "field": "target",
+          "from": "NULL",
+          "to": "stuff"
+        },
+        "reason": "The noun phrase \"this stuff\" identifies the ordered product whose performance satisfies the reviewer. Train uses the target stuff in 1484: 1 and 1324: 0. The repeated-order analogue 1093: 3 has only a pronoun."
+      },
+      {
+        "sentence_id": "393: 4",
+        "decision": "keep",
+        "train_evidence_ids": [
+          "1495: 3"
+        ]
+      },
+      {
+        "sentence_id": "409: 2",
+        "decision": "keep",
+        "train_evidence_ids": [
+          "1946: 3",
+          "409: 4"
+        ]
+      },
+      {
+        "sentence_id": "427: 1",
+        "decision": "keep",
+        "train_evidence_ids": [
+          "629: 4",
+          "772: 4"
+        ],
+        "reason": "The sentence states the writer’s own future buying decision. 629: 4 uses brand and food general for the same bad-batch scenario."
+      },
+      {
+        "sentence_id": "430: 0",
+        "decision": "drop",
+        "train_evidence_ids": [
+          "1846: 0",
+          "285: 4"
+        ],
+        "reason": "The veterinarian is the speaker. The near-identical cat/vet construction in 1846: 0 uses food general with an implicit opinion, while 285: 4 uses food recommendation for a reported health recommendation. The purpose clause does not settle which applies."
+      },
+      {
+        "sentence_id": "431: 4",
+        "decision": "keep",
+        "train_evidence_ids": [
+          "240: 4",
+          "263: 3"
+        ]
+      },
+      {
+        "sentence_id": "442: 4",
+        "decision": "keep",
+        "train_evidence_ids": [
+          "1398: 5"
+        ]
+      },
+      {
+        "sentence_id": "445: 3",
+        "decision": "keep",
+        "train_evidence_ids": [
+          "1243: 3"
+        ]
+      },
+      {
+        "sentence_id": "494: 0",
+        "decision": "keep",
+        "train_evidence_ids": [
+          "1416: 0"
+        ]
+      },
+      {
+        "sentence_id": "514: 3",
+        "decision": "drop",
+        "train_evidence_ids": [
+          "514: 1",
+          "514: 2",
+          "514: 4",
+          "1815: 4"
+        ],
+        "reason": "The preceding sentence adds rum and sour cream, and the following sentence discusses a complete meal. The object of the superlative could be the preparation or the reviewed product. The same phrase elsewhere establishes polarity but cannot resolve that reference."
+      },
+      {
+        "sentence_id": "518: 4",
+        "decision": "keep",
+        "train_evidence_ids": [
+          "240: 3",
+          "542: 4",
+          "518: 2",
+          "518: 3"
+        ],
+        "reason": "The verdict follows a failed purchase and an attempted workaround. 240: 3 assigns the same phrase to overall rejection after discarding tea. In 542: 4, the corresponding remark refers directly to a stated freshness defect."
+      },
+      {
+        "sentence_id": "522: 3",
+        "decision": "drop",
+        "train_evidence_ids": [
+          "522: 0",
+          "522: 1",
+          "522: 2",
+          "706: 2"
+        ],
+        "reason": "The writer just described two cooked dishes containing chutney, curry and other ingredients. The praise for their spice level cannot be attributed specifically to the chutney."
+      },
+      {
+        "sentence_id": "524: 3",
+        "decision": "keep",
+        "train_evidence_ids": [
+          "1406: 2",
+          "524: 0"
+        ],
+        "reason": "1406: 2 supplies the exact annotation for this wording. The reviewer already describes the cereal favorably on tasting it, before mentioning optional fruit."
+      },
+      {
+        "sentence_id": "577: 1",
+        "decision": "revise",
+        "train_evidence_ids": [
+          "577: 0",
+          "1535: 4"
+        ],
+        "change": {
+          "field": "aspect",
+          "from": "food general",
+          "to": "food quality"
+        },
+        "reason": "The preceding clause says readers \"either love the flavor or hate it\"; \"My household hated it\" directly answers that contrast about flavor. In 1535: 4, by comparison, the explicit object of hated is the pops themselves."
+      },
+      {
+        "sentence_id": "584: 3",
+        "decision": "keep",
+        "train_evidence_ids": [
+          "263: 4"
+        ]
+      },
+      {
+        "sentence_id": "587: 3",
+        "decision": "revise",
+        "train_evidence_ids": [
+          "587: 0",
+          "587: 2",
+          "1191: 0"
+        ],
+        "change": {
+          "field": "target",
+          "from": "bar - b - q chips",
+          "to": "NULL"
+        },
+        "reason": "The hypothetical craving refers to barbecue chips as a class. The recommendation refers to the particular product previously mentioned, with no explicit target in the recommendation. The conditional \"look no further\" analogue in 1191: 0 has target NULL."
+      },
+      {
+        "sentence_id": "733: 3",
+        "decision": "drop",
+        "train_evidence_ids": [
+          "733: 1",
+          "733: 2",
+          "1231: 2",
+          "1574: 0"
+        ],
+        "reason": "The exclamation may refer specifically to the sweeter, more bitter formula or broadly to the product after the no-star verdict. Both standalone Yuck analogues use food general, while 733: 2 tags even the verdict as food quality. The aspect is unresolved."
+      },
+      {
+        "sentence_id": "916: 3",
+        "decision": "keep",
+        "train_evidence_ids": [
+          "1911: 5",
+          "1462: 3",
+          "1542: 4"
+        ],
+        "reason": "1911: 5 and 1462: 3 use food recommendation for the same invitation to try a product. The review addresses prospective users of the mix."
+      },
+      {
+        "sentence_id": "1101: 1",
+        "decision": "keep",
+        "train_evidence_ids": [
+          "1101: 4"
+        ]
+      },
+      {
+        "sentence_id": "1277: 2",
+        "decision": "keep",
+        "train_evidence_ids": [
+          "1577: 2",
+          "670: 1",
+          "1277: 3"
+        ]
+      },
+      {
+        "sentence_id": "1412: 2",
+        "decision": "keep",
+        "train_evidence_ids": [
+          "367: 3",
+          "807: 3"
+        ]
+      },
+      {
+        "sentence_id": "1473: 0",
+        "decision": "keep",
+        "train_evidence_ids": [
+          "441: 0",
+          "1473: 1"
+        ]
+      },
+      {
+        "sentence_id": "1520: 0",
+        "decision": "keep",
+        "train_evidence_ids": [
+          "849: 4",
+          "1162: 0"
+        ]
+      },
+      {
+        "sentence_id": "1561: 2",
+        "decision": "keep",
+        "train_evidence_ids": [
+          "1561: 0",
+          "1561: 1",
+          "958: 4"
+        ],
+        "reason": "The previous two sentences label the ranking of the individual flavors as food quality. The fishy aftertaste explicitly explains why the reviewer dislikes this named variety."
+      },
+      {
+        "sentence_id": "1577: 3",
+        "decision": "keep",
+        "train_evidence_ids": [
+          "1348: 3"
+        ]
+      },
+      {
+        "sentence_id": "1589: 3",
+        "decision": "keep",
+        "train_evidence_ids": [
+          "1856: 3",
+          "1589: 4"
+        ]
+      },
+      {
+        "sentence_id": "1591: 3",
+        "decision": "keep",
+        "train_evidence_ids": [
+          "1591: 2",
+          "185: 1"
+        ]
+      },
+      {
+        "sentence_id": "1723: 1",
+        "decision": "keep",
+        "train_evidence_ids": [
+          "228: 1",
+          "675: 3"
+        ],
+        "reason": "The full noun phrase shipping cost is the subject of the criticism. 228: 1 likewise uses the full pricing phrase cost of shipping as target."
+      },
+      {
+        "sentence_id": "1727: 3",
+        "decision": "keep",
+        "train_evidence_ids": [
+          "970: 3",
+          "1727: 1"
+        ],
+        "reason": "The reviewer explicitly endorses the other reviewer’s description. Their own earlier description of a strange flavor and the burnt-coffee analogy support food quality."
+      },
+      {
+        "sentence_id": "1751: 3",
+        "decision": "keep",
+        "train_evidence_ids": [
+          "1060: 4",
+          "796: 5"
+        ]
+      },
+      {
+        "sentence_id": "1797: 3",
+        "decision": "keep",
+        "train_evidence_ids": [
+          "1589: 2",
+          "1797: 2"
+        ]
+      },
+      {
+        "sentence_id": "1838: 4",
+        "decision": "keep",
+        "train_evidence_ids": [
+          "1379: 1"
+        ]
+      },
+      {
+        "sentence_id": "1906: 2",
+        "decision": "keep",
+        "train_evidence_ids": [
+          "1906: 0",
+          "1298: 0"
+        ]
+      },
+      {
+        "sentence_id": "1916: 2",
+        "decision": "keep",
+        "train_evidence_ids": [
+          "263: 3",
+          "398: 3"
+        ]
+      },
+      {
+        "sentence_id": "1916: 4",
+        "decision": "keep",
+        "train_evidence_ids": [
+          "1379: 1",
+          "1916: 1"
+        ]
+      },
+      {
+        "sentence_id": "1917: 1",
+        "decision": "keep",
+        "train_evidence_ids": [
+          "1070: 1"
+        ]
+      },
+      {
+        "sentence_id": "1946: 2",
+        "decision": "keep",
+        "train_evidence_ids": [
+          "1792: 1"
+        ]
+      },
+      {
+        "sentence_id": "1954: 2",
+        "decision": "keep",
+        "train_evidence_ids": [
+          "165: 2",
+          "1954: 1"
+        ]
+      }
+    ]
+  }
+}

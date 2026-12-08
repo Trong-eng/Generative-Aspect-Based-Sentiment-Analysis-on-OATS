@@ -1,0 +1,918 @@
+{
+  "domain": "hotels",
+  "split": "clean_split",
+  "split_seed": 42,
+  "partition": "train",
+  "source_project_commit": "4538278da5ee065cebeaaa0b90ce4f7360fabf8c",
+  "source_dataset_commit": "2089631462f06fc0d0ac07186fa65236e19784ce",
+  "review_status": "final_ai_adjudicated",
+  "review_method": "Reviewed empty sentences from the seed-42 Hotels training partition of Hotels_corr.xml. Candidates came from case-insensitive matches with labeled training sentences and searches for explicit praise and complaints. Read adjacent sentences from the same training review and consulted existing Hotels training quadruples for aspect and span conventions. Included sentences whose evaluations could be expressed with canonical spans delimited by whitespace or sentence edges. This selection favors explicit evaluations and underrepresents spans touching punctuation. The review used training data only and is not exhaustive. In the final AI adjudication, all 45 proposals were checked against adjacent sentences in their training review and comparable original Hotels training annotations. Labels were decided using train evidence only.",
+  "train_rows_sha256": "36c1ced0b22e213048c80ad586b054a60cd655226a7ff713d76bd79e8f7b4a17",
+  "corrections": [
+    {
+      "review_id": "172",
+      "sentence_id": "172: 5",
+      "text": "Highly recommend this hotel if you fancy a relaxing base for sightseeing!",
+      "expected_quadruples": [],
+      "corrected_quadruples": [
+        {
+          "target": "hotel",
+          "aspect": "hotel general",
+          "opinion": "highly recommend",
+          "sentiment": "positive"
+        }
+      ],
+      "review_reason": "The reviewer recommends the hotel as a base for sightseeing.",
+      "candidate_source": "explicit_evaluation_in_empty_train_sentence"
+    },
+    {
+      "review_id": "481",
+      "sentence_id": "481: 1",
+      "text": "If you don't like hard beds then this is not the place for you.",
+      "expected_quadruples": [],
+      "corrected_quadruples": [
+        {
+          "target": "beds",
+          "aspect": "room_amenities quality",
+          "opinion": "hard",
+          "sentiment": "negative"
+        }
+      ],
+      "review_reason": "The reviewer warns guests about hard beds. The preceding training sentence annotates the same description as bed quality.",
+      "candidate_source": "explicit_evaluation_in_empty_train_sentence"
+    },
+    {
+      "review_id": "1619",
+      "sentence_id": "1619: 5",
+      "text": "Avoid - I'd suggest a tent if this was the only place left to stay in NSW!",
+      "expected_quadruples": [],
+      "corrected_quadruples": [
+        {
+          "target": "NULL",
+          "aspect": "hotel general",
+          "opinion": "avoid",
+          "sentiment": "negative"
+        }
+      ],
+      "review_reason": "The closing warning follows an account of the stay that also begins with a warning to avoid the property.",
+      "candidate_source": "explicit_evaluation_in_empty_train_sentence"
+    },
+    {
+      "review_id": "1973",
+      "sentence_id": "1973: 0",
+      "text": "Great place Great location to everything.",
+      "expected_quadruples": [],
+      "corrected_quadruples": [
+        {
+          "target": "place",
+          "aspect": "hotel general",
+          "opinion": "great",
+          "sentiment": "positive"
+        },
+        {
+          "target": "location",
+          "aspect": "location general",
+          "opinion": "great",
+          "sentiment": "positive"
+        }
+      ],
+      "review_reason": "The opening line praises both the place to stay and its location.",
+      "candidate_source": "explicit_evaluation_in_empty_train_sentence"
+    },
+    {
+      "review_id": "1973",
+      "sentence_id": "1973: 3",
+      "text": "The staff was helpful in making dinner reservations and booking tours.",
+      "expected_quadruples": [],
+      "corrected_quadruples": [
+        {
+          "target": "staff",
+          "aspect": "service general",
+          "opinion": "helpful",
+          "sentiment": "positive"
+        }
+      ],
+      "review_reason": "The reviewer credits the staff with helping to book tours and dinner reservations.",
+      "candidate_source": "explicit_evaluation_in_empty_train_sentence"
+    },
+    {
+      "review_id": "194",
+      "sentence_id": "194: 0",
+      "text": "great location and good value",
+      "expected_quadruples": [],
+      "corrected_quadruples": [
+        {
+          "target": "location",
+          "aspect": "location general",
+          "opinion": "great",
+          "sentiment": "positive"
+        },
+        {
+          "target": "NULL",
+          "aspect": "hotel prices",
+          "opinion": "good value",
+          "sentiment": "positive"
+        }
+      ],
+      "review_reason": "The heading praises the location and the value of staying at this hotel.",
+      "candidate_source": "explicit_evaluation_in_empty_train_sentence"
+    },
+    {
+      "review_id": "202",
+      "sentence_id": "202: 2",
+      "text": "Room was always clean and the staff always happy enough to help when asked.",
+      "expected_quadruples": [],
+      "corrected_quadruples": [
+        {
+          "target": "room",
+          "aspect": "rooms cleanliness",
+          "opinion": "always clean",
+          "sentiment": "positive"
+        },
+        {
+          "target": "staff",
+          "aspect": "service general",
+          "opinion": "happy enough to help",
+          "sentiment": "positive"
+        }
+      ],
+      "review_reason": "The reviewer praises the consistent cleanliness of the room and the willingness of staff to help.",
+      "candidate_source": "explicit_evaluation_in_empty_train_sentence"
+    },
+    {
+      "review_id": "1934",
+      "sentence_id": "1934: 1",
+      "text": "but the room was cramped even though we went for the upgraded double.",
+      "expected_quadruples": [],
+      "corrected_quadruples": [
+        {
+          "target": "room",
+          "aspect": "rooms design_features",
+          "opinion": "cramped",
+          "sentiment": "negative"
+        }
+      ],
+      "review_reason": "The reviewer says space was cramped even after choosing an upgraded room.",
+      "candidate_source": "explicit_evaluation_in_empty_train_sentence"
+    },
+    {
+      "review_id": "184",
+      "sentence_id": "184: 4",
+      "text": "Very hard beds !",
+      "expected_quadruples": [],
+      "corrected_quadruples": [
+        {
+          "target": "beds",
+          "aspect": "room_amenities quality",
+          "opinion": "very hard",
+          "sentiment": "negative"
+        }
+      ],
+      "review_reason": "The reviewer complains about the firmness of the beds. Other Hotels training reviews put hard beds under amenity quality.",
+      "candidate_source": "explicit_evaluation_in_empty_train_sentence"
+    },
+    {
+      "review_id": "1497",
+      "sentence_id": "1497: 0",
+      "text": "Good-sized clean rooms but service could be improved We booked a standard room at the Villa Mazarin.",
+      "expected_quadruples": [],
+      "corrected_quadruples": [
+        {
+          "target": "rooms",
+          "aspect": "rooms design_features",
+          "opinion": "good-sized",
+          "sentiment": "positive"
+        },
+        {
+          "target": "rooms",
+          "aspect": "rooms cleanliness",
+          "opinion": "clean",
+          "sentiment": "positive"
+        },
+        {
+          "target": "service",
+          "aspect": "service general",
+          "opinion": "could be improved",
+          "sentiment": "negative"
+        }
+      ],
+      "review_reason": "The opening line praises room size and cleanliness and says service needs improvement.",
+      "candidate_source": "explicit_evaluation_in_empty_train_sentence"
+    },
+    {
+      "review_id": "1922",
+      "sentence_id": "1922: 0",
+      "text": "We loved this hotel",
+      "expected_quadruples": [],
+      "corrected_quadruples": [
+        {
+          "target": "hotel",
+          "aspect": "hotel general",
+          "opinion": "loved",
+          "sentiment": "positive"
+        }
+      ],
+      "review_reason": "The reviewer explicitly says they loved the hotel.",
+      "candidate_source": "explicit_evaluation_in_empty_train_sentence"
+    },
+    {
+      "review_id": "1922",
+      "sentence_id": "1922: 3",
+      "text": "In addition - hotel location is very good .",
+      "expected_quadruples": [],
+      "corrected_quadruples": [
+        {
+          "target": "location",
+          "aspect": "location general",
+          "opinion": "very good",
+          "sentiment": "positive"
+        }
+      ],
+      "review_reason": "The reviewer gives the hotel location a favorable assessment.",
+      "candidate_source": "explicit_evaluation_in_empty_train_sentence"
+    },
+    {
+      "review_id": "1869",
+      "sentence_id": "1869: 4",
+      "text": "The hotel is located far from the french quarter which also contributed to my decision to switch.",
+      "expected_quadruples": [],
+      "corrected_quadruples": [
+        {
+          "target": "hotel",
+          "aspect": "location general",
+          "opinion": "far from the french quarter",
+          "sentiment": "negative"
+        }
+      ],
+      "review_reason": "The distance from the French Quarter was one reason the reviewer changed hotels.",
+      "candidate_source": "explicit_evaluation_in_empty_train_sentence"
+    },
+    {
+      "review_id": "1948",
+      "sentence_id": "1948: 0",
+      "text": "Ocean Resort Hotel Wakiki isn't great",
+      "expected_quadruples": [],
+      "corrected_quadruples": [
+        {
+          "target": "ocean resort hotel wakiki",
+          "aspect": "hotel general",
+          "opinion": "isn't great",
+          "sentiment": "negative"
+        }
+      ],
+      "review_reason": "The reviewer gives the named resort an unfavorable overall assessment in the heading.",
+      "candidate_source": "explicit_evaluation_in_empty_train_sentence"
+    },
+    {
+      "review_id": "205",
+      "sentence_id": "205: 3",
+      "text": "The buffet breakfast was awesome and the rooms were great too.",
+      "expected_quadruples": [],
+      "corrected_quadruples": [
+        {
+          "target": "buffet breakfast",
+          "aspect": "food_drinks quality",
+          "opinion": "awesome",
+          "sentiment": "positive"
+        },
+        {
+          "target": "rooms",
+          "aspect": "rooms general",
+          "opinion": "great",
+          "sentiment": "positive"
+        }
+      ],
+      "review_reason": "The guest praises the buffet breakfast and the rooms separately.",
+      "candidate_source": "explicit_evaluation_in_empty_train_sentence"
+    },
+    {
+      "review_id": "1972",
+      "sentence_id": "1972: 4",
+      "text": "The staff was very helpful particularly at the concierge desk.",
+      "expected_quadruples": [],
+      "corrected_quadruples": [
+        {
+          "target": "staff",
+          "aspect": "service general",
+          "opinion": "very helpful",
+          "sentiment": "positive"
+        }
+      ],
+      "review_reason": "The reviewer praises staff assistance and singles out the concierge desk.",
+      "candidate_source": "explicit_evaluation_in_empty_train_sentence"
+    },
+    {
+      "review_id": "255",
+      "sentence_id": "255: 0",
+      "text": "Excellent Location",
+      "expected_quadruples": [],
+      "corrected_quadruples": [
+        {
+          "target": "location",
+          "aspect": "location general",
+          "opinion": "excellent",
+          "sentiment": "positive"
+        }
+      ],
+      "review_reason": "The title praises the location. The guest describes a short walk to the Duomo in the next sentence.",
+      "candidate_source": "explicit_evaluation_in_empty_train_sentence"
+    },
+    {
+      "review_id": "1424",
+      "sentence_id": "1424: 3",
+      "text": "The breakfast was good too and the jaccuzzi's on the roofterras were very nice as well.",
+      "expected_quadruples": [],
+      "corrected_quadruples": [
+        {
+          "target": "breakfast",
+          "aspect": "food_drinks quality",
+          "opinion": "good",
+          "sentiment": "positive"
+        },
+        {
+          "target": "jaccuzzi's",
+          "aspect": "facilities general",
+          "opinion": "very nice",
+          "sentiment": "positive"
+        }
+      ],
+      "review_reason": "The guest praises breakfast and the shared rooftop hot tubs.",
+      "candidate_source": "explicit_evaluation_in_empty_train_sentence"
+    },
+    {
+      "review_id": "1452",
+      "sentence_id": "1452: 3",
+      "text": "The pool was closed the three nights we were there with promises that it would open very soon.",
+      "expected_quadruples": [],
+      "corrected_quadruples": [
+        {
+          "target": "pool",
+          "aspect": "facilities general",
+          "opinion": "closed",
+          "sentiment": "negative"
+        }
+      ],
+      "review_reason": "The hotel promised to open the pool, but guests could not use it throughout their stay.",
+      "candidate_source": "explicit_evaluation_in_empty_train_sentence"
+    },
+    {
+      "review_id": "189",
+      "sentence_id": "189: 0",
+      "text": "Excellent Hotel",
+      "expected_quadruples": [],
+      "corrected_quadruples": [
+        {
+          "target": "hotel",
+          "aspect": "hotel general",
+          "opinion": "excellent",
+          "sentiment": "positive"
+        }
+      ],
+      "review_reason": "The heading directly praises the hotel and matches a labeled Hotels training heading.",
+      "candidate_source": "mixed_empty_same_text_train_review"
+    },
+    {
+      "review_id": "1251",
+      "sentence_id": "1251: 0",
+      "text": "Disappointing",
+      "expected_quadruples": [],
+      "corrected_quadruples": [
+        {
+          "target": "NULL",
+          "aspect": "hotel general",
+          "opinion": "disappointing",
+          "sentiment": "negative"
+        }
+      ],
+      "review_reason": "The heading summarizes the stay. The reviewer later calls the hotel a disappointment.",
+      "candidate_source": "explicit_evaluation_in_empty_train_sentence"
+    },
+    {
+      "review_id": "293",
+      "sentence_id": "293: 0",
+      "text": "Great Value and Big Rooms",
+      "expected_quadruples": [],
+      "corrected_quadruples": [
+        {
+          "target": "NULL",
+          "aspect": "hotel prices",
+          "opinion": "great value",
+          "sentiment": "positive"
+        },
+        {
+          "target": "rooms",
+          "aspect": "rooms design_features",
+          "opinion": "big",
+          "sentiment": "positive"
+        }
+      ],
+      "review_reason": "The title praises value and room size. The reviewer says the size impressed the family.",
+      "candidate_source": "explicit_evaluation_in_empty_train_sentence"
+    },
+    {
+      "review_id": "297",
+      "sentence_id": "297: 0",
+      "text": "Superb value The Upstalsboom Hotel Friedrichshain provides superb value to a visitor to Berlin.",
+      "expected_quadruples": [],
+      "corrected_quadruples": [
+        {
+          "target": "upstalsboom hotel friedrichshain",
+          "aspect": "hotel prices",
+          "opinion": "superb value",
+          "sentiment": "positive"
+        }
+      ],
+      "review_reason": "The heading and following clause both praise the value provided by the named hotel.",
+      "candidate_source": "explicit_evaluation_in_empty_train_sentence"
+    },
+    {
+      "review_id": "175",
+      "sentence_id": "175: 2",
+      "text": "The room was clean and the shower was the best I've ever found in a hotel.",
+      "expected_quadruples": [],
+      "corrected_quadruples": [
+        {
+          "target": "room",
+          "aspect": "rooms cleanliness",
+          "opinion": "clean",
+          "sentiment": "positive"
+        },
+        {
+          "target": "shower",
+          "aspect": "room_amenities general",
+          "opinion": "best",
+          "sentiment": "positive"
+        }
+      ],
+      "review_reason": "The guest explicitly praises the cleanliness of the room and singles out the shower as the best they have found.",
+      "candidate_source": "explicit_evaluation_in_empty_train_sentence"
+    },
+    {
+      "review_id": "1980",
+      "sentence_id": "1980: 3",
+      "text": "Excellent location and very quiet inside the hotel after leaving the noisy Times Square.",
+      "expected_quadruples": [],
+      "corrected_quadruples": [
+        {
+          "target": "location",
+          "aspect": "location general",
+          "opinion": "excellent",
+          "sentiment": "positive"
+        },
+        {
+          "target": "hotel",
+          "aspect": "hotel comfort",
+          "opinion": "very quiet",
+          "sentiment": "positive"
+        }
+      ],
+      "review_reason": "The guest praises the location and the quiet hotel interior given the noise outside in Times Square.",
+      "candidate_source": "explicit_evaluation_in_empty_train_sentence"
+    },
+    {
+      "review_id": "794",
+      "sentence_id": "794: 0",
+      "text": "Poor Guest Services Operator Stayed at hotel for post-operation recovery.",
+      "expected_quadruples": [],
+      "corrected_quadruples": [
+        {
+          "target": "guest services operator",
+          "aspect": "service general",
+          "opinion": "poor",
+          "sentiment": "negative"
+        }
+      ],
+      "review_reason": "The heading criticizes the guest services operator. The guest goes on to describe mishandled calls.",
+      "candidate_source": "explicit_evaluation_in_empty_train_sentence"
+    },
+    {
+      "review_id": "794",
+      "sentence_id": "794: 1",
+      "text": "Telephone did not work in the room.",
+      "expected_quadruples": [],
+      "corrected_quadruples": [
+        {
+          "target": "telephone",
+          "aspect": "room_amenities quality",
+          "opinion": "did not work",
+          "sentiment": "negative"
+        }
+      ],
+      "review_reason": "The guest identifies a malfunctioning telephone in the room.",
+      "candidate_source": "explicit_evaluation_in_empty_train_sentence"
+    },
+    {
+      "review_id": "1988",
+      "sentence_id": "1988: 1",
+      "text": "Room was TINY for 4 people!",
+      "expected_quadruples": [],
+      "corrected_quadruples": [
+        {
+          "target": "room",
+          "aspect": "rooms design_features",
+          "opinion": "tiny",
+          "sentiment": "negative"
+        }
+      ],
+      "review_reason": "The reviewer complains that the room was tiny for their party of four.",
+      "candidate_source": "explicit_evaluation_in_empty_train_sentence"
+    },
+    {
+      "review_id": "1448",
+      "sentence_id": "1448: 3",
+      "text": "Very reasonably priced when doing comparisons of many other hotels in this inspirational city.",
+      "expected_quadruples": [],
+      "corrected_quadruples": [
+        {
+          "target": "NULL",
+          "aspect": "hotel prices",
+          "opinion": "very reasonably priced",
+          "sentiment": "positive"
+        }
+      ],
+      "review_reason": "The reviewer assesses the price of the hotel reviewed more favorably than those of other hotels in the city.",
+      "candidate_source": "explicit_evaluation_in_empty_train_sentence"
+    },
+    {
+      "review_id": "1981",
+      "sentence_id": "1981: 0",
+      "text": "Avoid the Radisson Waikiki Prince Kuhio",
+      "expected_quadruples": [],
+      "corrected_quadruples": [
+        {
+          "target": "radisson waikiki prince kuhio",
+          "aspect": "hotel general",
+          "opinion": "avoid",
+          "sentiment": "negative"
+        }
+      ],
+      "review_reason": "The reviewer directly warns against staying at the named property.",
+      "candidate_source": "explicit_evaluation_in_empty_train_sentence"
+    },
+    {
+      "review_id": "1981",
+      "sentence_id": "1981: 4",
+      "text": "The rooms are noisy from hall, adjoining room and street noise.",
+      "expected_quadruples": [],
+      "corrected_quadruples": [
+        {
+          "target": "rooms",
+          "aspect": "rooms comfort",
+          "opinion": "noisy",
+          "sentiment": "negative"
+        }
+      ],
+      "review_reason": "The guest attributes poor room comfort to noise from the hall, nearby rooms and street.",
+      "candidate_source": "explicit_evaluation_in_empty_train_sentence"
+    },
+    {
+      "review_id": "1473",
+      "sentence_id": "1473: 2",
+      "text": "The Bar downstairs also had good food although the service was not quite as up to par, pretty slow for the small amount of people that were there.",
+      "expected_quadruples": [],
+      "corrected_quadruples": [
+        {
+          "target": "food",
+          "aspect": "food_drinks quality",
+          "opinion": "good",
+          "sentiment": "positive"
+        },
+        {
+          "target": "service",
+          "aspect": "service general",
+          "opinion": "pretty slow",
+          "sentiment": "negative"
+        }
+      ],
+      "review_reason": "The guest likes the bar food but criticizes how slowly it was served even with few patrons.",
+      "candidate_source": "explicit_evaluation_in_empty_train_sentence"
+    },
+    {
+      "review_id": "166",
+      "sentence_id": "166: 4",
+      "text": "too noisy (situated on a big street)",
+      "expected_quadruples": [],
+      "corrected_quadruples": [
+        {
+          "target": "NULL",
+          "aspect": "hotel comfort",
+          "opinion": "too noisy",
+          "sentiment": "negative"
+        }
+      ],
+      "review_reason": "The hotel review lists excessive noise from the busy street among the drawbacks of staying there.",
+      "candidate_source": "explicit_evaluation_in_empty_train_sentence"
+    },
+    {
+      "review_id": "252",
+      "sentence_id": "252: 0",
+      "text": "wonderful hotel",
+      "expected_quadruples": [],
+      "corrected_quadruples": [
+        {
+          "target": "hotel",
+          "aspect": "hotel general",
+          "opinion": "wonderful",
+          "sentiment": "positive"
+        }
+      ],
+      "review_reason": "The heading praises the hotel and matches labeled Hotels training headings.",
+      "candidate_source": "mixed_empty_same_text_train_review"
+    },
+    {
+      "review_id": "1456",
+      "sentence_id": "1456: 0",
+      "text": "Great Location",
+      "expected_quadruples": [],
+      "corrected_quadruples": [
+        {
+          "target": "location",
+          "aspect": "location general",
+          "opinion": "great",
+          "sentiment": "positive"
+        }
+      ],
+      "review_reason": "The title matches labeled Hotels training headings. The next sentence describes why this location suits visitors.",
+      "candidate_source": "mixed_empty_same_text_train_review"
+    },
+    {
+      "review_id": "1905",
+      "sentence_id": "1905: 2",
+      "text": "Price was extremely reasonable for a hotel 2 blocks from 42nd/Broadway (Times Square) !",
+      "expected_quadruples": [],
+      "corrected_quadruples": [
+        {
+          "target": "price",
+          "aspect": "hotel prices",
+          "opinion": "extremely reasonable",
+          "sentiment": "positive"
+        }
+      ],
+      "review_reason": "The guest explicitly calls the price extremely reasonable given the location near Times Square.",
+      "candidate_source": "explicit_evaluation_in_empty_train_sentence"
+    },
+    {
+      "review_id": "1492",
+      "sentence_id": "1492: 0",
+      "text": "Great location and spacious room",
+      "expected_quadruples": [],
+      "corrected_quadruples": [
+        {
+          "target": "location",
+          "aspect": "location general",
+          "opinion": "great",
+          "sentiment": "positive"
+        },
+        {
+          "target": "room",
+          "aspect": "rooms design_features",
+          "opinion": "spacious",
+          "sentiment": "positive"
+        }
+      ],
+      "review_reason": "The heading praises the location and the spaciousness of the room.",
+      "candidate_source": "explicit_evaluation_in_empty_train_sentence"
+    },
+    {
+      "review_id": "885",
+      "sentence_id": "885: 3",
+      "text": "We had to find some place else to go because the service was so poor .",
+      "expected_quadruples": [],
+      "corrected_quadruples": [
+        {
+          "target": "service",
+          "aspect": "service general",
+          "opinion": "so poor",
+          "sentiment": "negative"
+        }
+      ],
+      "review_reason": "The reviewer says they went elsewhere because of the poor service.",
+      "candidate_source": "explicit_evaluation_in_empty_train_sentence"
+    },
+    {
+      "review_id": "1294",
+      "sentence_id": "1294: 5",
+      "text": "If you want to rent a room so small that you can't even open your luggage except on your bed, you've found the right place.",
+      "expected_quadruples": [],
+      "corrected_quadruples": [
+        {
+          "target": "room",
+          "aspect": "rooms design_features",
+          "opinion": "so small",
+          "sentiment": "negative"
+        }
+      ],
+      "review_reason": "The guest uses an example about opening luggage to criticize the size of the room.",
+      "candidate_source": "explicit_evaluation_in_empty_train_sentence"
+    },
+    {
+      "review_id": "1475",
+      "sentence_id": "1475: 5",
+      "text": "Had a bad experience with a rude staff member while checking out, but that hasn't swayed my review.",
+      "expected_quadruples": [],
+      "corrected_quadruples": [
+        {
+          "target": "staff member",
+          "aspect": "service general",
+          "opinion": "rude",
+          "sentiment": "negative"
+        },
+        {
+          "target": "staff member",
+          "aspect": "service general",
+          "opinion": "bad experience",
+          "sentiment": "negative"
+        }
+      ],
+      "review_reason": "The guest describes the staff member as rude and calls the checkout encounter with that employee a bad experience.",
+      "candidate_source": "explicit_evaluation_in_empty_train_sentence"
+    },
+    {
+      "review_id": "1925",
+      "sentence_id": "1925: 3",
+      "text": "Only downside is that the breakfast area can get congested at peak times.",
+      "expected_quadruples": [],
+      "corrected_quadruples": [
+        {
+          "target": "breakfast area",
+          "aspect": "facilities comfort",
+          "opinion": "congested",
+          "sentiment": "negative"
+        }
+      ],
+      "review_reason": "The reviewer criticizes crowding in the breakfast area during peak hours.",
+      "candidate_source": "explicit_evaluation_in_empty_train_sentence"
+    },
+    {
+      "review_id": "154",
+      "sentence_id": "154: 0",
+      "text": "good hotel",
+      "expected_quadruples": [],
+      "corrected_quadruples": [
+        {
+          "target": "hotel",
+          "aspect": "hotel general",
+          "opinion": "good",
+          "sentiment": "positive"
+        }
+      ],
+      "review_reason": "The title directly praises the hotel and matches labeled Hotels training headings.",
+      "candidate_source": "mixed_empty_same_text_train_review"
+    },
+    {
+      "review_id": "1471",
+      "sentence_id": "1471: 4",
+      "text": "Staffs are very helpful in general.",
+      "expected_quadruples": [],
+      "corrected_quadruples": [
+        {
+          "target": "staffs",
+          "aspect": "service general",
+          "opinion": "very helpful",
+          "sentiment": "positive"
+        }
+      ],
+      "review_reason": "The reviewer describes the staff as very helpful.",
+      "candidate_source": "explicit_evaluation_in_empty_train_sentence"
+    },
+    {
+      "review_id": "493",
+      "sentence_id": "493: 3",
+      "text": "Location in the middle of the Back Bay is convenient to shopping and business needs.",
+      "expected_quadruples": [],
+      "corrected_quadruples": [
+        {
+          "target": "location",
+          "aspect": "location general",
+          "opinion": "convenient",
+          "sentiment": "positive"
+        }
+      ],
+      "review_reason": "The reviewer praises the location for convenient access to shopping and business.",
+      "candidate_source": "explicit_evaluation_in_empty_train_sentence"
+    }
+  ],
+  "audit": {
+    "source_manifest": "hotels_train_corrections.json",
+    "source_manifest_sha256": "7b6ac86c37c50fb2844325514b9b5d9eab63679548c07f2298cf8896c2014c43",
+    "human_reviewed": false,
+    "scope": "Final AI adjudication of the 45 provisional Hotels training corrections for this experiment. The initial candidate set was selected from empty training rows.",
+    "kept_ids": [
+      "172: 5",
+      "481: 1",
+      "1619: 5",
+      "1973: 0",
+      "1973: 3",
+      "194: 0",
+      "202: 2",
+      "1934: 1",
+      "184: 4",
+      "1497: 0",
+      "1922: 0",
+      "1922: 3",
+      "1869: 4",
+      "1948: 0",
+      "205: 3",
+      "1972: 4",
+      "255: 0",
+      "1424: 3",
+      "1452: 3",
+      "189: 0",
+      "1251: 0",
+      "293: 0",
+      "297: 0",
+      "175: 2",
+      "1980: 3",
+      "794: 0",
+      "794: 1",
+      "1988: 1",
+      "1448: 3",
+      "1981: 0",
+      "1981: 4",
+      "1473: 2",
+      "166: 4",
+      "252: 0",
+      "1456: 0",
+      "1492: 0",
+      "885: 3",
+      "1294: 5",
+      "1925: 3",
+      "154: 0",
+      "1471: 4",
+      "493: 3"
+    ],
+    "revised_ids": [
+      "1905: 2",
+      "1475: 5"
+    ],
+    "dropped_ids": [
+      "230: 4"
+    ],
+    "decision_notes": {
+      "230: 4": {
+        "decision": "drop",
+        "reason": "The canceled reservation and lack of a replacement in the two preceding sentences point to service. The heading and closing vow point to the property overall. The sentence names only an experience, so the negative polarity is clear but the aspect cannot be resolved reliably. The original empty source label is retained.",
+        "train_evidence": [
+          "230: 0",
+          "230: 2",
+          "230: 3",
+          "230: 5",
+          "638: 2",
+          "315: 4"
+        ]
+      },
+      "1473: 2": {
+        "decision": "keep",
+        "reason": "Both existing labels have explicit targets and opinions. The speed complaint explains the preceding general assessment of that same service. A stand-alone phrase ending in “par” touches a comma in this source. Retained the concrete “pretty slow” without encoding the comma as opinion text.",
+        "train_evidence": [
+          "1353: 4",
+          "1814: 2",
+          "904: 0"
+        ]
+      },
+      "1475: 5": {
+        "decision": "revise",
+        "reason": "The guest directly attaches both “bad experience” and “rude” to the staff member during checkout. Training sentence 353: 1 uses the parallel construction “had a bad experience with the staff” for service, and 1675: 1 assigns multiple negative opinions to a single staff target. Retained “rude” and added the explicit evaluation of the encounter.",
+        "train_evidence": [
+          "353: 1",
+          "1675: 1"
+        ]
+      },
+      "1905: 2": {
+        "decision": "revise",
+        "reason": "“Price” is the explicit subject of “was extremely reasonable”; “a hotel 2 blocks from” introduces the basis for the comparison. Training targets vary between “price” and NULL in price statements. Selected the directly evaluated noun, which also occurs as a target in three other positive hotel-prices examples.",
+        "train_evidence": [
+          "1084: 0",
+          "1133: 1",
+          "1880: 0",
+          "1018: 1",
+          "751: 1"
+        ]
+      },
+      "166: 4": {
+        "decision": "keep",
+        "reason": "The final entry continues a list of hotel drawbacks and attributes the noise to a big street. No room is identified as the target. Training sentence 615: 5 likewise assigns intrusive street noise to hotel comfort with an implicit target.",
+        "train_evidence": [
+          "166: 2",
+          "166: 3",
+          "615: 5"
+        ]
+      },
+      "1925: 3": {
+        "decision": "keep",
+        "reason": "The criticism concerns congestion in the shared breakfast area. The annotated complaint about a crowded breakfast buffet in 1007: 5 supports facilities comfort.",
+        "train_evidence": [
+          "1007: 5"
+        ]
+      },
+      "481: 1": {
+        "decision": "keep",
+        "reason": "The conditional addresses guests with a preference, but the review reports the beds as hard in the immediately preceding annotated sentence and compares them to concrete in the following sentence. The former uses the same target, aspect, opinion and polarity.",
+        "train_evidence": [
+          "481: 0",
+          "481: 2"
+        ]
+      }
+    }
+  }
+}

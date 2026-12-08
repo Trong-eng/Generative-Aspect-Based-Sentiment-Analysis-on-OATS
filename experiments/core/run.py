@@ -39,6 +39,8 @@ def arguments(argv=None) -> argparse.Namespace:
     parser.add_argument("--model", type=Path, default=DEFAULT_ARTIFACTS / "t5-small")
     parser.add_argument("--output", type=Path)
     parser.add_argument("--corrections", type=Path)
+    parser.add_argument("--train-order-from", type=Path,
+                        help="replay a previous arm's train_order.jsonl, including rows whose edits were withdrawn")
     parser.add_argument("--raw-root", type=Path)
     parser.add_argument("--seed", type=int, default=42)
     parser.add_argument("--steps", type=int, default=240)
@@ -106,6 +108,20 @@ def row_order(size, count, seed, *, required=()):
         rng.shuffle(additional)
         order.extend(additional)
     return order[:count]
+
+
+def replay_order(path, train, domain, count, required):
+    positions = {(row["review_id"], row["sentence_id"]): i for i, row in enumerate(train)}
+    order = []
+    for line in path.read_text(encoding="utf-8").splitlines():
+        row = json.loads(line)
+        key = row["review_id"], row["sentence_id"]
+        if row["domain"] != domain or key not in positions:
+            raise ValueError(f"Schedule row outside {domain} training partition: {key}")
+        order.append(positions[key])
+    if len(order) != count or not set(required).issubset(order):
+        raise ValueError("Schedule must match the training budget and contain every edited row")
+    return order
 
 
 def quadruples(row):
@@ -211,7 +227,7 @@ def train_arm(args, arm, tokenizer, rows, device):
 
 
 @torch.inference_mode()
-def evaluate_arm(args, arm, model, tokenizer, dev, known_aspects, device):
+def evaluate_arm(args, arm, model, tokenizer, dev, known_aspects, device, *, split_name="dev"):
     started = time.monotonic()
     model.eval()
     inputs = tokenizer(
@@ -242,7 +258,7 @@ def evaluate_arm(args, arm, model, tokenizer, dev, known_aspects, device):
             }
         completed = start + len(batch_indices)
         if completed == len(order) or completed % (5 * args.dev_batch_size) == 0:
-            print(f"{arm} dev {completed}/{len(order)} elapsed={time.monotonic() - started:.1f}s", flush=True)
+            print(f"{arm} {split_name} {completed}/{len(order)} elapsed={time.monotonic() - started:.1f}s", flush=True)
     return cases, hit_cap, time.monotonic() - started
 
 
@@ -280,7 +296,8 @@ def main():
     corrected_ids = {index for index, (before, after) in enumerate(zip(train, corrected, strict=True))
                      if before["quadruples"] != after["quadruples"]}
     count = args.batch_size * args.steps
-    order = row_order(len(train), count, args.seed, required=corrected_ids)
+    order = (replay_order(args.train_order_from, train, domain, count, corrected_ids)
+             if args.train_order_from else row_order(len(train), count, args.seed, required=corrected_ids))
     unique_indices = set(order)
     audited_count = len(unique_indices & corrected_ids)
     known_aspects = {q["aspect"] for row in train for q in row["quadruples"]}
@@ -317,6 +334,7 @@ def main():
             "unique_train_examples_seen_by_domain": {domain: len(unique_indices)},
             "train_quadruples_seen": sum(len(row["quadruples"]) for row in rows),
             "train_order_sha256": sha256_file(destination / "train_order.jsonl"),
+            "replayed_train_order_sha256": sha256_file(args.train_order_from) if args.train_order_from else None,
             "correction_manifest_sha256": correction_digest,
             "total_corrected_training_sentences": len(corrected_ids),
             "audited_training_sentences_seen": audited_count,
