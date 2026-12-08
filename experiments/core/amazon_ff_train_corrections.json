@@ -1,0 +1,766 @@
+{
+  "domain": "amazon_ff",
+  "split": "clean_split",
+  "split_seed": 42,
+  "partition": "train",
+  "source_project_commit": "4538278da5ee065cebeaaa0b90ce4f7360fabf8c",
+  "source_dataset_commit": "2089631462f06fc0d0ac07186fa65236e19784ce",
+  "review_status": "provisional_single_review",
+  "review_method": "Read empty training sentences and neighboring sentences in the same training review. Compared wording and span boundaries with annotated Amazon Fine Foods training sentences. Exact same-text matches are identified where their quadruples agree with the correction. Retained clear evaluations of the reviewed product, its assortment, price, or shipment.",
+  "train_rows_sha256": "2eb1f65a60cd1d37cacbd8ae13fb17a6a0bcf06f743b22abeab7d63463d77549",
+  "corrections": [
+    {
+      "review_id": "317",
+      "sentence_id": "317: 2",
+      "text": "Now my little toddler loves them too !",
+      "expected_quadruples": [],
+      "corrected_quadruples": [
+        {
+          "target": "NULL",
+          "aspect": "food general",
+          "opinion": "loves",
+          "sentiment": "positive"
+        }
+      ],
+      "review_reason": "The reviewer says their toddler also loves the snack bars.",
+      "candidate_source": "explicit_evaluation_in_empty_train_sentence"
+    },
+    {
+      "review_id": "323",
+      "sentence_id": "323: 4",
+      "text": "I can ' t wait to try the other flavors .",
+      "expected_quadruples": [],
+      "corrected_quadruples": [
+        {
+          "target": "NULL",
+          "aspect": "food general",
+          "opinion": "can ' t wait to try the other flavors",
+          "sentiment": "positive"
+        }
+      ],
+      "review_reason": "After praising the product, the reviewer expresses enthusiasm for trying its other flavors.",
+      "candidate_source": "mixed_empty_same_text_train_review",
+      "matching_annotated_train_sentence_id": "1056: 2"
+    },
+    {
+      "review_id": "346",
+      "sentence_id": "346: 3",
+      "text": "We enjoy this tea with Splenda and sometimes with lemon for extra flavor .",
+      "expected_quadruples": [],
+      "corrected_quadruples": [
+        {
+          "target": "tea",
+          "aspect": "food general",
+          "opinion": "enjoy",
+          "sentiment": "positive"
+        }
+      ],
+      "review_reason": "The reviewer expresses enjoyment of the tea and identifies how they drink it.",
+      "candidate_source": "explicit_evaluation_in_empty_train_sentence"
+    },
+    {
+      "review_id": "361",
+      "sentence_id": "361: 4",
+      "text": "We love it !",
+      "expected_quadruples": [],
+      "corrected_quadruples": [
+        {
+          "target": "NULL",
+          "aspect": "food general",
+          "opinion": "love",
+          "sentiment": "positive"
+        }
+      ],
+      "review_reason": "The household expresses overall approval of the instant coffee.",
+      "candidate_source": "mixed_empty_same_text_train_review",
+      "matching_annotated_train_sentence_id": "1479: 3"
+    },
+    {
+      "review_id": "365",
+      "sentence_id": "365: 5",
+      "text": "I ' ll definitely buy them again .",
+      "expected_quadruples": [],
+      "corrected_quadruples": [
+        {
+          "target": "NULL",
+          "aspect": "food general",
+          "opinion": "definitely buy them again",
+          "sentiment": "positive"
+        }
+      ],
+      "review_reason": "The reviewer intends to repurchase the coffee used on a trip.",
+      "candidate_source": "mixed_empty_same_text_train_review",
+      "matching_annotated_train_sentence_id": "783: 5"
+    },
+    {
+      "review_id": "367",
+      "sentence_id": "367: 0",
+      "text": "Although it was a nice sample , there were too many of certain flavors .",
+      "expected_quadruples": [],
+      "corrected_quadruples": [
+        {
+          "target": "sample",
+          "aspect": "food general",
+          "opinion": "nice",
+          "sentiment": "positive"
+        },
+        {
+          "target": "sample",
+          "aspect": "food style_options",
+          "opinion": "too many of certain flavors",
+          "sentiment": "negative"
+        }
+      ],
+      "review_reason": "The reviewer likes the sample overall and objects to the imbalance among its flavors.",
+      "candidate_source": "explicit_evaluation_in_empty_train_sentence"
+    },
+    {
+      "review_id": "367",
+      "sentence_id": "367: 2",
+      "text": "Would have liked a little more variety .",
+      "expected_quadruples": [],
+      "corrected_quadruples": [
+        {
+          "target": "NULL",
+          "aspect": "food style_options",
+          "opinion": "would have liked a little more variety",
+          "sentiment": "negative"
+        }
+      ],
+      "review_reason": "The preceding sentences describe repeated flavors in a sampler. The reviewer wanted a broader selection.",
+      "candidate_source": "explicit_evaluation_in_empty_train_sentence"
+    },
+    {
+      "review_id": "391",
+      "sentence_id": "391: 0",
+      "text": "I have ordered this stuff numerous times now and I haven ' t been disappointed .",
+      "expected_quadruples": [],
+      "corrected_quadruples": [
+        {
+          "target": "NULL",
+          "aspect": "food general",
+          "opinion": "haven ' t been disappointed",
+          "sentiment": "positive"
+        }
+      ],
+      "review_reason": "The reviewer describes repeated satisfaction with the peanut butter product.",
+      "candidate_source": "explicit_evaluation_in_empty_train_sentence"
+    },
+    {
+      "review_id": "393",
+      "sentence_id": "393: 4",
+      "text": "This gum gets five stars !",
+      "expected_quadruples": [],
+      "corrected_quadruples": [
+        {
+          "target": "gum",
+          "aspect": "food general",
+          "opinion": "five stars",
+          "sentiment": "positive"
+        }
+      ],
+      "review_reason": "The reviewer gives the gum an explicit five-star rating.",
+      "candidate_source": "explicit_evaluation_in_empty_train_sentence"
+    },
+    {
+      "review_id": "409",
+      "sentence_id": "409: 2",
+      "text": "Try it .",
+      "expected_quadruples": [],
+      "corrected_quadruples": [
+        {
+          "target": "NULL",
+          "aspect": "food recommendation",
+          "opinion": "try it",
+          "sentiment": "positive"
+        }
+      ],
+      "review_reason": "The reviewer urges readers to try the Kona blend and explicitly recommends it later.",
+      "candidate_source": "explicit_evaluation_in_empty_train_sentence"
+    },
+    {
+      "review_id": "427",
+      "sentence_id": "427: 1",
+      "text": "Will no longer purchase this brand .",
+      "expected_quadruples": [],
+      "corrected_quadruples": [
+        {
+          "target": "brand",
+          "aspect": "food general",
+          "opinion": "will no longer purchase",
+          "sentiment": "negative"
+        }
+      ],
+      "review_reason": "After receiving a substandard batch of mushrooms, the reviewer rejects future purchases of this brand.",
+      "candidate_source": "explicit_evaluation_in_empty_train_sentence"
+    },
+    {
+      "review_id": "430",
+      "sentence_id": "430: 0",
+      "text": "Our vet recommended these pouches for our 2 cats to help them loose weight .",
+      "expected_quadruples": [],
+      "corrected_quadruples": [
+        {
+          "target": "pouches",
+          "aspect": "food recommendation",
+          "opinion": "recommended",
+          "sentiment": "positive"
+        }
+      ],
+      "review_reason": "The reviewer reports the veterinarian's explicit recommendation of these food pouches for the cats.",
+      "candidate_source": "explicit_evaluation_in_empty_train_sentence"
+    },
+    {
+      "review_id": "431",
+      "sentence_id": "431: 4",
+      "text": "Do not pass up trying this coffee .",
+      "expected_quadruples": [],
+      "corrected_quadruples": [
+        {
+          "target": "coffee",
+          "aspect": "food recommendation",
+          "opinion": "do not pass up trying",
+          "sentiment": "positive"
+        }
+      ],
+      "review_reason": "The reviewer explicitly encourages readers to try this coffee.",
+      "candidate_source": "explicit_evaluation_in_empty_train_sentence"
+    },
+    {
+      "review_id": "442",
+      "sentence_id": "442: 4",
+      "text": "A +",
+      "expected_quadruples": [],
+      "corrected_quadruples": [
+        {
+          "target": "NULL",
+          "aspect": "food general",
+          "opinion": "a +",
+          "sentiment": "positive"
+        }
+      ],
+      "review_reason": "The final grade gives the tea an overall positive evaluation.",
+      "candidate_source": "mixed_empty_same_text_train_review",
+      "matching_annotated_train_sentence_id": "1398: 5"
+    },
+    {
+      "review_id": "445",
+      "sentence_id": "445: 3",
+      "text": "I will be ordering more !",
+      "expected_quadruples": [],
+      "corrected_quadruples": [
+        {
+          "target": "NULL",
+          "aspect": "food general",
+          "opinion": "ordering more",
+          "sentiment": "positive"
+        }
+      ],
+      "review_reason": "The reviewer intends to buy more of the treats their bulldogs enjoy.",
+      "candidate_source": "mixed_empty_same_text_train_review",
+      "matching_annotated_train_sentence_id": "1243: 3"
+    },
+    {
+      "review_id": "494",
+      "sentence_id": "494: 0",
+      "text": "These are so good .",
+      "expected_quadruples": [],
+      "corrected_quadruples": [
+        {
+          "target": "NULL",
+          "aspect": "food general",
+          "opinion": "so good",
+          "sentiment": "positive"
+        }
+      ],
+      "review_reason": "The opening sentence praises the fruit snacks eaten by the reviewer and their husband.",
+      "candidate_source": "explicit_evaluation_in_empty_train_sentence"
+    },
+    {
+      "review_id": "514",
+      "sentence_id": "514: 3",
+      "text": "The best .",
+      "expected_quadruples": [],
+      "corrected_quadruples": [
+        {
+          "target": "NULL",
+          "aspect": "food general",
+          "opinion": "best",
+          "sentiment": "positive"
+        }
+      ],
+      "review_reason": "The superlative sums up the writer's approval of the food they prepare with rum and sour cream.",
+      "candidate_source": "explicit_evaluation_in_empty_train_sentence"
+    },
+    {
+      "review_id": "518",
+      "sentence_id": "518: 4",
+      "text": "Very disappointing !",
+      "expected_quadruples": [],
+      "corrected_quadruples": [
+        {
+          "target": "NULL",
+          "aspect": "food general",
+          "opinion": "very disappointing",
+          "sentiment": "negative"
+        }
+      ],
+      "review_reason": "The final judgment sums up the reviewer's disappointment with the coffee.",
+      "candidate_source": "explicit_evaluation_in_empty_train_sentence"
+    },
+    {
+      "review_id": "522",
+      "sentence_id": "522: 3",
+      "text": "Just the right amount of spice !",
+      "expected_quadruples": [],
+      "corrected_quadruples": [
+        {
+          "target": "NULL",
+          "aspect": "food quality",
+          "opinion": "just the right amount of spice",
+          "sentiment": "positive"
+        }
+      ],
+      "review_reason": "The writer praises the spice level of the chutney used in the preceding dishes.",
+      "candidate_source": "explicit_evaluation_in_empty_train_sentence"
+    },
+    {
+      "review_id": "524",
+      "sentence_id": "524: 3",
+      "text": "Delicious .",
+      "expected_quadruples": [],
+      "corrected_quadruples": [
+        {
+          "target": "NULL",
+          "aspect": "food quality",
+          "opinion": "delicious",
+          "sentiment": "positive"
+        }
+      ],
+      "review_reason": "The writer praises the taste of the cereal they eat for breakfast.",
+      "candidate_source": "mixed_empty_same_text_train_review",
+      "matching_annotated_train_sentence_id": "1406: 2"
+    },
+    {
+      "review_id": "577",
+      "sentence_id": "577: 1",
+      "text": "My household hated it .",
+      "expected_quadruples": [],
+      "corrected_quadruples": [
+        {
+          "target": "NULL",
+          "aspect": "food general",
+          "opinion": "hated",
+          "sentiment": "negative"
+        }
+      ],
+      "review_reason": "The writer reports the household's dislike of the flavored coffee.",
+      "candidate_source": "explicit_evaluation_in_empty_train_sentence"
+    },
+    {
+      "review_id": "584",
+      "sentence_id": "584: 3",
+      "text": "Buy it now !",
+      "expected_quadruples": [],
+      "corrected_quadruples": [
+        {
+          "target": "NULL",
+          "aspect": "food recommendation",
+          "opinion": "buy it now",
+          "sentiment": "positive"
+        }
+      ],
+      "review_reason": "The closing imperative recommends buying the salt praised earlier in the review.",
+      "candidate_source": "explicit_evaluation_in_empty_train_sentence"
+    },
+    {
+      "review_id": "587",
+      "sentence_id": "587: 3",
+      "text": "If you crave good bar - b - q chips , look no further .",
+      "expected_quadruples": [],
+      "corrected_quadruples": [
+        {
+          "target": "bar - b - q chips",
+          "aspect": "food recommendation",
+          "opinion": "look no further",
+          "sentiment": "positive"
+        }
+      ],
+      "review_reason": "The writer directs readers who want barbecue chips to this product after praising its flavor.",
+      "candidate_source": "explicit_evaluation_in_empty_train_sentence"
+    },
+    {
+      "review_id": "733",
+      "sentence_id": "733: 3",
+      "text": "Yecch !",
+      "expected_quadruples": [],
+      "corrected_quadruples": [
+        {
+          "target": "NULL",
+          "aspect": "food quality",
+          "opinion": "yecch",
+          "sentiment": "negative"
+        }
+      ],
+      "review_reason": "The exclamation expresses disgust with the sweeter, more bitter reformulation described immediately before.",
+      "candidate_source": "explicit_evaluation_in_empty_train_sentence"
+    },
+    {
+      "review_id": "916",
+      "sentence_id": "916: 3",
+      "text": "Well worth trying ! !",
+      "expected_quadruples": [],
+      "corrected_quadruples": [
+        {
+          "target": "NULL",
+          "aspect": "food recommendation",
+          "opinion": "well worth trying",
+          "sentiment": "positive"
+        }
+      ],
+      "review_reason": "The reviewer encourages readers to try the brownie mix.",
+      "candidate_source": "explicit_evaluation_in_empty_train_sentence"
+    },
+    {
+      "review_id": "1101",
+      "sentence_id": "1101: 1",
+      "text": "Well I won ' t try it again .",
+      "expected_quadruples": [],
+      "corrected_quadruples": [
+        {
+          "target": "NULL",
+          "aspect": "food general",
+          "opinion": "won ' t try it again",
+          "sentiment": "negative"
+        }
+      ],
+      "review_reason": "The reviewer rejects using this creamer again and describes the problems it caused.",
+      "candidate_source": "explicit_evaluation_in_empty_train_sentence"
+    },
+    {
+      "review_id": "1277",
+      "sentence_id": "1277: 2",
+      "text": "You could add honey to it but it tastes very flavourful and sweet without .",
+      "expected_quadruples": [],
+      "corrected_quadruples": [
+        {
+          "target": "NULL",
+          "aspect": "food quality",
+          "opinion": "very flavourful",
+          "sentiment": "positive"
+        },
+        {
+          "target": "NULL",
+          "aspect": "food quality",
+          "opinion": "sweet",
+          "sentiment": "positive"
+        }
+      ],
+      "review_reason": "The reviewer praises the tea's flavor and its sweetness even without honey.",
+      "candidate_source": "explicit_evaluation_in_empty_train_sentence"
+    },
+    {
+      "review_id": "1412",
+      "sentence_id": "1412: 2",
+      "text": "The shipping was really fast .",
+      "expected_quadruples": [],
+      "corrected_quadruples": [
+        {
+          "target": "shipping",
+          "aspect": "shipment delivery",
+          "opinion": "really fast",
+          "sentiment": "positive"
+        }
+      ],
+      "review_reason": "The reviewer explicitly praises how quickly the order shipped.",
+      "candidate_source": "explicit_evaluation_in_empty_train_sentence"
+    },
+    {
+      "review_id": "1473",
+      "sentence_id": "1473: 0",
+      "text": "I am a huge fan of these .",
+      "expected_quadruples": [],
+      "corrected_quadruples": [
+        {
+          "target": "NULL",
+          "aspect": "food general",
+          "opinion": "huge fan",
+          "sentiment": "positive"
+        }
+      ],
+      "review_reason": "The reviewer expresses strong overall approval of the snacks they go on to describe.",
+      "candidate_source": "explicit_evaluation_in_empty_train_sentence"
+    },
+    {
+      "review_id": "1520",
+      "sentence_id": "1520: 0",
+      "text": "I actually stopped using my Keurig coffee machine for several months before finding these tasty SF Bay fog chasers .",
+      "expected_quadruples": [],
+      "corrected_quadruples": [
+        {
+          "target": "sf bay fog chasers",
+          "aspect": "food quality",
+          "opinion": "tasty",
+          "sentiment": "positive"
+        }
+      ],
+      "review_reason": "The reviewer describes the named coffee pods as tasty.",
+      "candidate_source": "explicit_evaluation_in_empty_train_sentence"
+    },
+    {
+      "review_id": "1561",
+      "sentence_id": "1561: 2",
+      "text": "I hate the parmesan and garlic though - I taste almost a fishy after taste .",
+      "expected_quadruples": [],
+      "corrected_quadruples": [
+        {
+          "target": "parmesan and garlic",
+          "aspect": "food quality",
+          "opinion": "hate",
+          "sentiment": "negative"
+        },
+        {
+          "target": "parmesan and garlic",
+          "aspect": "food quality",
+          "opinion": "fishy after taste",
+          "sentiment": "negative"
+        }
+      ],
+      "review_reason": "After ranking the other flavors, the writer identifies the disliked parmesan and garlic variety and its fishy aftertaste.",
+      "candidate_source": "explicit_evaluation_in_empty_train_sentence"
+    },
+    {
+      "review_id": "1577",
+      "sentence_id": "1577: 3",
+      "text": "I love it black !",
+      "expected_quadruples": [],
+      "corrected_quadruples": [
+        {
+          "target": "NULL",
+          "aspect": "food general",
+          "opinion": "love it black",
+          "sentiment": "positive"
+        }
+      ],
+      "review_reason": "The reviewer likes this coffee served black after praising its strength and flavor.",
+      "candidate_source": "mixed_empty_same_text_train_review",
+      "matching_annotated_train_sentence_id": "1348: 3"
+    },
+    {
+      "review_id": "1589",
+      "sentence_id": "1589: 3",
+      "text": "However , it should be noted that the price hiked 150 % in 1 month .",
+      "expected_quadruples": [],
+      "corrected_quadruples": [
+        {
+          "target": "NULL",
+          "aspect": "food prices",
+          "opinion": "price hiked 150 %",
+          "sentiment": "negative"
+        }
+      ],
+      "review_reason": "The reviewer objects to the rapid price increase and calls the new price ridiculous in the next sentence.",
+      "candidate_source": "explicit_evaluation_in_empty_train_sentence"
+    },
+    {
+      "review_id": "1591",
+      "sentence_id": "1591: 3",
+      "text": "I would like it to be 50 % less heat , but the same wonderful flavor .",
+      "expected_quadruples": [],
+      "corrected_quadruples": [
+        {
+          "target": "NULL",
+          "aspect": "food quality",
+          "opinion": "would like it to be 50 % less heat",
+          "sentiment": "negative"
+        },
+        {
+          "target": "NULL",
+          "aspect": "food quality",
+          "opinion": "wonderful flavor",
+          "sentiment": "positive"
+        }
+      ],
+      "review_reason": "The reviewer wants the seasoning to be milder and explicitly praises its flavor.",
+      "candidate_source": "explicit_evaluation_in_empty_train_sentence"
+    },
+    {
+      "review_id": "1723",
+      "sentence_id": "1723: 1",
+      "text": "Their shipping cost is out rageous .",
+      "expected_quadruples": [],
+      "corrected_quadruples": [
+        {
+          "target": "shipping cost",
+          "aspect": "shipment prices",
+          "opinion": "out rageous",
+          "sentiment": "negative"
+        }
+      ],
+      "review_reason": "The reviewer objects to the vendor's shipping charge and gives the minimum amount in the following sentences.",
+      "candidate_source": "explicit_evaluation_in_empty_train_sentence"
+    },
+    {
+      "review_id": "1727",
+      "sentence_id": "1727: 3",
+      "text": "I think another reviewer who described it as a \" burnt \" flavor may have gotten it right .",
+      "expected_quadruples": [],
+      "corrected_quadruples": [
+        {
+          "target": "NULL",
+          "aspect": "food quality",
+          "opinion": "burnt",
+          "sentiment": "negative"
+        }
+      ],
+      "review_reason": "The reviewer agrees that the green tea has a burnt flavor, after describing the same tea as strange-tasting.",
+      "candidate_source": "explicit_evaluation_in_empty_train_sentence"
+    },
+    {
+      "review_id": "1751",
+      "sentence_id": "1751: 3",
+      "text": "This is definitely worth the price for the amount of oil that you get .",
+      "expected_quadruples": [],
+      "corrected_quadruples": [
+        {
+          "target": "oil",
+          "aspect": "food prices",
+          "opinion": "definitely worth the price",
+          "sentiment": "positive"
+        }
+      ],
+      "review_reason": "The reviewer endorses the price for the amount of coconut oil supplied.",
+      "candidate_source": "explicit_evaluation_in_empty_train_sentence"
+    },
+    {
+      "review_id": "1797",
+      "sentence_id": "1797: 3",
+      "text": "3 of 12 were dented .",
+      "expected_quadruples": [],
+      "corrected_quadruples": [
+        {
+          "target": "NULL",
+          "aspect": "shipment quality",
+          "opinion": "dented",
+          "sentiment": "negative"
+        }
+      ],
+      "review_reason": "The writer checked an earlier delivery of canned bread and reports damage to three cans.",
+      "candidate_source": "explicit_evaluation_in_empty_train_sentence"
+    },
+    {
+      "review_id": "1838",
+      "sentence_id": "1838: 4",
+      "text": "Yum !",
+      "expected_quadruples": [],
+      "corrected_quadruples": [
+        {
+          "target": "NULL",
+          "aspect": "food quality",
+          "opinion": "yum",
+          "sentiment": "positive"
+        }
+      ],
+      "review_reason": "The closing exclamation praises the taste of the applesauce.",
+      "candidate_source": "mixed_empty_same_text_train_review",
+      "matching_annotated_train_sentence_id": "1379: 1"
+    },
+    {
+      "review_id": "1906",
+      "sentence_id": "1906: 2",
+      "text": "My husband loves the Caramel .",
+      "expected_quadruples": [],
+      "corrected_quadruples": [
+        {
+          "target": "caramel",
+          "aspect": "food general",
+          "opinion": "loves",
+          "sentiment": "positive"
+        }
+      ],
+      "review_reason": "The reviewer identifies the caramel seasoning as the variety their husband loves.",
+      "candidate_source": "explicit_evaluation_in_empty_train_sentence"
+    },
+    {
+      "review_id": "1916",
+      "sentence_id": "1916: 2",
+      "text": "A \" must try \" products .",
+      "expected_quadruples": [],
+      "corrected_quadruples": [
+        {
+          "target": "products",
+          "aspect": "food recommendation",
+          "opinion": "must try",
+          "sentiment": "positive"
+        }
+      ],
+      "review_reason": "The reviewer urges readers to try the fudge-dipped granola bars.",
+      "candidate_source": "explicit_evaluation_in_empty_train_sentence"
+    },
+    {
+      "review_id": "1916",
+      "sentence_id": "1916: 4",
+      "text": "Yum .",
+      "expected_quadruples": [],
+      "corrected_quadruples": [
+        {
+          "target": "NULL",
+          "aspect": "food quality",
+          "opinion": "yum",
+          "sentiment": "positive"
+        }
+      ],
+      "review_reason": "The closing exclamation praises the flavor of the granola bars described as tasty earlier in the review.",
+      "candidate_source": "explicit_evaluation_in_empty_train_sentence"
+    },
+    {
+      "review_id": "1917",
+      "sentence_id": "1917: 1",
+      "text": "I was Very happy I got it .",
+      "expected_quadruples": [],
+      "corrected_quadruples": [
+        {
+          "target": "NULL",
+          "aspect": "food general",
+          "opinion": "very happy",
+          "sentiment": "positive"
+        }
+      ],
+      "review_reason": "The writer is very happy to have obtained the tea praised in the preceding sentence.",
+      "candidate_source": "mixed_empty_same_text_train_review",
+      "matching_annotated_train_sentence_id": "1070: 1"
+    },
+    {
+      "review_id": "1946",
+      "sentence_id": "1946: 2",
+      "text": "No aftertaste as well .",
+      "expected_quadruples": [],
+      "corrected_quadruples": [
+        {
+          "target": "NULL",
+          "aspect": "food quality",
+          "opinion": "no aftertaste",
+          "sentiment": "positive"
+        }
+      ],
+      "review_reason": "The reviewer lists the absence of aftertaste as another favorable feature of the drink.",
+      "candidate_source": "explicit_evaluation_in_empty_train_sentence"
+    },
+    {
+      "review_id": "1954",
+      "sentence_id": "1954: 2",
+      "text": "It comes in liquid filled pouches , mine smelled like rotten fish .",
+      "expected_quadruples": [],
+      "corrected_quadruples": [
+        {
+          "target": "NULL",
+          "aspect": "food quality",
+          "opinion": "smelled like rotten fish",
+          "sentiment": "negative"
+        }
+      ],
+      "review_reason": "The reviewer describes a repulsive odor from the rice in their pouch.",
+      "candidate_source": "explicit_evaluation_in_empty_train_sentence"
+    }
+  ]
+}

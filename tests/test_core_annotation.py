@@ -59,6 +59,19 @@ def test_rejects_rows_outside_the_reviewed_partition(proposed_correction):
         apply_corrections(altered, manifest)
 
 
+@pytest.mark.parametrize("domain", ["amazon_ff", "hotels"])
+def test_domain_specific_manifest_is_locked_to_requested_domain(proposed_correction, domain):
+    rows, quadruple, payload, manifest = proposed_correction
+    payload["domain"] = domain
+    manifest.write_text(json.dumps(payload), encoding="utf-8")
+
+    with pytest.raises(ValueError, match="coursera clean_split training partition"):
+        apply_corrections(rows, manifest)
+    assert apply_corrections(rows, manifest, domain=domain)[0]["quadruples"] == [quadruple]
+    with pytest.raises(ValueError, match="Rows do not match"):
+        apply_corrections([], manifest, domain=domain)
+
+
 def test_checks_manifest_sentence_text_against_source(proposed_correction):
     rows, _, payload, manifest = proposed_correction
     payload["corrections"][0]["text"] = "Bad course !"

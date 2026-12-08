@@ -1,4 +1,4 @@
-"""Train and compare three controlled T5-small ASQP arms on OATS Coursera."""
+"""Train and compare controlled T5-small ASQP arms on one OATS domain."""
 
 from __future__ import annotations
 
@@ -15,7 +15,7 @@ from transformers import AutoModelForSeq2SeqLM, AutoTokenizer
 
 from capstone.data.cleaning import clean_dataset
 from capstone.data.parser import parse_oats_xml
-from capstone.data.paths import resolve_domain_paths
+from capstone.data.paths import DOMAINS, resolve_domain_paths
 from capstone.data.serialization import sha256_file
 from capstone.data.splitting import split_reviews
 from capstone.evaluation import evaluate_records
@@ -23,25 +23,22 @@ from capstone.models.paraphrase import parse_paraphrase_generation, serialize_pa
 from capstone.training.seed import seed_everything
 from capstone.types import Quadruple
 
-TARGET = "coursera"
 ARMS = ("baseline", "corrected", "span")
 SENTIMENT_MODE = "paper_compatible"
 MAX_INPUT = 128
 MAX_LABEL = 128
-SOURCE_PREFIX = f"{TARGET}: "
 ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_ARTIFACTS = ROOT / "artifacts" / "core_experiments"
 
 
-def arguments() -> argparse.Namespace:
+def arguments(argv=None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--arms", nargs="+", choices=ARMS, default=ARMS)
+    parser.add_argument("--domain", choices=DOMAINS, default="coursera")
+    parser.add_argument("--arms", nargs="+", choices=ARMS,
+                        help="default: baseline and corrected, plus span for Coursera")
     parser.add_argument("--model", type=Path, default=DEFAULT_ARTIFACTS / "t5-small")
-    parser.add_argument("--output", type=Path, default=DEFAULT_ARTIFACTS / "pilot")
-    parser.add_argument(
-        "--corrections", type=Path,
-        default=Path(__file__).with_name("coursera_train_corrections.json"),
-    )
+    parser.add_argument("--output", type=Path)
+    parser.add_argument("--corrections", type=Path)
     parser.add_argument("--raw-root", type=Path)
     parser.add_argument("--seed", type=int, default=42)
     parser.add_argument("--steps", type=int, default=240)
@@ -56,7 +53,13 @@ def arguments() -> argparse.Namespace:
         "--without-corrections", action="store_true",
         help="use unenriched training order for a smoke test without the correction manifest",
     )
-    args = parser.parse_args()
+    args = parser.parse_args(argv)
+    if args.arms is None:
+        args.arms = ARMS if args.domain == "coursera" else ("baseline", "corrected")
+    if args.output is None:
+        args.output = DEFAULT_ARTIFACTS / ("pilot" if args.domain == "coursera" else f"pilot_{args.domain}")
+    if args.corrections is None:
+        args.corrections = Path(__file__).with_name(f"{args.domain}_train_corrections.json")
     for key in ("steps", "batch_size", "dev_batch_size", "max_new_tokens"):
         if getattr(args, key) < 1:
             parser.error(f"--{key.replace('_', '-')} must be positive")
@@ -69,8 +72,8 @@ def arguments() -> argparse.Namespace:
     return args
 
 
-def load_coursera(raw_root, seed):
-    path = resolve_domain_paths(TARGET, raw_root).xml_path
+def load_domain(domain, raw_root, seed):
+    path = resolve_domain_paths(domain, raw_root).xml_path
     parsed = parse_oats_xml(path)
     cleaned = clean_dataset(parsed.reviews, sentiment_mode=SENTIMENT_MODE, source_issues=parsed.issues)
     split = split_reviews(cleaned.reviews, seed=seed)
@@ -109,8 +112,8 @@ def quadruples(row):
     return [Quadruple.from_dict(q) for q in row["quadruples"]]
 
 
-def tokenize_training(tokenizer, rows, arm):
-    source = [SOURCE_PREFIX + row["text"] for row in rows]
+def tokenize_training(tokenizer, rows, arm, prefix):
+    source = [prefix + row["text"] for row in rows]
     inputs = tokenizer(
         source, max_length=MAX_INPUT, truncation=True, return_offsets_mapping=(arm == "span"),
     )
@@ -123,7 +126,7 @@ def tokenize_training(tokenizer, rows, arm):
         from experiments.core.span import span_targets
 
         spans = []
-        prefix_size = len(SOURCE_PREFIX)
+        prefix_size = len(prefix)
         for row, offsets in zip(rows, inputs["offset_mapping"], strict=True):
             sentence_offsets = [
                 (start - prefix_size, end - prefix_size) if start >= prefix_size else (0, 0)
@@ -161,7 +164,7 @@ def train_arm(args, arm, tokenizer, rows, device):
         # Match the stochastic training stream after initializing the auxiliary head.
         seed_everything(args.seed)
     optimizer = torch.optim.AdamW(parameters, lr=args.learning_rate, weight_decay=0.0, foreach=False)
-    inputs, labels, spans = tokenize_training(tokenizer, rows, arm)
+    inputs, labels, spans = tokenize_training(tokenizer, rows, arm, f"{args.domain}: ")
     positive_weight = torch.full((4,), 5.0, device=device) if spans is not None else None
     span_counts = None
     if spans is not None:
@@ -212,7 +215,7 @@ def evaluate_arm(args, arm, model, tokenizer, dev, known_aspects, device):
     started = time.monotonic()
     model.eval()
     inputs = tokenizer(
-        [SOURCE_PREFIX + row["text"] for row in dev],
+        [f"{args.domain}: " + row["text"] for row in dev],
         max_length=MAX_INPUT, truncation=True,
     )["input_ids"]
     order = sorted(range(len(inputs)), key=lambda index: len(inputs[index]))
@@ -259,9 +262,10 @@ def main():
     device = torch.device(args.device)
     if device.type == "mps" and not torch.backends.mps.is_available():
         raise RuntimeError("PyTorch MPS is unavailable")
-    train, dev, source = load_coursera(args.raw_root, args.seed)
+    domain = args.domain
+    train, dev, source = load_domain(domain, args.raw_root, args.seed)
     if not dev:
-        raise ValueError("Coursera dev is empty")
+        raise ValueError(f"{domain} dev is empty")
     full_dev_count = len(dev)
     if args.dev_limit is not None:
         dev = dev[:args.dev_limit]
@@ -271,7 +275,7 @@ def main():
         from experiments.core.annotation import apply_corrections, snapshot_corrections
 
         manifest_snapshot = snapshot_corrections(args.corrections, args.output)
-        corrected = apply_corrections(train, manifest_snapshot)
+        corrected = apply_corrections(train, manifest_snapshot, domain=domain)
         correction_digest = sha256_file(manifest_snapshot)
     corrected_ids = {index for index, (before, after) in enumerate(zip(train, corrected, strict=True))
                      if before["quadruples"] != after["quadruples"]}
@@ -289,18 +293,18 @@ def main():
         destination.mkdir(parents=True, exist_ok=False)
         data = corrected if arm == "corrected" else train
         rows = [data[index] for index in order]
-        print(f"{arm} starting, Coursera examples={len(rows)}, corrected-row IDs seen={audited_count}, "
-              f"Coursera dev={len(dev)}/{full_dev_count}", flush=True)
+        print(f"{arm} starting, {domain} examples={len(rows)}, corrected-row IDs seen={audited_count}, "
+              f"{domain} dev={len(dev)}/{full_dev_count}", flush=True)
         write_jsonl(destination / "train_order.jsonl",
-                    ({"domain": TARGET, "review_id": row["review_id"], "sentence_id": row["sentence_id"],
+                    ({"domain": domain, "review_id": row["review_id"], "sentence_id": row["sentence_id"],
                       "has_audited_correction": index in corrected_ids}
                      for index, row in zip(order, rows, strict=True)))
         metadata = {
-            "arm": arm, "seed": args.seed, "split": "dev", "split_mode": "clean_split",
+            "domain": domain, "arm": arm, "seed": args.seed, "split": "dev", "split_mode": "clean_split",
             "sentiment_mode": SENTIMENT_MODE, "dataset_version": "oats_xml_v1", "device": str(device),
             "torch_version": str(torch.__version__), "transformers_version": transformers.__version__,
             "base_checkpoint": str(args.model), "base_revision": model_revision, "base_sha256": base_digest,
-            "source_fingerprints": {TARGET: source},
+            "source_fingerprints": {domain: source},
             "optimizer": "AdamW", "learning_rate": args.learning_rate, "weight_decay": 0.0,
             "max_grad_norm": 1.0, "steps": args.steps, "batch_size": args.batch_size,
             "max_input_tokens": MAX_INPUT, "max_label_tokens": MAX_LABEL,
@@ -308,15 +312,16 @@ def main():
             "num_beams": 1, "dev_sentences": len(dev), "available_dev_sentences": full_dev_count,
             "dev_reviews": len({row["review_id"] for row in dev}),
             "training_aspect_inventory": sorted(known_aspects),
-            "train_pool_sentences_by_domain": {TARGET: len(data)},
-            "train_examples_seen_by_domain": {TARGET: len(rows)},
-            "unique_train_examples_seen_by_domain": {TARGET: len(unique_indices)},
+            "train_pool_sentences_by_domain": {domain: len(data)},
+            "train_examples_seen_by_domain": {domain: len(rows)},
+            "unique_train_examples_seen_by_domain": {domain: len(unique_indices)},
+            "train_quadruples_seen": sum(len(row["quadruples"]) for row in rows),
             "train_order_sha256": sha256_file(destination / "train_order.jsonl"),
             "correction_manifest_sha256": correction_digest,
             "total_corrected_training_sentences": len(corrected_ids),
             "audited_training_sentences_seen": audited_count,
             "corrected_training_sentences_applied": audited_count if arm == "corrected" else 0,
-            "input_prefixes": {TARGET: SOURCE_PREFIX},
+            "input_prefixes": {domain: f"{domain}: "},
         }
         write_json(destination / "metadata.json", metadata)
         model, span_head, span_counts, training_seconds = train_arm(args, arm, tokenizer, rows, device)
@@ -335,6 +340,7 @@ def main():
         metadata.update(
             training_seconds=training_seconds, evaluation_seconds=evaluation_seconds,
             generation_without_eos_at_cap=hit_cap,
+            checkpoint_sha256=sha256_file(checkpoint / "model.safetensors"),
             predictions_sha256=sha256_file(destination / "predictions.jsonl"),
         )
         write_json(destination / "metadata.json", metadata)

@@ -1,4 +1,4 @@
-"""Apply the provisional Coursera training-label intervention."""
+"""Apply reviewed label changes to one domain's frozen training partition."""
 
 from __future__ import annotations
 
@@ -6,6 +6,7 @@ import hashlib
 import json
 from pathlib import Path
 
+from capstone.data.paths import DOMAINS
 from capstone.evaluation.normalization import normalize_quadruple
 
 
@@ -23,14 +24,16 @@ def snapshot_corrections(path: Path, output: Path) -> Path:
     return snapshot
 
 
-def apply_corrections(rows: list[dict], path: str | Path) -> list[dict]:
+def apply_corrections(rows: list[dict], path: str | Path, *, domain: str = "coursera") -> list[dict]:
     """Validate and apply corrections to the complete, ordered training partition."""
     manifest = json.loads(Path(path).read_text(encoding="utf-8"))
-    scope = {"domain": "coursera", "split": "clean_split", "split_seed": 42, "partition": "train"}
+    if domain not in DOMAINS:
+        raise ValueError(f"Unsupported correction domain: {domain}")
+    scope = {"domain": domain, "split": "clean_split", "split_seed": 42, "partition": "train"}
     if not isinstance(manifest, dict) or any(
         manifest.get(key) != value for key, value in scope.items()
     ):
-        raise ValueError("Corrections must target the seed-42 Coursera clean_split training partition")
+        raise ValueError(f"Corrections must target the seed-42 {domain} clean_split training partition")
 
     canonical_rows = json.dumps(rows, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
     digest = hashlib.sha256(canonical_rows.encode("utf-8")).hexdigest()
