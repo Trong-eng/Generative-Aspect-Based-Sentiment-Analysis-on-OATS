@@ -1,4 +1,4 @@
-"""Train and compare four controlled T5-small ASQP arms on OATS Coursera dev."""
+"""Train and compare three controlled T5-small ASQP arms on OATS Coursera."""
 
 from __future__ import annotations
 
@@ -6,8 +6,6 @@ import argparse
 import json
 import random
 import time
-from collections import Counter
-from collections.abc import Sequence
 from pathlib import Path
 
 import torch
@@ -26,11 +24,11 @@ from capstone.training.seed import seed_everything
 from capstone.types import Quadruple
 
 TARGET = "coursera"
-ARMS = ("baseline", "corrected", "span", "pooled")
+ARMS = ("baseline", "corrected", "span")
 SENTIMENT_MODE = "paper_compatible"
 MAX_INPUT = 128
 MAX_LABEL = 128
-SOURCE_PREFIXES = {domain: f"{domain}: " for domain in (TARGET, "amazon_ff", "hotels")}
+SOURCE_PREFIX = f"{TARGET}: "
 ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_ARTIFACTS = ROOT / "artifacts" / "core_experiments"
 
@@ -71,29 +69,25 @@ def arguments() -> argparse.Namespace:
     return args
 
 
-def load_domain(domain, raw_root, seed):
-    path = resolve_domain_paths(domain, raw_root).xml_path
+def load_coursera(raw_root, seed):
+    path = resolve_domain_paths(TARGET, raw_root).xml_path
     parsed = parse_oats_xml(path)
     cleaned = clean_dataset(parsed.reviews, sentiment_mode=SENTIMENT_MODE, source_issues=parsed.issues)
     split = split_reviews(cleaned.reviews, seed=seed)
     train = [row.to_dict() for review in split["train"] for row in review.sentences]
-    dev = [row.to_dict() for review in split["dev"] for row in review.sentences] if domain == TARGET else []
+    dev = [row.to_dict() for review in split["dev"] for row in review.sentences]
     return train, dev, {"path": str(path.relative_to(ROOT)) if path.is_relative_to(ROOT) else str(path),
                         "sha256": sha256_file(path)}
 
 
-def pooled_counts(batch_size, steps):
-    slots = (TARGET, "amazon_ff", TARGET, "hotels")
-    return Counter(slots[index % len(slots)] for index in range(steps * batch_size))
-
-
-def row_order(size, count, seed, *, required=(), guarantee_within=None):
+def row_order(size, count, seed, *, required=()):
     """Shuffle without replacement per epoch and force required rows into the prefix once."""
     rng = random.Random(seed)
     if not size:
         raise ValueError("training partition is empty")
     unique_required = sorted(set(required))
-    guaranteed = min(guarantee_within or count, count, size)
+    # The pilot placed audited rows in the first half. Expand that window for small budgets.
+    guaranteed = min(size, count, max((count + 1) // 2, len(unique_required)))
     if len(unique_required) > guaranteed or any(not 0 <= index < size for index in unique_required):
         raise ValueError("Cannot include every corrected row within the shared training budget")
     prefix_positions = rng.sample(range(guaranteed), len(unique_required)) if unique_required else []
@@ -111,29 +105,17 @@ def row_order(size, count, seed, *, required=(), guarantee_within=None):
     return order[:count]
 
 
-def schedule(args, arm, train, target_order):
-    count = args.steps * args.batch_size
-    if arm != "pooled":
-        return [(TARGET, index) for index in target_order]
-    slots = (TARGET, "amazon_ff", TARGET, "hotels")
-    counts = pooled_counts(args.batch_size, args.steps)
-    orders = {TARGET: iter(target_order)}
-    for domain in ("amazon_ff", "hotels"):
-        orders[domain] = iter(row_order(len(train[domain]), counts[domain], args.seed))
-    return [(domain, next(orders[domain])) for domain in (slots[i % len(slots)] for i in range(count))]
-
-
 def quadruples(row):
     return [Quadruple.from_dict(q) for q in row["quadruples"]]
 
 
 def tokenize_training(tokenizer, rows, arm):
-    source = [SOURCE_PREFIXES[domain] + row["text"] for domain, row in rows]
+    source = [SOURCE_PREFIX + row["text"] for row in rows]
     inputs = tokenizer(
         source, max_length=MAX_INPUT, truncation=True, return_offsets_mapping=(arm == "span"),
     )
     labels = tokenizer(
-        text_target=[serialize_paraphrase(quadruples(row)) for _, row in rows],
+        text_target=[serialize_paraphrase(quadruples(row)) for row in rows],
         max_length=MAX_LABEL, truncation=True,
     )["input_ids"]
     spans = None
@@ -141,8 +123,8 @@ def tokenize_training(tokenizer, rows, arm):
         from experiments.core.span import span_targets
 
         spans = []
-        for (domain, row), offsets in zip(rows, inputs["offset_mapping"], strict=True):
-            prefix_size = len(SOURCE_PREFIXES[domain])
+        prefix_size = len(SOURCE_PREFIX)
+        for row, offsets in zip(rows, inputs["offset_mapping"], strict=True):
             sentence_offsets = [
                 (start - prefix_size, end - prefix_size) if start >= prefix_size else (0, 0)
                 for start, end in offsets
@@ -230,7 +212,7 @@ def evaluate_arm(args, arm, model, tokenizer, dev, known_aspects, device):
     started = time.monotonic()
     model.eval()
     inputs = tokenizer(
-        [SOURCE_PREFIXES[TARGET] + row["text"] for row in dev],
+        [SOURCE_PREFIX + row["text"] for row in dev],
         max_length=MAX_INPUT, truncation=True,
     )["input_ids"]
     order = sorted(range(len(inputs)), key=lambda index: len(inputs[index]))
@@ -277,58 +259,48 @@ def main():
     device = torch.device(args.device)
     if device.type == "mps" and not torch.backends.mps.is_available():
         raise RuntimeError("PyTorch MPS is unavailable")
-    target_train, dev, target_source = load_domain(TARGET, args.raw_root, args.seed)
+    train, dev, source = load_coursera(args.raw_root, args.seed)
     if not dev:
         raise ValueError("Coursera dev is empty")
     full_dev_count = len(dev)
     if args.dev_limit is not None:
         dev = dev[:args.dev_limit]
-    all_training = {TARGET: target_train}
-    sources = {TARGET: target_source}
-    if "pooled" in args.arms:
-        for domain in ("amazon_ff", "hotels"):
-            all_training[domain], _, sources[domain] = load_domain(domain, args.raw_root, args.seed)
-    corrected = target_train
+    corrected = train
     correction_digest = None
     if not args.without_corrections:
         from experiments.core.annotation import apply_corrections, snapshot_corrections
 
         manifest_snapshot = snapshot_corrections(args.corrections, args.output)
-        corrected = apply_corrections(target_train, manifest_snapshot)
+        corrected = apply_corrections(train, manifest_snapshot)
         correction_digest = sha256_file(manifest_snapshot)
-    corrected_ids = {index for index, (before, after) in enumerate(zip(target_train, corrected, strict=True))
+    corrected_ids = {index for index, (before, after) in enumerate(zip(train, corrected, strict=True))
                      if before["quadruples"] != after["quadruples"]}
     count = args.batch_size * args.steps
-    target_order = row_order(
-        len(target_train), count, args.seed, required=corrected_ids,
-        guarantee_within=pooled_counts(args.batch_size, args.steps)[TARGET],
-    )
-    known_aspects = {q["aspect"] for row in target_train for q in row["quadruples"]}
+    order = row_order(len(train), count, args.seed, required=corrected_ids)
+    unique_indices = set(order)
+    audited_count = len(unique_indices & corrected_ids)
+    known_aspects = {q["aspect"] for row in train for q in row["quadruples"]}
     tokenizer = AutoTokenizer.from_pretrained(args.model, local_files_only=True)
     revision_path = args.model / "revision.txt"
     model_revision = revision_path.read_text(encoding="utf-8").strip() if revision_path.exists() else None
     base_digest = sha256_file(args.model / "model.safetensors")
-    planned = {arm: schedule(args, arm, all_training, target_order) for arm in args.arms}
     for arm in args.arms:
         destination = args.output / arm
         destination.mkdir(parents=True, exist_ok=False)
-        plan = planned[arm]
-        data = all_training if arm != "corrected" else {TARGET: corrected}
-        rows = [(domain, data[domain][index]) for domain, index in plan]
-        counts = Counter(domain for domain, _ in plan)
-        seen = sorted({index for domain, index in plan if domain == TARGET and index in corrected_ids})
-        print(f"{arm} starting, examples={dict(counts)}, corrected-row IDs seen={len(seen)}, "
+        data = corrected if arm == "corrected" else train
+        rows = [data[index] for index in order]
+        print(f"{arm} starting, Coursera examples={len(rows)}, corrected-row IDs seen={audited_count}, "
               f"Coursera dev={len(dev)}/{full_dev_count}", flush=True)
         write_jsonl(destination / "train_order.jsonl",
-                    ({"domain": domain, "review_id": row["review_id"], "sentence_id": row["sentence_id"],
-                      "has_audited_correction": domain == TARGET and index in corrected_ids}
-                     for (domain, index), (_, row) in zip(plan, rows, strict=True)))
+                    ({"domain": TARGET, "review_id": row["review_id"], "sentence_id": row["sentence_id"],
+                      "has_audited_correction": index in corrected_ids}
+                     for index, row in zip(order, rows, strict=True)))
         metadata = {
             "arm": arm, "seed": args.seed, "split": "dev", "split_mode": "clean_split",
             "sentiment_mode": SENTIMENT_MODE, "dataset_version": "oats_xml_v1", "device": str(device),
             "torch_version": str(torch.__version__), "transformers_version": transformers.__version__,
             "base_checkpoint": str(args.model), "base_revision": model_revision, "base_sha256": base_digest,
-            "source_fingerprints": {domain: sources[domain] for domain in counts},
+            "source_fingerprints": {TARGET: source},
             "optimizer": "AdamW", "learning_rate": args.learning_rate, "weight_decay": 0.0,
             "max_grad_norm": 1.0, "steps": args.steps, "batch_size": args.batch_size,
             "max_input_tokens": MAX_INPUT, "max_label_tokens": MAX_LABEL,
@@ -336,18 +308,15 @@ def main():
             "num_beams": 1, "dev_sentences": len(dev), "available_dev_sentences": full_dev_count,
             "dev_reviews": len({row["review_id"] for row in dev}),
             "training_aspect_inventory": sorted(known_aspects),
-            "train_pool_sentences_by_domain": {domain: len(data[domain]) for domain in counts},
-            "train_examples_seen_by_domain": dict(counts),
-            "unique_train_examples_seen_by_domain": {
-                domain: len({index for seen_domain, index in plan if seen_domain == domain})
-                for domain in counts
-            },
+            "train_pool_sentences_by_domain": {TARGET: len(data)},
+            "train_examples_seen_by_domain": {TARGET: len(rows)},
+            "unique_train_examples_seen_by_domain": {TARGET: len(unique_indices)},
             "train_order_sha256": sha256_file(destination / "train_order.jsonl"),
             "correction_manifest_sha256": correction_digest,
             "total_corrected_training_sentences": len(corrected_ids),
-            "audited_training_sentences_seen": len(seen),
-            "corrected_training_sentences_applied": len(seen) if arm == "corrected" else 0,
-            "input_prefixes": {domain: SOURCE_PREFIXES[domain] for domain in counts},
+            "audited_training_sentences_seen": audited_count,
+            "corrected_training_sentences_applied": audited_count if arm == "corrected" else 0,
+            "input_prefixes": {TARGET: SOURCE_PREFIX},
         }
         write_json(destination / "metadata.json", metadata)
         model, span_head, span_counts, training_seconds = train_arm(args, arm, tokenizer, rows, device)

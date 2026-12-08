@@ -28,7 +28,11 @@ Ngày 2026-12-04, nhóm dùng nhánh `codex/oats-core-experiments` tách từ `T
 
 Nhóm có thể xác nhận lại 45 nhãn rồi chuyển thí nghiệm baseline và dữ liệu đã sửa lên T5-base. Giữ cố định các review thuộc dev/test và lặp các seed huấn luyện. Với học đa domain, kết quả ngày 2026-12-05 chỉ mô tả việc thay một nửa số câu Coursera trong cùng ngân sách bước. Một câu hỏi tiếp theo là liệu khởi động bằng ba domain rồi fine-tune trên đủ số câu Coursera có giữ được mức tăng recall hay không.
 
-## Tái chạy
+## Quyết định ngày 2026-12-08
+
+Nhóm dừng hướng trộn dữ liệu Amazon, Coursera và Hotels, kể cả đề xuất khởi động đa domain ngày 2026-12-05. Các lượt mới trên Coursera so sánh baseline, bổ sung nhãn train và học vị trí cụm từ. Kết quả bốn lượt ngày 2026-12-05 được lưu trong [bảng pilot](../../experiments/core/pilot_results.json). Có thể tái chạy thiết kế lịch sử tại commit `7175c6f`.
+
+## Chạy ba cấu hình Coursera
 
 Lượt ngày 2026-12-04 đến 2026-12-05 dùng Python 3.12.5, PyTorch 2.12.0, Transformers 5.23.0, Tokenizers 0.23.3 và NumPy 1.26.4. Checkpoint gốc là `google-t5/t5-small` tại revision `df1b051c49625cf57a3d0d8d3863ed4d13564fe4`. Các trọng số được lưu riêng tại `artifacts/core_experiments/t5-small`. Smoke test riêng với Transformers 4.57.6 chạy một bước trên CPU.
 

@@ -21,7 +21,7 @@ SHARED_SETTINGS = (
     "batch_size", "max_input_tokens", "max_label_tokens", "max_new_tokens",
     "num_beams", "correction_manifest_sha256",
 )
-ARMS = {"A": "baseline", "B": "corrected", "C": "span", "D": "pooled"}
+ARMS = {"A": "baseline", "B": "corrected", "C": "span"}
 
 
 def identity(row):
@@ -75,9 +75,13 @@ def grounded(row):
 def verify_training_orders(run):
     metadata_by_arm = {}
     orders = {}
-    for name, arm in ARMS.items():
+    arms = dict(ARMS)
+    if (run / "pooled").is_dir():
+        arms["D"] = "pooled"  # Retired arm in the December 2026 pilot.
+    for name, arm in arms.items():
         directory = run / arm
         metadata = json.loads((directory / "metadata.json").read_text(encoding="utf-8"))
+        assert metadata["arm"] == arm
         metadata_by_arm[name] = metadata
         order_path = directory / "train_order.jsonl"
         assert sha256_file(order_path) == metadata["train_order_sha256"], arm
@@ -88,22 +92,24 @@ def verify_training_orders(run):
     for name, metadata in metadata_by_arm.items():
         assert all(metadata[field] == baseline[field] for field in SHARED_SETTINGS), name
     assert orders["A"] == orders["B"] == orders["C"]
-    pooled_coursera = [row for row in orders["D"] if row["domain"] == "coursera"]
-    assert pooled_coursera == orders["A"][:len(pooled_coursera)]
+    assert all(row["domain"] == "coursera" for row in orders["A"])
+    if "D" in orders:
+        pooled_coursera = [row for row in orders["D"] if row["domain"] == "coursera"]
+        assert pooled_coursera == orders["A"][:len(pooled_coursera)]
     return metadata_by_arm
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("run", type=Path, help="experiment directory with the four arm subdirectories")
+    parser.add_argument("run", type=Path, help="experiment directory containing baseline, corrected and span")
     parser.add_argument("--corrections", type=Path, help="manifest override for an older experiment directory")
     args = parser.parse_args()
     metadata = verify_training_orders(args.run)
     official = official_dev_rows()
     assert len(official) == 916
     model_rows = {}
-    for name, arm in ARMS.items():
-        path = args.run / arm / "predictions.jsonl"
+    for name, run_metadata in metadata.items():
+        path = args.run / run_metadata["arm"] / "predictions.jsonl"
         rows = [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines()]
         assert len(rows) == len(official)
         assert set(map(identity, rows)) == official.keys()

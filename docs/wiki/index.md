@@ -2,4 +2,4 @@
 
 ## Thực nghiệm
 
-- [2026-12-04 · Pilot ba cải tiến cho ASQP](2026-12-04-core-experiments.md) ghi lại cách chạy, số đo trên dev Coursera và các phát hiện để thiết kế lượt thử tiếp theo.
+- [Pilot cải tiến ASQP trên Coursera](2026-12-04-core-experiments.md) ghi kết quả ngày 2026-12-05 và quyết định ngày 2026-12-08 dừng trộn domain, tiếp tục thử sửa nhãn và học vị trí cụm từ.
