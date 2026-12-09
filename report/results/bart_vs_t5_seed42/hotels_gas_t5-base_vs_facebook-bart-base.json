@@ -1,0 +1,174 @@
+{
+  "comparison": "hotels_gas_t5-base_vs_facebook-bart-base",
+  "compatibility": {
+    "domain": "hotels",
+    "split_mode": "provided_split",
+    "dataset_version": "oats_provided_txt_v1",
+    "cleaning_configuration": {
+      "version": "source_row_clean_v1",
+      "remove_unannotated_reviews": false,
+      "unannotated_reviews_manifest": null,
+      "invalid_aspect_policy": "drop_and_log",
+      "conflict_policy": "preserve"
+    },
+    "sentiment_mode": "paper_compatible",
+    "evaluation_split": "test",
+    "split_fingerprint": "fb6c15022437b75d6b866c894c40ba4e6c1384d54e32960caaa6b32f5b9cf52d",
+    "split_fingerprints": {
+      "dev": "d20be3564d9178582228da5947848e56ca88c6799ffbf8494dee9c1d71bddec3",
+      "test": "fb6c15022437b75d6b866c894c40ba4e6c1384d54e32960caaa6b32f5b9cf52d",
+      "train": "d46051865d815a71906a2ddfd8a8018edae9ab214d011ea3162d0ad414c0b7b8"
+    },
+    "source_fingerprints": {
+      "provided_dev_txt": "ff6d3b96fd75bf0ac4271e953add62f8b467976d4a0393ccc5278d258333a21c",
+      "provided_test_txt": "5171f4ec1835c89a29742b9150e71d89ea90d0aa954ce4f1718cc14553fa4e87",
+      "provided_train_txt": "df0cc3166c3374df312bfb8aa304b983897bccdef534d248541bf84577827283"
+    },
+    "seed": 42
+  },
+  "sample_counts": {
+    "training": 7834,
+    "validation": 979,
+    "test": 980,
+    "evaluation": 980
+  },
+  "models": [
+    {
+      "model": "GAS-T5",
+      "model_type": "gas",
+      "model_backbone": "t5-base",
+      "precision": 0.2994011976047904,
+      "recall": 0.4132231404958678,
+      "exact_match_f1": 0.3472222222222222,
+      "invalid_generations": 3,
+      "seed": 42,
+      "configuration": {
+        "experiment": {
+          "name": "gas_t5_hotels_seed42",
+          "domain": "hotels",
+          "split_mode": "provided_split",
+          "seed": 42
+        },
+        "model": {
+          "type": "gas",
+          "target_format": "extraction_style_quadruple_json",
+          "model_name": "t5-base",
+          "tokenizer_name": "t5-base"
+        },
+        "training": {
+          "epochs": 20,
+          "batch_size": 16,
+          "gradient_accumulation_steps": 1,
+          "learning_rate": 0.0003,
+          "weight_decay": 0.0,
+          "warmup_ratio": 0.0,
+          "optimizer": "AdamW",
+          "scheduler": "linear",
+          "max_grad_norm": 1.0
+        },
+        "sequence": {
+          "max_input_length": 128,
+          "max_output_length": 128
+        },
+        "generation": {
+          "num_beams": 1,
+          "max_new_tokens": 128,
+          "early_stopping": false
+        },
+        "dataset": {
+          "version": "oats_provided_txt_v1",
+          "sentiment_mode": "paper_compatible"
+        },
+        "cleaning": {
+          "version": "source_row_clean_v1",
+          "remove_unannotated_reviews": false,
+          "unannotated_reviews_manifest": null,
+          "invalid_aspect_policy": "drop_and_log",
+          "conflict_policy": "preserve"
+        },
+        "evaluation": {
+          "batch_size": 16
+        },
+        "logging": {
+          "level": "INFO"
+        },
+        "paths": {
+          "raw_data": "D:\\DS-AI\\Web mining project\\Generative-Aspect-Based-Sentiment-Analysis-on-OATS\\OATS-ABSA-Dataset\\data",
+          "processed_data": "D:\\DS-AI\\Web mining project\\Generative-Aspect-Based-Sentiment-Analysis-on-OATS\\data\\processed",
+          "output_dir": "D:\\DS-AI\\Web mining project\\Generative-Aspect-Based-Sentiment-Analysis-on-OATS\\artifacts\\experiments\\gas_t5_hotels_seed42"
+        }
+      },
+      "checkpoint": "checkpoints/checkpoint-epoch-019",
+      "role": "baseline"
+    },
+    {
+      "model": "GAS-BART",
+      "model_type": "gas",
+      "model_backbone": "facebook/bart-base",
+      "precision": 0.2450592885375494,
+      "recall": 0.256198347107438,
+      "exact_match_f1": 0.2505050505050505,
+      "invalid_generations": 53,
+      "seed": 42,
+      "configuration": {
+        "experiment": {
+          "name": "gas_bart_hotels_seed42",
+          "domain": "hotels",
+          "split_mode": "provided_split",
+          "seed": 42
+        },
+        "model": {
+          "type": "gas",
+          "target_format": "extraction_style_quadruple_json",
+          "model_name": "facebook/bart-base",
+          "tokenizer_name": "facebook/bart-base"
+        },
+        "training": {
+          "epochs": 20,
+          "batch_size": 16,
+          "gradient_accumulation_steps": 1,
+          "learning_rate": 0.0003,
+          "weight_decay": 0.0,
+          "warmup_ratio": 0.0,
+          "optimizer": "AdamW",
+          "scheduler": "linear",
+          "max_grad_norm": 1.0
+        },
+        "sequence": {
+          "max_input_length": 128,
+          "max_output_length": 128
+        },
+        "generation": {
+          "num_beams": 1,
+          "max_new_tokens": 128,
+          "early_stopping": false
+        },
+        "dataset": {
+          "version": "oats_provided_txt_v1",
+          "sentiment_mode": "paper_compatible"
+        },
+        "cleaning": {
+          "version": "source_row_clean_v1",
+          "remove_unannotated_reviews": false,
+          "unannotated_reviews_manifest": null,
+          "invalid_aspect_policy": "drop_and_log",
+          "conflict_policy": "preserve"
+        },
+        "evaluation": {
+          "batch_size": 16
+        },
+        "logging": {
+          "level": "INFO"
+        },
+        "paths": {
+          "raw_data": "D:\\DS-AI\\Web mining project\\Generative-Aspect-Based-Sentiment-Analysis-on-OATS\\OATS-ABSA-Dataset\\data",
+          "processed_data": "D:\\DS-AI\\Web mining project\\Generative-Aspect-Based-Sentiment-Analysis-on-OATS\\data\\processed",
+          "output_dir": "E:\\models\\OATS_BART_seed42\\artifacts\\experiments\\gas_bart_hotels_seed42"
+        }
+      },
+      "checkpoint": "checkpoints/checkpoint-epoch-016",
+      "role": "candidate"
+    }
+  ],
+  "exact_match_f1_delta": -0.0967171717171717
+}

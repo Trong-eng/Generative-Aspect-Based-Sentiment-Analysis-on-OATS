@@ -161,10 +161,10 @@ def main(argv=None):
         from filelock import FileLock
 
         for config, baseline, split_hashes in pairs:
-            parent = config["paths"]["output_dir"].parent
-            parent.mkdir(parents=True, exist_ok=True)
-            # GAS and Paraphrase for one domain share prepared data.
-            with FileLock(str(parent / f".bart_{config['experiment']['domain']}.lock"), timeout=0):
+            prepared_root = config["paths"]["processed_data"]
+            prepared_root.mkdir(parents=True, exist_ok=True)
+            # The same domain can share prepared data across distinct artifact roots.
+            with FileLock(str(prepared_root / f".bart_{config['experiment']['domain']}.lock"), timeout=0):
                 _run_pair(config, baseline, split_hashes, comparison_dir=comparison_dir)
 
 

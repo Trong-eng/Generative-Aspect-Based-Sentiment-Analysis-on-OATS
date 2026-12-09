@@ -170,3 +170,17 @@ def test_custom_root_keeps_preflight_read_only_and_reuses_training(pair, monkeyp
     runner.main(args)
     assert stages == ["train", "evaluate", "compare", "evaluate", "compare"]
     assert not config["paths"]["output_dir"].exists()
+
+
+def test_different_output_roots_share_the_prepared_data_lock(pair, monkeypatch, tmp_path):
+    from filelock import FileLock, Timeout
+
+    config, baseline, _ = pair
+    prepared_root = config["paths"]["processed_data"]
+    prepared_root.mkdir(parents=True)
+    lock = prepared_root / ".bart_hotels.lock"
+    monkeypatch.setattr(runner, "_ensure_prepared", lambda *args: pytest.fail("Shared data was accessed"))
+    with FileLock(str(lock), timeout=0):
+        for root in (tmp_path / "first", tmp_path / "second"):
+            with pytest.raises(Timeout):
+                runner.main(["--baseline-root", str(baseline.parent), "--output-root", str(root)])

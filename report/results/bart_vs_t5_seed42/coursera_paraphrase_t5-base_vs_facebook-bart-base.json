@@ -1,0 +1,174 @@
+{
+  "comparison": "coursera_paraphrase_t5-base_vs_facebook-bart-base",
+  "compatibility": {
+    "domain": "coursera",
+    "split_mode": "provided_split",
+    "dataset_version": "oats_provided_txt_v1",
+    "cleaning_configuration": {
+      "version": "source_row_clean_v1",
+      "remove_unannotated_reviews": false,
+      "unannotated_reviews_manifest": null,
+      "invalid_aspect_policy": "drop_and_log",
+      "conflict_policy": "preserve"
+    },
+    "sentiment_mode": "paper_compatible",
+    "evaluation_split": "test",
+    "split_fingerprint": "69b0a4b11e0e82d7031f0215f465d310096ad3f31b681e83351f7824af3f89a6",
+    "split_fingerprints": {
+      "dev": "44958cee0ac1ccdb1c909161de9bc6f5b7a62d400ceff956a0d0fe7bd6dec5ea",
+      "test": "69b0a4b11e0e82d7031f0215f465d310096ad3f31b681e83351f7824af3f89a6",
+      "train": "083eec8a3f38712a15f4f5ccd735aa6f456184d787f0999b5102d4e0ceb33f8f"
+    },
+    "source_fingerprints": {
+      "provided_dev_txt": "16ab131f52a18a4fed4f417b91766db1cc6b4488111b318aa457865976acc5e9",
+      "provided_test_txt": "a89a910da6815cb6ac4aeb0ff1857141da2d043f2148c13f4f6b916be6883141",
+      "provided_train_txt": "5bebecc64985adcdb743891f9841c9df2096cdcdeb7c60aa0f7c35f6eb707af7"
+    },
+    "seed": 42
+  },
+  "sample_counts": {
+    "training": 7188,
+    "validation": 898,
+    "test": 899,
+    "evaluation": 899
+  },
+  "models": [
+    {
+      "model": "Paraphrase-T5",
+      "model_type": "paraphrase",
+      "model_backbone": "t5-base",
+      "precision": 0.09455958549222798,
+      "recall": 0.3093220338983051,
+      "exact_match_f1": 0.14484126984126985,
+      "invalid_generations": 1,
+      "seed": 42,
+      "configuration": {
+        "experiment": {
+          "name": "paraphrase_t5_coursera_seed42",
+          "domain": "coursera",
+          "split_mode": "provided_split",
+          "seed": 42
+        },
+        "model": {
+          "type": "paraphrase",
+          "target_format": "natural_language_paraphrase",
+          "model_name": "t5-base",
+          "tokenizer_name": "t5-base"
+        },
+        "training": {
+          "epochs": 20,
+          "batch_size": 16,
+          "gradient_accumulation_steps": 1,
+          "learning_rate": 0.0003,
+          "weight_decay": 0.0,
+          "warmup_ratio": 0.0,
+          "optimizer": "AdamW",
+          "scheduler": "linear",
+          "max_grad_norm": 1.0
+        },
+        "sequence": {
+          "max_input_length": 128,
+          "max_output_length": 128
+        },
+        "generation": {
+          "num_beams": 1,
+          "max_new_tokens": 128,
+          "early_stopping": false
+        },
+        "dataset": {
+          "version": "oats_provided_txt_v1",
+          "sentiment_mode": "paper_compatible"
+        },
+        "cleaning": {
+          "version": "source_row_clean_v1",
+          "remove_unannotated_reviews": false,
+          "unannotated_reviews_manifest": null,
+          "invalid_aspect_policy": "drop_and_log",
+          "conflict_policy": "preserve"
+        },
+        "evaluation": {
+          "batch_size": 16
+        },
+        "logging": {
+          "level": "INFO"
+        },
+        "paths": {
+          "raw_data": "D:\\DS-AI\\Web mining project\\Generative-Aspect-Based-Sentiment-Analysis-on-OATS\\OATS-ABSA-Dataset\\data",
+          "processed_data": "D:\\DS-AI\\Web mining project\\Generative-Aspect-Based-Sentiment-Analysis-on-OATS\\data\\processed",
+          "output_dir": "D:\\DS-AI\\Web mining project\\Generative-Aspect-Based-Sentiment-Analysis-on-OATS\\artifacts\\experiments\\paraphrase_t5_coursera_seed42"
+        }
+      },
+      "checkpoint": "checkpoints/checkpoint-epoch-003",
+      "role": "baseline"
+    },
+    {
+      "model": "Paraphrase-BART",
+      "model_type": "paraphrase",
+      "model_backbone": "facebook/bart-base",
+      "precision": 0.07366771159874608,
+      "recall": 0.19915254237288135,
+      "exact_match_f1": 0.10755148741418763,
+      "invalid_generations": 102,
+      "seed": 42,
+      "configuration": {
+        "experiment": {
+          "name": "paraphrase_bart_coursera_seed42",
+          "domain": "coursera",
+          "split_mode": "provided_split",
+          "seed": 42
+        },
+        "model": {
+          "type": "paraphrase",
+          "target_format": "natural_language_paraphrase",
+          "model_name": "facebook/bart-base",
+          "tokenizer_name": "facebook/bart-base"
+        },
+        "training": {
+          "epochs": 20,
+          "batch_size": 16,
+          "gradient_accumulation_steps": 1,
+          "learning_rate": 0.0003,
+          "weight_decay": 0.0,
+          "warmup_ratio": 0.0,
+          "optimizer": "AdamW",
+          "scheduler": "linear",
+          "max_grad_norm": 1.0
+        },
+        "sequence": {
+          "max_input_length": 128,
+          "max_output_length": 128
+        },
+        "generation": {
+          "num_beams": 1,
+          "max_new_tokens": 128,
+          "early_stopping": false
+        },
+        "dataset": {
+          "version": "oats_provided_txt_v1",
+          "sentiment_mode": "paper_compatible"
+        },
+        "cleaning": {
+          "version": "source_row_clean_v1",
+          "remove_unannotated_reviews": false,
+          "unannotated_reviews_manifest": null,
+          "invalid_aspect_policy": "drop_and_log",
+          "conflict_policy": "preserve"
+        },
+        "evaluation": {
+          "batch_size": 16
+        },
+        "logging": {
+          "level": "INFO"
+        },
+        "paths": {
+          "raw_data": "D:\\DS-AI\\Web mining project\\Generative-Aspect-Based-Sentiment-Analysis-on-OATS\\OATS-ABSA-Dataset\\data",
+          "processed_data": "D:\\DS-AI\\Web mining project\\Generative-Aspect-Based-Sentiment-Analysis-on-OATS\\data\\processed",
+          "output_dir": "E:\\models\\OATS_BART_seed42\\artifacts\\experiments\\paraphrase_bart_coursera_seed42"
+        }
+      },
+      "checkpoint": "checkpoints/checkpoint-epoch-011",
+      "role": "candidate"
+    }
+  ],
+  "exact_match_f1_delta": -0.037289782427082224
+}

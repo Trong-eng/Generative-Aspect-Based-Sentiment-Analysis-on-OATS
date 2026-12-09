@@ -1,0 +1,174 @@
+{
+  "comparison": "amazon_ff_paraphrase_t5-base_vs_facebook-bart-base",
+  "compatibility": {
+    "domain": "amazon_ff",
+    "split_mode": "provided_split",
+    "dataset_version": "oats_provided_txt_v1",
+    "cleaning_configuration": {
+      "version": "source_row_clean_v1",
+      "remove_unannotated_reviews": false,
+      "unannotated_reviews_manifest": null,
+      "invalid_aspect_policy": "drop_and_log",
+      "conflict_policy": "preserve"
+    },
+    "sentiment_mode": "paper_compatible",
+    "evaluation_split": "test",
+    "split_fingerprint": "2396a96da7c060ebd8207a254fe1c3a2e9873c48b41082769468dad5128449ec",
+    "split_fingerprints": {
+      "dev": "9ebed451c719b853201e12644e20546a56ea4b00f6eec549933455afbd54e8ac",
+      "test": "2396a96da7c060ebd8207a254fe1c3a2e9873c48b41082769468dad5128449ec",
+      "train": "8c9d133bddfb6afa25ea95761562b4d64476fab17b4b8885440546aefbed79f1"
+    },
+    "source_fingerprints": {
+      "provided_dev_txt": "595759302db051501af6e3f945c667f18326bcc4baec2b68f061c39adc22d010",
+      "provided_test_txt": "f4ca175815f5c8590390caa996528ea0be7a728ffe4b147a28360b4abfa39f25",
+      "provided_train_txt": "14c7d0cd107fea03e8b7eda2ce4b23a9eb3369435f246910f8c7fd73b4b2fb63"
+    },
+    "seed": 42
+  },
+  "sample_counts": {
+    "training": 7360,
+    "validation": 920,
+    "test": 920,
+    "evaluation": 920
+  },
+  "models": [
+    {
+      "model": "Paraphrase-T5",
+      "model_type": "paraphrase",
+      "model_backbone": "t5-base",
+      "precision": 0.21545157780195864,
+      "recall": 0.20496894409937888,
+      "exact_match_f1": 0.21007957559681698,
+      "invalid_generations": 2,
+      "seed": 42,
+      "configuration": {
+        "experiment": {
+          "name": "paraphrase_t5_amazon_ff_seed42",
+          "domain": "amazon_ff",
+          "split_mode": "provided_split",
+          "seed": 42
+        },
+        "model": {
+          "type": "paraphrase",
+          "target_format": "natural_language_paraphrase",
+          "model_name": "t5-base",
+          "tokenizer_name": "t5-base"
+        },
+        "training": {
+          "epochs": 20,
+          "batch_size": 16,
+          "gradient_accumulation_steps": 1,
+          "learning_rate": 0.0003,
+          "weight_decay": 0.0,
+          "warmup_ratio": 0.0,
+          "optimizer": "AdamW",
+          "scheduler": "linear",
+          "max_grad_norm": 1.0
+        },
+        "sequence": {
+          "max_input_length": 128,
+          "max_output_length": 128
+        },
+        "generation": {
+          "num_beams": 1,
+          "max_new_tokens": 128,
+          "early_stopping": false
+        },
+        "dataset": {
+          "version": "oats_provided_txt_v1",
+          "sentiment_mode": "paper_compatible"
+        },
+        "cleaning": {
+          "version": "source_row_clean_v1",
+          "remove_unannotated_reviews": false,
+          "unannotated_reviews_manifest": null,
+          "invalid_aspect_policy": "drop_and_log",
+          "conflict_policy": "preserve"
+        },
+        "evaluation": {
+          "batch_size": 16
+        },
+        "logging": {
+          "level": "INFO"
+        },
+        "paths": {
+          "raw_data": "D:\\DS-AI\\Web mining project\\Generative-Aspect-Based-Sentiment-Analysis-on-OATS\\OATS-ABSA-Dataset\\data",
+          "processed_data": "D:\\DS-AI\\Web mining project\\Generative-Aspect-Based-Sentiment-Analysis-on-OATS\\data\\processed",
+          "output_dir": "D:\\DS-AI\\Web mining project\\Generative-Aspect-Based-Sentiment-Analysis-on-OATS\\artifacts\\experiments\\paraphrase_t5_amazon_ff_seed42"
+        }
+      },
+      "checkpoint": "checkpoints/checkpoint-epoch-005",
+      "role": "baseline"
+    },
+    {
+      "model": "Paraphrase-BART",
+      "model_type": "paraphrase",
+      "model_backbone": "facebook/bart-base",
+      "precision": 0.19689119170984457,
+      "recall": 0.15734989648033126,
+      "exact_match_f1": 0.17491369390103567,
+      "invalid_generations": 120,
+      "seed": 42,
+      "configuration": {
+        "experiment": {
+          "name": "paraphrase_bart_amazon_ff_seed42",
+          "domain": "amazon_ff",
+          "split_mode": "provided_split",
+          "seed": 42
+        },
+        "model": {
+          "type": "paraphrase",
+          "target_format": "natural_language_paraphrase",
+          "model_name": "facebook/bart-base",
+          "tokenizer_name": "facebook/bart-base"
+        },
+        "training": {
+          "epochs": 20,
+          "batch_size": 16,
+          "gradient_accumulation_steps": 1,
+          "learning_rate": 0.0003,
+          "weight_decay": 0.0,
+          "warmup_ratio": 0.0,
+          "optimizer": "AdamW",
+          "scheduler": "linear",
+          "max_grad_norm": 1.0
+        },
+        "sequence": {
+          "max_input_length": 128,
+          "max_output_length": 128
+        },
+        "generation": {
+          "num_beams": 1,
+          "max_new_tokens": 128,
+          "early_stopping": false
+        },
+        "dataset": {
+          "version": "oats_provided_txt_v1",
+          "sentiment_mode": "paper_compatible"
+        },
+        "cleaning": {
+          "version": "source_row_clean_v1",
+          "remove_unannotated_reviews": false,
+          "unannotated_reviews_manifest": null,
+          "invalid_aspect_policy": "drop_and_log",
+          "conflict_policy": "preserve"
+        },
+        "evaluation": {
+          "batch_size": 16
+        },
+        "logging": {
+          "level": "INFO"
+        },
+        "paths": {
+          "raw_data": "D:\\DS-AI\\Web mining project\\Generative-Aspect-Based-Sentiment-Analysis-on-OATS\\OATS-ABSA-Dataset\\data",
+          "processed_data": "D:\\DS-AI\\Web mining project\\Generative-Aspect-Based-Sentiment-Analysis-on-OATS\\data\\processed",
+          "output_dir": "E:\\models\\OATS_BART_seed42\\artifacts\\experiments\\paraphrase_bart_amazon_ff_seed42"
+        }
+      },
+      "checkpoint": "checkpoints/checkpoint-epoch-003",
+      "role": "candidate"
+    }
+  ],
+  "exact_match_f1_delta": -0.035165881695781304
+}

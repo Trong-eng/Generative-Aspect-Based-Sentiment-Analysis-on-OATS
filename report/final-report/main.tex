@@ -15,7 +15,7 @@
 \definecolor{rulecolor}{HTML}{A9BBC0}
 \hypersetup{colorlinks=true,linkcolor=accent,urlcolor=accent,citecolor=accent,
   pdftitle={Generative Aspect-Based Sentiment Analysis on OATS},pdfauthor={Group 08, IT4868E},
-  pdfsubject={Generative ASQP and a paired evaluation of additional training annotations}}
+  pdfsubject={Generative ASQP, backbone comparison and a paired evaluation of additional training annotations}}
 \urlstyle{same}
 \setlength{\parindent}{0pt}
 \setlength{\parskip}{5.5pt plus 0.5pt minus 0.5pt}
@@ -69,7 +69,7 @@ School of Information and Communication Technology\par}
 {\fontsize{31}{36}\selectfont\sffamily\bfseries\color{ink}
 Generative Aspect-Based\\Sentiment Analysis on OATS\par}
 \vspace{5mm}
-{\large Method comparison and the effect of additional training annotations\par}
+{\large Output formats, model backbones and additional training annotations\par}
 \vspace{12mm}
 {\color{rulecolor}\rule{\linewidth}{0.7pt}}
 \vspace{5mm}
@@ -87,7 +87,7 @@ Nguyen Duc Manh & 20235525 \\
 \addcontentsline{toc}{chapter}{Abstract}
 A review can praise one aspect of an experience and criticize another.
 Aspect Sentiment Quad Prediction (ASQP) captures each judgment as a target, aspect
-category, opinion expression and sentiment. We study two questions on English
+category, opinion expression and sentiment. We study three questions on English
 reviews from Amazon Fine Foods, Coursera and Hotels. First, we compare a
 GAS-style extraction format and a Paraphrase format using T5-base on the
 original OATS text splits. At seed 42, GAS obtains higher exact-match F1 on
@@ -105,13 +105,16 @@ estimates increase by 0.34 and 0.11 points, respectively, and both intervals
 include zero. These results describe one training seed. Independent human
 validation of the supplemental labels remains open.
 
+Third, we compare T5-base and BART-base under both output formats on the
+original TXT splits. \input{materials/bart_vs_t5_abstract.tex}
+
 The accompanying prediction service exposes sentence-level extractions, and
 a dashboard aggregates them into aspect-specific sentiment distributions at
 the review level.
 
 \vspace{1em}
 \textbf{Keywords}\quad Aspect-based sentiment analysis, generative extraction,
-OATS, T5, annotation quality.
+OATS, T5, BART, annotation quality.
 {\small\setlength{\parskip}{0pt}\tableofcontents}
 \chapter*{List of Figures and Tables}
 \addcontentsline{toc}{chapter}{List of Figures and Tables}
@@ -143,6 +146,9 @@ quadruple recovery in each of the three domains?
 adding reviewed quadruples to previously empty labels change precision,
 recall and exact F1 on held-out reviews?
 
+\textbf{RQ3.} With the domain, supplied TXT partition and output format
+fixed, how does switching from T5-base to BART-base change exact F1?
+
 We fine-tune separate models for each domain and evaluate English sentences.
 Review context informs annotation decisions. Each predictor receives one
 sentence at a time. The application subsequently groups predictions by review.
@@ -151,8 +157,10 @@ sentence at a time. The application subsequently groups predictions by review.
 The project supplies two output representations with a shared evaluation
 protocol, a set of training-label decisions with sentence-level rationales,
 and a paired experiment isolating the label change under a fixed training
-budget. The API and dashboard provide an application for inspecting the
-resulting predictions. The underlying code and both evaluation records accompany this report.
+budget. The backbone comparison uses two pretrained model families under
+the same experiment settings for each format. The API and dashboard provide
+an application for inspecting the resulting predictions. The underlying code
+and evaluation records accompany this report.
 
 \repoLink\par
 \expOneLink\par
@@ -409,6 +417,20 @@ target consists only of the end token, while the supplemented target contains
 the clause in Table~\ref{tab:method-example} followed by that token. This
 changes the token predictions rewarded by Equation~\eqref{eq:t5-loss} for the
 same input. Both displayed strings encode the reference annotation.
+
+\section{BART-base and the shared training protocol}
+BART is an encoder--decoder pretrained to reconstruct text from corrupted
+inputs \cite{bart2020}. We fine-tune \texttt{facebook/bart-base} with its
+own tokenizer on the same input texts and serialized targets as the
+corresponding T5-base run. Each pair uses one domain and one output
+representation. Both use seed 42, 20 epochs, an AdamW learning rate of
+\(3\times10^{-4}\), batch size 16, and greedy decoding with at most
+128 new tokens. The development-set exact-match F1 selects the checkpoint
+before any score is computed on the test set. Each checkpoint also retains
+its native generation defaults for options outside the shared decoding
+settings. BART retains its default trigram repetition constraint and
+special-token handling. The comparison measures the two checkpoint
+configurations as used, including their tokenizers and decoding defaults.
 
 \section{Reviewing missing training annotations}
 
@@ -694,6 +716,43 @@ F1 changes were \(+0.34\), \(+4.12\) and \(+0.10\) points, respectively.
 Table~\ref{tab:experiment-two} retains every held-out test sentence.
 
 \clearpage
+\clearpage
+\section{T5-base and BART-base Comparison on OATS}
+\label{sec:exp-three}
+We pair the six archived T5-base evaluations with six BART-base evaluations
+on the supplied OATS TXT splits (\texttt{provided\_split}). The comparison
+verifies the formulation, seed, split fingerprints, and test sample counts
+before computing the difference. Each difference is BART-base minus T5-base
+in percentage points, computed from unrounded exact-match F1.
+
+\begin{table}[H]
+ \centering\small
+ \setlength{\tabcolsep}{3pt}
+ \caption[T5-base and BART-base test comparison]{Test precision, recall and
+ exact-match F1 (\%) on the supplied TXT splits at seed 42.}
+ \label{tab:experiment-three}
+ \input{materials/bart_vs_t5_rows.tex}
+ \begin{tabular}{@{}llrrrrrrrr@{}}
+ \toprule
+ & & & \multicolumn{3}{c}{T5-base} & \multicolumn{3}{c}{BART-base} & \\
+ \cmidrule(lr){4-6}\cmidrule(lr){7-9}
+ Domain & Method & Test & P & R & F1 & P & R & F1 & $\Delta$F1 \\
+ \midrule
+ \BartComparisonRows
+ \bottomrule
+ \end{tabular}
+\end{table}
+
+\begin{figure}[H]
+ \centering
+ \includegraphics[width=\linewidth]{materials/bart_vs_t5_seed42.pdf}
+ \caption{Exact-match F1 by backbone, formulation and domain on the
+ supplied TXT test splits, seed 42.}
+ \label{fig:bart-t5}
+\end{figure}
+
+\input{materials/bart_vs_t5_discussion.tex}
+
 \section{Error analysis and discussion}
 
 The Coursera test sentence \emph{This was a fantastic class} (review 1585,
@@ -738,10 +797,12 @@ test reviews for one trained pair per domain. Independent training seeds
 would be needed to estimate variation from model training. AI adjudicated
 the proposed additions. Their agreement with independent human annotators
 remains unknown, particularly for ambiguous targets and opinion boundaries.
-Finally, the two experiments differ in backbone size, split construction and
-training budget. The effect associated with additional annotations is the
+The annotation experiment and the backbone comparison differ in training
+data, model size and training budget. The effect associated with additional annotations is the
 within-domain difference in Table~\ref{tab:paired-effects}. Table~\ref{tab:experiment-one}
-answers the separate question about target representation.
+answers the question about target representation with T5-base. The backbone
+ranking in Table~\ref{tab:experiment-three} is specific to the supplied TXT
+splits and one training seed.
 
 \chapter{Conclusion and Future Work}
 \section{Findings}
@@ -756,7 +817,7 @@ higher recall. Hotels made fewer predictions and recovered fewer reference
 quadruples overall. The review-bootstrap intervals for both domains include zero. These two
 small changes leave the direction of improvement uncertain at this training seed.
 
-
+\input{materials/bart_vs_t5_abstract.tex}
 
 \section{Future work}
 Independent annotators could label a blinded sample containing both audited
@@ -801,6 +862,14 @@ The archive contains the training and scoring scripts, the final annotations
 and their rationales, tests and experiment notes. Extract it over
 \href{https://github.com/Trong-eng/Generative-Aspect-Based-Sentiment-Analysis-on-OATS/tree/1789d28cdf99c9950cdf4eacd93b18d8fd6375dc}{project revision \texttt{1789d28}}
 to reconstruct the source at revision \texttt{8447b6e}.
+
+\section*{Experiment 3\enspace /\enspace Model backbones}
+The \href{https://github.com/Trong-eng/Generative-Aspect-Based-Sentiment-Analysis-on-OATS/tree/main/configs}{experiment configurations},
+\href{https://github.com/Trong-eng/Generative-Aspect-Based-Sentiment-Analysis-on-OATS/tree/main/report/results/bart_vs_t5_seed42}{six comparison records},
+and \href{https://github.com/Trong-eng/Generative-Aspect-Based-Sentiment-Analysis-on-OATS/blob/main/experiments/bart_report.py}{plotting script}
+accompany the source. The LaTeX package includes copies of the comparison
+records, the plotting script and its command in the README, and the
+generated chart and table. The test metrics are in Table~\ref{tab:experiment-three}.
 
 \section*{A label decision in context}
 The Hotels training sentence \emph{If you don't like hard beds then this is
