@@ -2,7 +2,7 @@ from pathlib import Path
 
 import pytest
 
-from capstone.config import load_config, validate_config
+from capstone.config import load_config, to_serializable_config, validate_config
 from capstone.models.base import resolve_checkpoint
 
 
@@ -142,6 +142,21 @@ def test_repository_ships_a_complete_unique_three_domain_config_matrix():
 
     assert len(experiment_names) == 6
     assert len(output_directories) == 6
+
+
+@pytest.mark.parametrize("domain", ["amazon_ff", "coursera", "hotels"])
+@pytest.mark.parametrize("formulation", ["gas", "paraphrase"])
+def test_bart_config_matches_t5_protocol_and_uses_its_own_output(domain, formulation):
+    config_dir = Path(__file__).resolve().parents[1] / "configs"
+    baseline = load_config(config_dir / f"{formulation}_t5_{domain}.yaml")
+    candidate = load_config(config_dir / f"{formulation}_bart_{domain}.yaml")
+
+    expected = to_serializable_config(baseline)
+    run_name = f"{formulation}_bart_{domain}_seed42"
+    expected["experiment"]["name"] = run_name
+    expected["model"].update(model_name="facebook/bart-base", tokenizer_name="facebook/bart-base")
+    expected["paths"]["output_dir"] = str(config_dir.parent / "artifacts" / "experiments" / run_name)
+    assert to_serializable_config(candidate) == expected
 
 
 @pytest.mark.parametrize("domain", ["amazon_ff", "coursera", "hotels"])
