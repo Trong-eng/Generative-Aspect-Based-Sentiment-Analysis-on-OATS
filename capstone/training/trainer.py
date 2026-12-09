@@ -168,9 +168,11 @@ def _autocast_factory(training: dict[str, Any], torch: Any, device: Any) -> tupl
     return precision, lambda: torch.autocast(device_type="cuda", dtype=torch.bfloat16)
 
 
-def train_model(config_path: str | Path) -> Path:
+def train_model(config_path: str | Path, *, output_dir: str | Path | None = None) -> Path:
     """Train the configured model and return the selected checkpoint path."""
     config = load_config(config_path)
+    if output_dir is not None:
+        config["paths"]["output_dir"] = Path(output_dir).expanduser().resolve()
     errors = []
     training = config.get("training", {})
     for key in ("epochs", "batch_size", "gradient_accumulation_steps", "learning_rate", "optimizer", "scheduler"):
@@ -420,8 +422,9 @@ def main(argv: list[str] | None = None) -> int:
 
     parser = argparse.ArgumentParser(description="Train a GAS-T5 or Paraphrase-T5 OATS ASQP model")
     parser.add_argument("--config", required=True, help="YAML experiment configuration")
+    parser.add_argument("--output-dir", help="Override the config's experiment output directory")
     args = parser.parse_args(argv)
-    checkpoint = train_model(args.config)
+    checkpoint = train_model(args.config, output_dir=args.output_dir)
     print(json.dumps({"checkpoint": str(checkpoint)}, ensure_ascii=False))
     return 0
 

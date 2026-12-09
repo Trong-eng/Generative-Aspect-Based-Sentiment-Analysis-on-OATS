@@ -20,12 +20,15 @@ Runner tìm baseline trong `E:/models/OATS_seed42/artifacts/experiments`. Ví d�
 
 ## Chạy thí nghiệm chính
 
+Dùng cùng một `--output-root` cho preflight, lần chạy đầu và các lần chạy lại. Các checkpoint, log và kết quả đánh giá nằm dưới `experiments/`, còn JSON so sánh nằm dưới `comparisons/seed42/` trong thư mục này. Nếu bỏ tùy chọn, runner dùng các thư mục mặc định dưới `artifacts/` của repo.
+
 ```powershell
-python -m experiments.run_bart_comparison --check-only
-python -m experiments.run_bart_comparison
+$BartArtifacts = 'E:/models/OATS_BART_seed42/artifacts'
+python -m experiments.run_bart_comparison --check-only --output-root $BartArtifacts
+python -m experiments.run_bart_comparison --output-root $BartArtifacts
 ```
 
-Sau khi lệnh kiểm tra thành công, lệnh thứ hai huấn luyện, chấm test và so sánh với bản T5 đã lưu. Theo dõi tiến độ Hotels trong `artifacts/experiments/paraphrase_bart_hotels_seed42/logs/run.log`. Nếu đã huấn luyện đủ 20 epoch và chỉ bước đánh giá hoặc so sánh bị ngắt, chạy lại cùng lệnh để dùng lại checkpoint đã chọn. Nếu bị ngắt giữa lúc huấn luyện, chuyển thư mục thí nghiệm BART đang dở sang một tên khác trước khi chạy lại từ epoch đầu.
+Sau khi lệnh kiểm tra thành công, lệnh thứ hai huấn luyện, chấm test và so sánh với bản T5 đã lưu. Theo dõi tiến độ Hotels trong `experiments/paraphrase_bart_hotels_seed42/logs/run.log` dưới `$BartArtifacts`. Nếu đã huấn luyện đủ 20 epoch và chỉ bước đánh giá hoặc so sánh bị ngắt, chạy lại cùng lệnh để dùng lại checkpoint đã chọn. Nếu bị ngắt giữa lúc huấn luyện, chuyển thư mục thí nghiệm BART đang dở sang một tên khác trước khi chạy lại từ epoch đầu.
 
 ## Chọn cấu hình khác
 
@@ -40,10 +43,10 @@ Mỗi ô trong bảng là một cấu hình hoàn chỉnh. BART và T5 tương �
 Ví dụ để chạy riêng GAS trên Coursera hoặc lần lượt chạy đủ sáu cặp:
 
 ```powershell
-python -m experiments.run_bart_comparison --domain coursera --formulation gas
-python -m experiments.run_bart_comparison --domain all --formulation all
+python -m experiments.run_bart_comparison --domain coursera --formulation gas --output-root $BartArtifacts
+python -m experiments.run_bart_comparison --domain all --formulation all --output-root $BartArtifacts
 ```
 
 ## Báo cáo kết quả cho nhóm
 
-Mỗi cặp có một tệp JSON trong `artifacts/comparisons/seed42/`. Ví dụ, kết quả chính nằm ở `hotels_paraphrase_t5-base_vs_facebook-bart-base.json`. Với mỗi domain và cách biểu diễn đầu ra, báo cáo số mẫu test, precision, recall và exact-match F1 của cả hai model. Lấy `100 × exact_match_f1_delta` để ghi mức chênh **BART trừ T5** theo điểm phần trăm. Gửi kèm đường dẫn tệp JSON và checkpoint BART đã chọn trên máy Thành.
+Mỗi cặp có một tệp JSON trong `comparisons/seed42/` dưới `$BartArtifacts`. Ví dụ, kết quả chính nằm ở `hotels_paraphrase_t5-base_vs_facebook-bart-base.json`. Với mỗi domain và cách biểu diễn đầu ra, báo cáo số mẫu test, precision, recall và exact-match F1 của cả hai model. Lấy `100 × exact_match_f1_delta` để ghi mức chênh **BART trừ T5** theo điểm phần trăm. Gửi kèm đường dẫn tệp JSON và checkpoint BART đã chọn trên máy Thành.

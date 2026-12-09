@@ -5,6 +5,7 @@ import yaml
 
 from capstone.config import load_config
 from capstone.data.serialization import sha256_file
+from capstone.training import trainer
 from experiments import run_bart_comparison as runner
 
 
@@ -113,3 +114,59 @@ def test_retry_reuses_splits_and_training_then_reevaluates_selected_weights(pair
     calls.clear()
     runner._run_pair(config, baseline, splits)
     assert calls == ["evaluate", "compare"]
+
+
+def test_trainer_cli_forwards_output_directory(monkeypatch, tmp_path, capsys):
+    checkpoint = tmp_path / "external" / "checkpoints" / "checkpoint-epoch-001"
+
+    def train(config_path, *, output_dir=None):
+        assert config_path == "configs/paraphrase_bart_hotels.yaml"
+        assert output_dir is not None
+        assert str(output_dir) == str(checkpoint.parent.parent)
+        return checkpoint
+
+    monkeypatch.setattr(trainer, "train_model", train)
+    assert trainer.main([
+        "--config", "configs/paraphrase_bart_hotels.yaml",
+        "--output-dir", str(checkpoint.parent.parent),
+    ]) == 0
+    assert json.loads(capsys.readouterr().out)["checkpoint"] == str(checkpoint)
+
+
+def test_custom_root_keeps_preflight_read_only_and_reuses_training(pair, monkeypatch, tmp_path):
+    config, baseline, _ = pair
+    artifact_root = tmp_path / "external-artifacts"
+    experiment = artifact_root / "experiments" / "paraphrase_bart_hotels_seed42"
+    best = "checkpoints/checkpoint-epoch-001"
+    args = ["--baseline-root", str(baseline.parent), "--output-root", str(artifact_root)]
+
+    stages = []
+
+    def stage(module, *arguments):
+        options = dict(zip(arguments[::2], arguments[1::2]))
+        stages.append(module)
+        if module == "train":
+            assert options["--config"] == config["_config_path"]
+            output = options["--output-dir"]
+            assert output == experiment
+            _write(output / "metadata.json", {"checkpoint": best})
+            _write(output / "training_summary.json", {"best_checkpoint": best, "epochs_completed": 20})
+            _write(output / "best_checkpoint.json", {"path": best})
+            (output / "config.yaml").write_bytes(config["_config_path"].read_bytes())
+            _write(output / best / "model.safetensors", "weights")
+        elif module == "evaluate":
+            assert options["--checkpoint"] == experiment
+        elif module == "compare":
+            assert options["--candidate-experiment"] == experiment
+            assert options["--output-dir"] == artifact_root / "comparisons/seed42"
+
+    monkeypatch.setattr(runner, "_ensure_prepared", lambda *args: None)
+    monkeypatch.setattr(runner, "_run", stage)
+    runner.main([*args, "--check-only"])
+    assert stages == []
+    assert not artifact_root.exists()
+
+    runner.main(args)
+    runner.main(args)
+    assert stages == ["train", "evaluate", "compare", "evaluate", "compare"]
+    assert not config["paths"]["output_dir"].exists()

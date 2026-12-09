@@ -120,15 +120,15 @@ def _ensure_prepared(config, split_hashes):
         raise ValueError(f"Prepared {prepared} differs from the archived T5 train/dev/test splits.")
 
 
-def _run_pair(config, baseline, split_hashes):
+def _run_pair(config, baseline, split_hashes, *, comparison_dir=None):
     _ensure_prepared(config, split_hashes)
     root = config["paths"]["output_dir"]
     if _trained_checkpoint(config) is None:
-        _run("train", "--config", config["_config_path"])
+        _run("train", "--config", config["_config_path"], "--output-dir", root)
     # Evaluate even when reusing training, so scores come from the selected checkpoint and current evaluator.
     _run("evaluate", "--config", config["_config_path"], "--checkpoint", root, "--split", "test")
     _run("compare", "--baseline-experiment", baseline, "--candidate-experiment", root,
-         "--output-dir", ROOT / "artifacts/comparisons/seed42")
+         "--output-dir", comparison_dir if comparison_dir is not None else ROOT / "artifacts/comparisons/seed42")
 
 
 def main(argv=None):
@@ -137,8 +137,12 @@ def main(argv=None):
     parser.add_argument("--formulation", choices=(*FORMULATIONS, "all"), default="paraphrase")
     parser.add_argument("--baseline-root", type=Path, default=DEFAULT_BASELINE,
                         help="Directory containing the archived T5 experiment directories")
+    parser.add_argument("--output-root", type=Path,
+                        help="Store experiment outputs and comparisons under this artifact directory")
     parser.add_argument("--check-only", action="store_true", help="Check inputs and CUDA without writing files")
     args = parser.parse_args(argv)
+    output_root = args.output_root.expanduser().resolve() if args.output_root is not None else None
+    comparison_dir = output_root / "comparisons/seed42" if output_root is not None else None
     _require_gpu()
     pairs = []
     domains = DOMAINS if args.domain == "all" else (args.domain,)
@@ -146,6 +150,8 @@ def main(argv=None):
     for domain in domains:
         for formulation in formulations:
             config = load_config(ROOT / "configs" / f"{formulation}_bart_{domain}.yaml")
+            if output_root is not None:
+                config["paths"]["output_dir"] = output_root / "experiments" / config["paths"]["output_dir"].name
             baseline = args.baseline_root.expanduser().resolve() / f"{formulation}_t5_{domain}_seed42"
             split_hashes = _check_baseline(config, baseline)
             _trained_checkpoint(config)
@@ -159,7 +165,7 @@ def main(argv=None):
             parent.mkdir(parents=True, exist_ok=True)
             # GAS and Paraphrase for one domain share prepared data.
             with FileLock(str(parent / f".bart_{config['experiment']['domain']}.lock"), timeout=0):
-                _run_pair(config, baseline, split_hashes)
+                _run_pair(config, baseline, split_hashes, comparison_dir=comparison_dir)
 
 
 if __name__ == "__main__":
