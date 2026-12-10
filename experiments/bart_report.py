@@ -209,13 +209,17 @@ def read_provenance(rows: list[Pair], bart_experiments: Path, t5_experiments: Pa
     return commits["bart"].pop(), commits["t5"].pop(), epochs
 
 
-def plot(rows: list[Pair], output_dir: Path) -> None:
+def plot(rows: list[Pair], output_dir: Path, *, language: str = "en") -> None:
     import matplotlib
 
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
 
     fig, axes = plt.subplots(1, 2, sharey=True, figsize=(10.8, 4.4))
+    axis_label, footnote = {
+        "en": ("Exact-match F1 (%)", "OATS test · provided_split · seed 42"),
+        "vi": ("F1 so khớp chính xác (%)", "Tập kiểm thử OATS · provided_split · seed 42"),
+    }[language]
     ymax = max(100 * max(row.t5[2], row.bart[2]) for row in rows)
     top = min(110, max(10, math.ceil((ymax + 5) / 5) * 5))
     labels = ["Hotels", "Coursera", "Amazon\nFine Foods"]
@@ -228,7 +232,7 @@ def plot(rows: list[Pair], output_dir: Path) -> None:
             values = [100 * getattr(row, field)[2] for row in group]
             bars = ax.bar([i + offset for i in range(3)], values, width=0.34, label=label, color=color)
             ax.bar_label(bars, labels=[f"{value:.2f}" for value in values], padding=3, fontsize=9)
-        ax.set(title=f"({panel}) {METHODS[method]}", ylim=(0, top), ylabel="Exact-match F1 (%)")
+        ax.set(title=f"({panel}) {METHODS[method]}", ylim=(0, top), ylabel=axis_label)
         ax.set_xticks(range(3), labels)
         ax.tick_params(axis="y", labelleft=True)
         ax.set_axisbelow(True)
@@ -236,7 +240,7 @@ def plot(rows: list[Pair], output_dir: Path) -> None:
         ax.spines[["top", "right"]].set_visible(False)
     handles, labels = axes[0].get_legend_handles_labels()
     fig.legend(handles, labels, loc="upper center", ncol=2, frameon=False)
-    fig.text(0.5, 0.02, "OATS test · provided_split · seed 42", ha="center")
+    fig.text(0.5, 0.02, footnote, ha="center")
     fig.tight_layout(rect=(0, 0.06, 1, 0.9))
     for extension in ("png", "pdf"):
         fig.savefig(output_dir / f"bart_vs_t5_seed42.{extension}", dpi=240)
@@ -247,6 +251,8 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--comparisons", required=True, type=Path)
     parser.add_argument("--output-dir", required=True, type=Path)
+    parser.add_argument("--plot-language", choices=("en", "vi"), default="en",
+                        help="Language for the chart axis label and footnote")
     parser.add_argument("--json-prefix", default="results/bart_vs_t5_seed42",
                         help="Relative JSON link prefix used in the Markdown table")
     parser.add_argument("--artifact-root", type=Path, help="Local BART artifact root for the execution report")
@@ -262,7 +268,7 @@ def main(argv: list[str] | None = None) -> int:
             rows, args.artifact_root / "experiments", args.baseline_root
         )
     args.output_dir.mkdir(parents=True, exist_ok=True)
-    plot(rows, args.output_dir)
+    plot(rows, args.output_dir, language=args.plot_language)
     (args.output_dir / "table.md").write_text(markdown_table(rows, args.json_prefix), encoding="utf-8")
     (args.output_dir / "bart_vs_t5_rows.tex").write_text(
         "\\newcommand{\\BartComparisonRows}{%\n" + latex_rows(rows) + "}\n", encoding="utf-8"

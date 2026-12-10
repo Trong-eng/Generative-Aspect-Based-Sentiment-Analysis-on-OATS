@@ -1,835 +1,920 @@
-% Báo cáo kỹ thuật: Phân tích ý kiến theo khía cạnh (ASQP) trên bộ dữ liệu OATS
-% Định dạng theo mẫu báo cáo Project III của Trường CNTT&TT, ĐHBK Hà Nội.
-% Biên dịch: xelatex main -> bibtex main -> xelatex main -> xelatex main
-%            (hoặc: latexmk -xelatex main.tex)
-\documentclass[12pt,a4paper]{report}
-
-% ============================================================================
-% PACKAGES
-% ============================================================================
+% !TeX program = xelatex
+% Biên dịch từ thư mục này bằng tectonic main.tex. Giữ thư mục ../final-report bên cạnh.
+% TeX Live: xelatex main, bibtex main, rồi xelatex main hai lần.
+% Tái tạo hình BART–T5 từ thư mục gốc của repo:
+% python -m experiments.bart_report --comparisons report/results/bart_vs_t5_seed42 --output-dir /tmp/oats-bart-vi --plot-language vi
+% Sao chép bart_vs_t5_seed42.pdf vào hinh/ của báo cáo này.
+\documentclass[12pt,a4paper,oneside]{report}
 \usepackage{fontspec}
 \usepackage[vietnamese]{babel}
-\usepackage{amsmath,amssymb}
-\usepackage{graphicx}
-\usepackage{booktabs}
-\usepackage{longtable}
-\usepackage{array}
-\usepackage{tabularx}
-\usepackage{listings}
-\usepackage{fancyvrb}
-\usepackage[table]{xcolor}
-\usepackage{hyperref}
-\usepackage{geometry}
-\usepackage{setspace}
-\usepackage{caption}
-\usepackage{float}
-\usepackage{enumitem}
-\usepackage{url}
-\usepackage{tcolorbox}
-\usepackage{tikz}
-\usetikzlibrary{arrows.meta,positioning,shapes.geometric,calc,fit,backgrounds}
-\usepackage{pgfplots}
-\pgfplotsset{compat=1.18}
-
-\geometry{margin=2.5cm}
-\onehalfspacing
-\graphicspath{{hinh/}}
-\setcounter{tocdepth}{2}
-\hypersetup{hidelinks}
-\setlist{itemsep=1pt,topsep=3pt}
-
-\newcommand{\enquote}[1]{“#1”}
-\newcommand{\code}[1]{\texttt{#1}}
-\renewcommand{\lstlistingname}{Đoạn mã}
-
-\definecolor{oatsblue}{RGB}{18,92,173}
-\definecolor{oatsgreen}{RGB}{46,140,87}
-\definecolor{oatsamber}{RGB}{214,140,20}
-\definecolor{oatsred}{RGB}{190,50,50}
-\definecolor{oatsgray}{RGB}{110,116,128}
-\definecolor{lightblue}{RGB}{228,239,252}
-\definecolor{lightgreen}{RGB}{224,244,232}
-\definecolor{lightamber}{RGB}{255,241,214}
-\definecolor{lightred}{RGB}{252,226,226}
-\definecolor{lightgray}{RGB}{242,243,245}
-
-\newtcolorbox{ghichu}[1]{colback=lightgray,colframe=black!55,boxrule=0.4pt,arc=0pt,
-  fonttitle=\bfseries,coltitle=black,colbacktitle=black!10,title=#1}
-
-\tikzset{
-  box/.style={draw=oatsblue,fill=lightblue,rounded corners=3pt,align=center,font=\small\sffamily,
-              minimum height=9mm,inner sep=4pt,text width=#1},
-  box/.default=30mm,
-  gbox/.style={box=#1,draw=oatsgreen,fill=lightgreen},
-  gbox/.default=30mm,
-  abox/.style={box=#1,draw=oatsamber,fill=lightamber},
-  abox/.default=30mm,
-  rbox/.style={box=#1,draw=oatsred,fill=lightred},
-  rbox/.default=30mm,
-  db/.style={cylinder,shape border rotate=90,aspect=0.18,draw=oatsblue,fill=lightblue,
-             align=center,font=\small\sffamily,minimum height=13mm,text width=24mm},
-  arr/.style={-{Stealth[length=2.6mm]},thick,color=oatsgray},
-  lab/.style={font=\scriptsize\sffamily,color=oatsgray,fill=white,inner sep=1pt},
-}
-
+\IfFontExistsTF{Times New Roman}{\setmainfont{Times New Roman}}{\setmainfont{Latin Modern Roman}}
+\IfFontExistsTF{Arial}{\setsansfont{Arial}}{\setsansfont{Latin Modern Sans}}
+\usepackage{amsmath,amssymb,graphicx,array,booktabs,tabularx,float}
+\usepackage[margin=26mm,top=25mm,bottom=25mm,headheight=16pt,headsep=10mm,footskip=13mm]{geometry}
+\usepackage{xcolor,tikz,caption,titlesec,fancyhdr}
+\usepackage[unicode,bookmarksnumbered,pdfdisplaydoctitle]{hyperref}
+\definecolor{ink}{HTML}{192B3A}
+\definecolor{accent}{HTML}{095E66}
+\definecolor{muted}{HTML}{435864}
+\definecolor{rulecolor}{HTML}{A9BBC0}
+\hypersetup{colorlinks=true,linkcolor=accent,urlcolor=accent,citecolor=accent,
+  pdftitle={Phân tích cảm xúc theo khía cạnh trên OATS},pdfauthor={Nhóm 08, IT4868E},
+  pdfsubject={ASQP theo hướng sinh, so sánh mô hình nền và đánh giá ghép cặp khi bổ sung nhãn huấn luyện}}
+\urlstyle{same}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5.5pt plus 0.5pt minus 0.5pt}
+\setlength{\emergencystretch}{1.4em}
+\renewcommand{\baselinestretch}{1.07}
+\renewcommand{\arraystretch}{1.18}
+\raggedbottom
+\widowpenalty=9000
+\clubpenalty=9000
+\titleformat{\chapter}[display]{\normalfont\sffamily\bfseries\color{ink}}
+  {\large\color{accent}\chaptertitlename\ \thechapter}{5pt}{\huge}
+\titlespacing*{\chapter}{0pt}{0pt}{14pt}
+\titleformat{\section}{\large\sffamily\bfseries\color{ink}}{\thesection}{0.65em}{}
+\titlespacing*{\section}{0pt}{11pt plus 2pt}{3pt}
+\titleformat{\subsection}{\normalsize\sffamily\bfseries\color{ink}}{\thesubsection}{0.6em}{}
+\titlespacing*{\subsection}{0pt}{8pt}{2pt}
+\captionsetup{font=small,labelfont=bf,labelsep=period,justification=raggedright,singlelinecheck=false}
+\setlength{\intextsep}{12pt plus 2pt minus 2pt}
+\setlength{\textfloatsep}{13pt plus 2pt minus 2pt}
+\fancypagestyle{reportstyle}{\fancyhf{}
+  \fancyhead[L]{\small\sffamily\color{muted}Phân tích cảm xúc theo khía cạnh trên OATS}
+  \fancyhead[R]{\small\sffamily\color{muted}IT4868E}
+  \fancyfoot[L]{\small\sffamily\color{muted}Nhóm 08}
+  \fancyfoot[R]{\small\sffamily\color{muted}\thepage}
+  \renewcommand{\headrulewidth}{0.3pt}}
+\fancypagestyle{plain}{\fancyhf{}\fancyfoot[L]{\small\sffamily\color{muted}Nhóm 08}
+  \fancyfoot[R]{\small\sffamily\color{muted}\thepage}\renewcommand{\headrulewidth}{0pt}}
+\pagestyle{reportstyle}
+\setcounter{tocdepth}{1}
+\setcounter{secnumdepth}{2}
+\newcommand{\repoLink}{\href{https://github.com/Trong-eng/Generative-Aspect-Based-Sentiment-Analysis-on-OATS}{Mã nguồn dự án trên GitHub}}
+\newcommand{\expOneLink}{\href{https://github.com/Trong-eng/Generative-Aspect-Based-Sentiment-Analysis-on-OATS/blob/1789d28cdf99c9950cdf4eacd93b18d8fd6375dc/report/Thanh_03_Seed42_Execution_Report.md}{Kết quả đánh giá thí nghiệm 1}}
+\newcommand{\expTwoLink}{\hyperref[app:artifacts]{Kết quả đánh giá thí nghiệm 2 và tệp JSON đính kèm}}
+% Đính kèm hai tệp dữ liệu vào PDF.
+\newcommand{\embedfileobject}[2]{%
+  \special{pdf:fstream @#1data (../final-report/materials/#2) << /Type /EmbeddedFile >>}%
+  \special{pdf:obj @#1spec << /Type /Filespec /F (#2) /UF (#2) /EF << /F @#1data >> >>}}
+\addto\captionsvietnamese{\renewcommand{\bibname}{Tài liệu tham khảo}}
+\newcommand{\BartComparisonSummary}{Ở seed 42, T5-base có F1 so khớp chính xác cao hơn trong cả sáu cặp. BART-base có 0 cặp dẫn trước và không có cặp nào hòa.}
 \begin{document}
+\embedfileobject{testjson}{final_test_results.json}
+\embedfileobject{studyzip}{label-study-8447b6e.zip}
+\special{pdf:put @names << /EmbeddedFiles << /Names [(final_test_results.json) @testjsonspec (label-study-8447b6e.zip) @studyzipspec] >> >>}
+\thispagestyle{empty}
+\includegraphics[width=39mm]{hinh/logo-soict-hust-1.png}\par
+\vspace{7mm}
+{\large\sffamily Đại học Bách khoa Hà Nội\\
+Trường Công nghệ Thông tin và Truyền thông\par}
+\vspace{23mm}
+{\sffamily\bfseries\color{accent} IT4868E\enspace /\enspace BÁO CÁO CUỐI KỲ\par}
+\vspace{4mm}
+{\fontsize{27}{34}\selectfont\sffamily\bfseries\color{ink}
+Phân tích cảm xúc theo khía cạnh\\bằng mô hình sinh trên OATS\par}
+\vspace{5mm}
+{\large Định dạng đầu ra, mô hình nền và nhãn huấn luyện bổ sung\par}
+\vspace{12mm}
+{\color{rulecolor}\rule{\linewidth}{0.7pt}}
+\vspace{5mm}
 
-% ============================================================================
-% TRANG BÌA
-% ============================================================================
-\begin{titlepage}
-\begin{center}
-
-\textsc{\large \textbf{ĐẠI HỌC BÁCH KHOA HÀ NỘI}}\\[0.5cm]
-
-{\Large TRƯỜNG CÔNG NGHỆ THÔNG TIN VÀ TRUYỀN THÔNG \\[1cm]}
-
-\includegraphics[scale=0.13]{logo-soict-hust-1.png}\\[1cm]
-\textsc{\Large \textbf{Báo cáo kỹ thuật}}\\[0.4cm]
-
-\rule{\linewidth}{0.7mm} \\[0.4cm]
-{\huge \bfseries Phân tích ý kiến theo khía cạnh\\[0.2cm] trên bộ dữ liệu OATS:\\[0.2cm] từ pipeline sinh quadruple\\[0.2cm] đến dashboard cho doanh nghiệp\\[0.4cm]}
-{\large Đề tài: Generative Aspect-Based Sentiment Analysis on OATS\\[0.3cm]}
-\rule{\linewidth}{0.7mm} \\[1cm]
-
-{\large \textbf{Nhóm thực hiện:}}\\[0.6cm]
-\begin{tabular}{ll}
-\large Nguyễn Đức Mạnh & \large 20235525 \\[0.2cm]
-\large Hoàng Văn Nhân & \large 20235542 \\[0.2cm]
-\large Lê Nguyễn Phước Thành & \large 20235561 \\[0.2cm]
-\large Trần Quang Trọng & \large 20235565 \\[0.6cm]
+{\large\sffamily\bfseries Nhóm 08}\par
+\begin{tabular}{@{}ll@{}}
+Trần Quang Trọng & 20235565 \\
+Hoàng Văn Nhân & 20235542 \\
+Lê Nguyễn Phước Thành & 20235561 \\
+Nguyễn Đức Mạnh & 20235525 \\
 \end{tabular}
+\clearpage
 
-\vfill
+\chapter*{Tóm tắt}
+\addcontentsline{toc}{chapter}{Tóm tắt}
+Một bài đánh giá có thể khen một khía cạnh của trải nghiệm và chê một khía cạnh
+khác. Bài toán dự đoán bộ bốn cảm xúc theo khía cạnh (ASQP) biểu diễn mỗi nhận
+định bằng đối tượng, loại khía cạnh, biểu đạt ý kiến và cảm xúc. Nhóm nghiên cứu
+ba câu hỏi trên các bài đánh giá tiếng Anh từ Amazon Fine Foods, Coursera và
+Hotels. Trước hết, nhóm dùng T5-base để so sánh định dạng trích xuất theo kiểu
+GAS với định dạng Paraphrase trên các tập chia TXT gốc của OATS. Ở seed 42,
+GAS có F1 so khớp chính xác cao hơn trên Amazon, còn Paraphrase dẫn trước
+trên Coursera và Hotels.
 
-{\large \textbf{Hà Nội - Việt Nam}\\[0.2cm] \color{blue!90!black}2026}
+Tiếp theo, nhóm kiểm tra liệu thêm các bộ bốn còn thiếu vào những nhãn huấn luyện
+vốn để trống có làm thay đổi độ chính xác trích xuất hay không. Sau khi rà soát
+135 câu ứng viên bằng AI, nhóm giữ lại 147 bộ bốn mới trong 130 câu thuộc ba
+miền. Nhóm đánh giá ghép cặp các mô hình Paraphrase T5-small trên các bài đánh
+giá được giữ riêng để kiểm thử. Hai mô hình trong mỗi cặp dùng cùng 1.920 câu
+huấn luyện theo cùng thứ tự. Trên Coursera, nhãn bổ sung nâng F1 so khớp chính
+xác từ 15.99\% lên 20.01\%, với thêm 18 dự đoán đúng và giảm 165 dự đoán dương
+tính giả. Khoảng bootstrap ghép cặp 95\% theo bài đánh giá của mức tăng là
+$[1.80,6.16]$ điểm F1. Ước lượng điểm trên Amazon và Hotels tăng lần lượt
+0.34 và 0.11 điểm, và cả hai khoảng đều chứa 0. Các kết quả này đến từ một seed
+huấn luyện. Nhãn bổ sung vẫn cần được người gán nhãn độc lập xác thực.
 
-\end{center}
-\end{titlepage}
-\setstretch{1.5}
+Cuối cùng, nhóm so sánh T5-base và BART-base với cả hai định dạng đầu ra trên
+các tập chia TXT gốc. \BartComparisonSummary
 
-\pagenumbering{roman}
+Dịch vụ dự đoán đi kèm cung cấp kết quả trích xuất theo câu. Bảng điều khiển
+tổng hợp các kết quả đó thành phân bố cảm xúc theo từng khía cạnh ở cấp bài
+đánh giá.
 
-\tableofcontents
-\newpage
+\vspace{1em}
+\textbf{Từ khóa}\quad Phân tích cảm xúc theo khía cạnh, trích xuất bằng mô hình
+sinh, OATS, T5, BART, chất lượng gán nhãn.
+{\small\setlength{\parskip}{0pt}\tableofcontents}
+\chapter*{Danh mục hình và bảng}
+\addcontentsline{toc}{chapter}{Danh mục hình và bảng}
+\makeatletter
+\section*{Hình}\@starttoc{lof}
+\section*{Bảng}\@starttoc{lot}
+\makeatother
 
-\begin{abstract}
-Một khách sạn nhận hàng nghìn nhận xét và thấy điểm trung bình giảm, nhưng điểm số đó không cho biết khách đang phàn nàn
-về điều gì. Bài toán \textit{Aspect Sentiment Quad Prediction} (ASQP) tách mỗi ý kiến trong câu thành bộ bốn thành phần
-\emph{(đối tượng, khía cạnh, cụm ý kiến, cảm xúc)}, nhờ đó có thể tổng hợp theo từng khía cạnh thay vì theo một điểm chung.
 
-Báo cáo trình bày toàn bộ hệ thống nhóm đã xây dựng quanh bộ dữ liệu OATS~\cite{oats2024}: một pipeline nghiên cứu
-(đọc dữ liệu, làm sạch, chia tập, huấn luyện, đánh giá, phân tích lỗi) cho hai mô hình sinh GAS~\cite{gas2021} và
-Paraphrase~\cite{paraphrase2021} trên ba lĩnh vực; một service HTTP bọc checkpoint đã huấn luyện; và một giao diện web
-gồm hai phần: phân tích một câu, và dashboard nhận vào một tệp nhiều nhận xét rồi cho biết mỗi khía cạnh có bao nhiêu
-phần trăm nhận xét tiêu cực, kèm các cụm từ chê phổ biến.
-
-Lượt chạy seed 42 trên ba lĩnh vực cho F1 khớp hoàn toàn trên tập test lần lượt là 0{,}227 / 0{,}111 / 0{,}347 với GAS và
-0{,}210 / 0{,}144 / 0{,}389 với Paraphrase. Báo cáo chỉ ra một đặc điểm của bộ dữ liệu làm các con số này không so sánh
-trực tiếp được với bài báo: trong tập test có sẵn, 80{,}8\% dòng của \code{coursera} và 86{,}7\% dòng của \code{hotels}
-không có nhãn nào, trong khi tỷ lệ này ở tập train chỉ khoảng 25\%. Phần kiểm thử gồm 150 test Python và 98 test
-frontend; luồng web đã được chạy thật đầu-cuối qua HTTP. Những phần chưa làm --- chạy đa seed, chạy lại theo giao thức
-chia tập cấp bài đánh giá, và đo độ chính xác riêng cho cặp (khía cạnh, cảm xúc) mà dashboard dựa vào --- được nêu rõ ở
-Chương~\ref{chap:ketluan} thay vì được suy đoán.
-\end{abstract}
-
-\chapter*{Danh mục thuật ngữ và viết tắt}
-\addcontentsline{toc}{chapter}{Danh mục thuật ngữ và viết tắt}
-\begin{tabularx}{\linewidth}{@{}lX@{}}
-\toprule
-\textbf{Viết tắt} & \textbf{Nghĩa} \\ \midrule
-ABSA & Aspect-Based Sentiment Analysis: phân tích cảm xúc theo khía cạnh \\
-ASQP & Aspect Sentiment Quad Prediction: dự đoán bộ bốn (target, aspect, opinion, sentiment) \\
-Quadruple & Bộ bốn thành phần của một ý kiến trong câu \\
-Target & Đối tượng được nhắc tới; \code{NULL} nếu chỉ được ngầm hiểu \\
-Aspect (category) & Khía cạnh, lấy từ danh mục cố định của từng lĩnh vực, ví dụ \code{rooms cleanliness} \\
-Opinion & Cụm từ thể hiện ý kiến; \code{NULL} nếu ngầm hiểu \\
-Sentiment & Một trong bốn nhãn: positive, negative, neutral, conflict \\
-OATS & Opinion Aspect Target Sentiment, bộ dữ liệu của bài báo~\cite{oats2024} \\
-GAS & Generative ABSA, sinh chuỗi theo kiểu trích xuất~\cite{gas2021} \\
-Paraphrase & Sinh câu diễn giải tự nhiên cho mỗi quadruple~\cite{paraphrase2021} \\
-T5 & Text-to-Text Transfer Transformer, mô hình nền dùng cho cả hai phương pháp~\cite{t5} \\
-Exact match & Một dự đoán chỉ đúng khi cả bốn thành phần khớp chính xác \\
-Leakage & Rò rỉ: các câu của cùng một bài đánh giá nằm ở nhiều tập khác nhau \\
-Fingerprint & Mã băm SHA-256 của tệp dữ liệu, dùng để phát hiện dữ liệu đổi \\
-Mock mode & Chế độ giao diện chạy bằng dữ liệu mẫu, không gọi mô hình \\
-\bottomrule
-\end{tabularx}
-
-\newpage
-\pagenumbering{arabic}
-
-% ============================================================================
 \chapter{Giới thiệu}
+\section{Động cơ và phát biểu bài toán}
+Khi khách chê phòng chật, khách sạn biết lời phàn nàn liên quan đến thiết
+kế phòng. Điểm cảm xúc âm cho cả bài đánh giá làm mất liên hệ với phòng.
+Khi đọc hàng trăm bài, liên hệ đó giúp phân biệt phàn nàn về thiết kế
+phòng với phàn nàn về dịch vụ. ASQP trích xuất các liên hệ này theo từng câu.
 
-\section{Đặt vấn đề}
+Việc gán nhãn huấn luyện đặt ra một vấn đề khác. Trong OATS, một số câu
+không có bộ bốn tham chiếu. Mô hình sinh nhận cùng tín hiệu nhãn trống dù
+câu không chứa nhận định liên quan hay ý kiến đã bị bỏ sót. Vì vậy, nhóm
+rà soát các nhãn huấn luyện để trống và dùng thí nghiệm có đối chứng để
+kiểm tra tác động của việc bổ sung.
 
-Khi một doanh nghiệp nhìn vào điểm đánh giá trung bình, họ biết \emph{có} vấn đề nhưng không biết vấn đề \emph{nằm ở đâu}.
-Câu \enquote{Vị trí tuyệt vời, nhưng phòng bẩn và nhân viên thiếu nhiệt tình} vừa khen vừa chê; gộp thành một điểm sao sẽ
-mất toàn bộ thông tin hành động được. Phân tích cảm xúc ở mức câu cũng không đủ, vì một câu có thể chứa nhiều ý kiến trái
-chiều về nhiều đối tượng khác nhau.
+\section{Câu hỏi nghiên cứu và phạm vi}
+\textbf{RQ1.} Khi giữ nguyên mô hình nền T5-base và cách chia tập có sẵn
+của OATS, GAS theo kiểu trích xuất và Paraphrase khác nhau ra sao về khả
+năng khôi phục chính xác bộ bốn trong từng miền của ba miền nghiên cứu?
 
-ASQP giải quyết đúng chỗ thiếu đó: mỗi ý kiến được tách thành bộ bốn thành phần. Với câu trên, kết quả mong muốn là hai
-bộ: \code{(location, location general, "Great", positive)} và \code{(room, rooms cleanliness, "dirty", negative)}.
-Khi đã có các bộ bốn này cho hàng nghìn nhận xét, việc tổng hợp \enquote{khía cạnh nào bị chê nhiều nhất} trở thành phép
-đếm, và quan trọng hơn, có thể chỉ ra \emph{vì sao} bị chê thông qua các cụm ý kiến đi kèm.
+\textbf{RQ2.} Với lịch huấn luyện cố định trong từng miền, việc bổ sung
+các bộ bốn đã rà soát vào nhãn trống làm thay đổi độ chính xác, độ bao phủ
+và F1 so khớp chính xác ra sao trên các bài đánh giá giữ riêng để kiểm thử?
 
-Bộ dữ liệu OATS~\cite{oats2024} được công bố năm 2024 cho ba lĩnh vực: đánh giá thực phẩm trên Amazon, đánh giá khóa học
-trực tuyến Coursera và đánh giá khách sạn TripAdvisor. Điểm khiến OATS khó hơn các bộ ABSA trước đó là nó gán nhãn ở mức
-bài đánh giá nhiều câu, giữ cả các câu không mang ý kiến, và cho phép cả đối tượng lẫn cụm ý kiến ở dạng ngầm hiểu.
+\textbf{RQ3.} Khi giữ nguyên miền, cách chia tập TXT có sẵn và định dạng
+đầu ra, việc chuyển từ T5-base sang BART-base làm thay đổi F1 theo so khớp
+chính xác ra sao?
 
-\section{Mục tiêu}
+Nhóm tinh chỉnh mô hình riêng cho từng miền và đánh giá trên các câu
+tiếng Anh. Ngữ cảnh của bài đánh giá hỗ trợ quyết định gán nhãn. Mỗi mô
+hình dự đoán nhận một câu mỗi lần. Ứng dụng sau đó nhóm các dự đoán theo
+bài đánh giá.
 
-Nhóm đặt ba mục tiêu, theo thứ tự ưu tiên:
+\section{Đóng góp của đề tài}
+Đề tài cung cấp hai cách biểu diễn đầu ra dùng chung quy trình đánh giá,
+một tập quyết định gán nhãn huấn luyện có giải thích ở cấp câu và một thí
+nghiệm ghép cặp để đo riêng tác động của thay đổi nhãn với ngân sách huấn
+luyện cố định. Thí nghiệm so sánh mô hình nền sử dụng hai họ mô hình đã
+tiền huấn luyện với cùng thiết lập thí nghiệm cho mỗi định dạng. API và
+bảng điều khiển cho phép xem các dự đoán. Mã nguồn và hồ sơ kết quả đánh
+giá được cung cấp cùng báo cáo.
 
-\begin{enumerate}
-  \item \textbf{Một pipeline nghiên cứu trung thực.} Chuẩn bị dữ liệu, huấn luyện, đánh giá và phân tích lỗi cho hai mô
-        hình sinh trên ba lĩnh vực, trong đó mọi thao tác đều để lại dấu vết kiểm chứng được: nguồn dữ liệu, mã băm, cấu
-        hình, danh mục khía cạnh.
-  \item \textbf{Kết quả thực nghiệm có điều kiện rõ ràng.} Báo cáo số liệu theo từng cặp (lĩnh vực, mô hình), không gộp
-        ba lĩnh vực, không thay số của nhóm bằng số của bài báo, và nói rõ giao thức chia tập nào đã được dùng.
-  \item \textbf{Một sản phẩm dùng được.} Giao diện web cho phép phân tích một câu và, quan trọng hơn với doanh nghiệp,
-        tải lên một tệp nhiều nhận xét để biết khía cạnh nào đang yếu.
-\end{enumerate}
+\repoLink\par
+\expOneLink\par
+\hyperref[tab:experiment-two]{Điểm kiểm thử của thí nghiệm 2} và \hyperref[app:artifacts]{kết quả dạng dữ liệu máy đọc được}
 
-\section{Phạm vi và đóng góp}
+\chapter{Bối cảnh và nghiên cứu liên quan}
+\label{ch:background}
 
-\subsection{Phạm vi}
+\section{Dự đoán bộ bốn cảm xúc theo khía cạnh}
+Phân tích cảm xúc theo khía cạnh gắn một nhận định với phần cụ thể của
+đối tượng mà người viết đánh giá. Bài toán dự đoán bộ bốn cảm xúc theo
+khía cạnh (Aspect Sentiment Quad Prediction, ASQP) biểu diễn tường minh
+từng liên hệ này \cite{paraphrase2021}. Với câu \(x\) thuộc miền \(d\), nhãn
+là tập hợp các bộ bốn
+\begin{equation}
+  Q(x)=\{(t_i,a_i,o_i,s_i)\}_{i=1}^{m}, \qquad a_i\in\mathcal A_d,\quad m\geq 0 .
+  \label{eq:asqp-task}
+\end{equation}
+\emph{Đối tượng} \(t_i\) là thực thể hoặc đặc điểm được đánh giá.
+\emph{Khía cạnh} \(a_i\) là một danh mục trong tập khía cạnh \(\mathcal A_d\)
+của miền. \emph{Ý kiến} \(o_i\) ghi lại cách diễn đạt nhận định, còn
+\emph{cảm xúc} \(s_i\) nhận một trong bốn giá trị của OATS: tích cực,
+tiêu cực, trung lập hoặc xung đột.
 
-Báo cáo giới hạn ở hai phương pháp sinh là GAS và Paraphrase trên nền T5-base, ba lĩnh vực của OATS và dữ liệu tiếng Anh.
-Các phương pháp khác được nhắc tới trong phần khảo sát để đối chiếu, không được cài đặt lại. Hệ thống phục vụ hiện dành
-cho chạy nội bộ: không có xác thực người dùng, không có giới hạn tần suất.
-
-\subsection{Đóng góp}
-
-\begin{itemize}
-  \item Pipeline đầy đủ với ba giao thức chia tập (\code{clean\_split} theo bài đánh giá, \code{original\_split} căn
-        chỉnh với XML, \code{provided\_split} dùng thẳng tệp chia sẵn) và cơ chế kiểm tra dấu vân tay dữ liệu xuyên suốt
-        từ chuẩn bị dữ liệu đến đánh giá và so sánh.
-  \item Lượt chạy seed 42 hoàn chỉnh: 6 lần huấn luyện, 6 lần đánh giá, 3 lần so sánh cùng lĩnh vực, 6 lần phân tích lỗi.
-  \item Phát hiện và ghi nhận một đặc điểm dữ liệu ảnh hưởng trực tiếp tới việc diễn giải kết quả: tỷ lệ dòng không nhãn
-        trong tập test chia sẵn của \code{coursera} và \code{hotels} cao bất thường (Mục~\ref{sec:nhanrong}).
-  \item Service HTTP và giao diện web, trong đó có dashboard tổng hợp theo khía cạnh ở mức bài đánh giá, kèm quy tắc đếm
-        được định nghĩa tường minh và công bố ngay trên giao diện.
-  \item Bộ kiểm thử tự động 150 test Python và 98 test frontend, cùng một lần kiểm chứng đầu-cuối chạy thật qua HTTP.
-\end{itemize}
-
-\section{Cấu trúc báo cáo}
-
-Chương~\ref{chap:cosoly} trình bày cơ sở lý thuyết và khảo sát các phương pháp liên quan. Chương~\ref{chap:yeucau} phân
-tích yêu cầu. Chương~\ref{chap:thietke} mô tả kiến trúc và các quyết định thiết kế. Chương~\ref{chap:trienkhai} đi vào
-chi tiết triển khai. Chương~\ref{chap:ketqua} trình bày kết quả thực nghiệm, kiểm thử và các giới hạn đã xác định.
-Chương~\ref{chap:ketluan} kết luận và nêu hướng phát triển.
-
-% ============================================================================
-\chapter{Cơ sở lý thuyết và khảo sát}
-\label{chap:cosoly}
-
-\section{Bài toán ASQP}
-
-Cho một câu $s$, mô hình phải sinh ra tập các bộ bốn
+Đối tượng hoặc ý kiến được diễn đạt ngầm nhận giá trị \texttt{NULL}.
+Chẳng hạn, câu huấn luyện \emph{No aftertaste.} của miền Amazon
+(bài đánh giá 1792, câu 1) đưa ra nhận định về một sản phẩm không được nêu
+tên. Nhãn của câu là
 \[
-Q(s) = \{(t_i, a_i, o_i, p_i)\}_{i=1}^{n},
+(\texttt{NULL},\ \text{food quality},\ \text{no aftertaste},\ \text{positive}).
 \]
-trong đó $t_i$ là đối tượng, $a_i$ là khía cạnh lấy từ danh mục cố định của lĩnh vực, $o_i$ là cụm từ thể hiện ý kiến, và
-$p_i$ là cảm xúc. Cả $t_i$ và $o_i$ có thể mang giá trị \code{NULL} khi chỉ được ngầm hiểu. Số bộ $n$ có thể bằng 0 với
-câu không chứa ý kiến.
+Nhãn trống ứng với \(m=0\). Sự phân biệt này có ý nghĩa khi rà soát các
+nhãn huấn luyện có khả năng bị bỏ sót.
 
-Chỉ số đánh giá là precision, recall và F1 theo \emph{khớp hoàn toàn}: một dự đoán chỉ được tính đúng khi cả bốn thành
-phần trùng khớp. Đây là tiêu chí nghiêm ngặt --- đoán đúng ba trên bốn thành phần vẫn bị tính sai hoàn toàn --- và là lý
-do các con số F1 trong lĩnh vực này thấp hơn nhiều so với bài toán phân loại cảm xúc thông thường.
+\section{Phương pháp sinh văn bản cho ASQP}
+T5 quy các tác vụ ngôn ngữ về sinh văn bản có điều kiện \cite{t5}. Bộ mã
+hóa đọc câu đánh giá, rồi bộ giải mã sinh một chuỗi biểu diễn từ không
+đến nhiều bộ bốn. Bộ giải mã có thể sinh một khía cạnh thuộc miền cùng
+cụm đối tượng và ý kiến lấy từ bài đánh giá. Khi suy luận, bộ phân tích
+cú pháp đưa văn bản sinh ra về bốn trường để tính điểm.
 
-\section{Bộ dữ liệu OATS}
+\section{GAS, Paraphrase và bộ chuẩn OATS}
+Zhang và cộng sự nghiên cứu cách sinh kiểu trích xuất và kiểu chú thích
+cho nhiều tác vụ ABSA \cite{gas2021}. Nhóm 08 chọn kiểu trích xuất và mã
+hóa các bộ bốn ASQP thành mảng JSON có thứ tự. Công trình OATS không nêu
+cú pháp đích của GAS dùng để tính điểm đã công bố. Cú pháp JSON là quyết
+định triển khai của nhóm. Phương pháp Paraphrase của Zhang và cộng sự
+viết mỗi bộ bốn thành câu ngắn có cấu trúc cố định \cite{paraphrase2021}.
+Câu biểu thị cảm xúc bằng tiếng Anh và gắn từng ý kiến với đối tượng.
 
-Bảng~\ref{tab:dulieu} thống kê dữ liệu thô do nhóm đo trực tiếp từ các tệp XML của bộ dữ liệu.
+Chebolu và cộng sự giới thiệu OATS với các bộ bốn ở cấp câu và nhãn
+khía cạnh--cảm xúc ở cấp bài đánh giá trong các miền thực phẩm, giáo
+dục và dịch vụ lưu trú \cite{oats2024}. Nhóm huấn luyện bằng nhãn cấp
+câu và dùng ID bài đánh giá để giữ ngữ cảnh khi nghiên cứu về nhãn.
+\chapter{Dữ liệu và tiền xử lý}
+\label{ch:data}
 
-\begin{table}[H]
+\section{Nguồn dữ liệu OATS}
+OATS cung cấp các bài đánh giá tiếng Anh về thực phẩm trên Amazon Fine
+Foods, khóa học trên Coursera và khách sạn trên TripAdvisor
+\cite{oats2024}. Nhóm dùng
+\href{https://github.com/RiTUAL-MBZUAI/OATS-ABSA/tree/2089631462f06fc0d0ac07186fa65236e19784ce/data}{bản dữ liệu OATS do các tác giả công bố}
+tại commit \texttt{2089631}. Bản phát hành cung cấp nhãn cấp câu ở hai
+định dạng. Mỗi dòng trong một tập TXT chứa câu và các bộ bốn tương ứng.
+Tệp XML nhóm các câu theo bài đánh giá và cung cấp mã định danh, nhãn ý
+kiến và vị trí đoạn văn bản khi có thông tin. Với miền Hotels, đề tài dùng
+bản XML đã được hiệu chỉnh trong bản phát hành.
+Bảng~\ref{tab:oats-inventory} thống kê số lượng từ các tệp XML này.
+
+\begin{table}[htbp]
 \centering
-\caption{Quy mô dữ liệu OATS, đo bằng chính bộ đọc XML của dự án.}
-\label{tab:dulieu}
-\begin{tabular}{lrrrr}
+\small
+\caption[Thống kê kho dữ liệu OATS]{Thống kê dữ liệu XML của OATS trước
+khi rà soát nhãn. Số câu có nhãn trống và số bộ bốn thô được tính trước
+khi lọc danh mục. Cột cuối ghi số danh mục khía cạnh hợp lệ sau khi lọc.}
+\label{tab:oats-inventory}
+\begin{tabular}{@{}lrrrrr@{}}
 \toprule
-\textbf{Lĩnh vực} & \textbf{Bài đánh giá} & \textbf{Câu} & \textbf{Câu không nhãn} & \textbf{Số khía cạnh} \\
+Miền & Bài đánh giá & Số câu & Nhãn trống & Bộ bốn thô & Khía cạnh hợp lệ \\
 \midrule
-\code{amazon\_ff} & 1.850 & 9.200 & 2.613 (28,4\%) & 13 \\
-\code{coursera}   & 1.850 & 8.985 & 2.825 (31,4\%) & 30 \\
-\code{hotels}     & 1.847 & 9.793 & 3.182 (32,5\%) & 37 \\
+Amazon Fine Foods & 1,850 & 9,200 & 2,613 & 8,260 & 11 \\
+Coursera          & 1,850 & 8,985 & 2,825 & 7,875 & 27 \\
+Hotels            & 1,847 & 9,793 & 3,159 & 11,474 & 34 \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-Hai đặc điểm của bộ dữ liệu ảnh hưởng trực tiếp tới thiết kế hệ thống:
+\section{Đặc điểm kho dữ liệu và chuẩn hóa}
+Chủ đề được nhận xét khác nhau giữa các miền. Hai danh mục
+\emph{Food general} và \emph{food quality} chiếm 6,341 trong 8,248 bộ bốn
+hợp lệ của Amazon. \emph{Course general} là danh mục phổ biến nhất trong
+miền Coursera. Ba danh mục phổ biến nhất của Hotels liên quan đến khách
+sạn nói chung, dịch vụ và vị trí. Nhận định tích cực chiếm 78--83\% số
+bộ bốn đã làm sạch ở cả ba miền. Nhãn xung đột chỉ xuất hiện năm hoặc
+sáu lần trong mỗi miền. Đề tài giữ đủ bốn giá trị cảm xúc dù các tập dành
+riêng cho đánh giá có thể chứa rất ít mẫu của lớp hiếm nhất.
 
-\begin{itemize}
-  \item \textbf{Phân bố nhãn lệch mạnh.} Khoảng 78--83\% quadruple mang nhãn positive, 15--18\% negative, chỉ 2--4\%
-        neutral, và nhãn thứ tư \code{conflict} xuất hiện rất hiếm (5--6 lần trên mỗi lĩnh vực). Hệ quả là mọi con số
-        liên quan tới neutral và conflict đều dựa trên rất ít ví dụ.
-  \item \textbf{Nhãn gắn ở mức bài đánh giá.} Một bài gồm nhiều câu; nếu chia tập ở mức câu thì các câu của cùng một bài
-        sẽ nằm ở cả tập train lẫn test. Dự án vì vậy coi \emph{không rò rỉ ở mức bài đánh giá} là một ràng buộc cần được
-        kiểm tra bằng mã, không phải một giả định.
-\end{itemize}
+Bộ đọc TXT chuyển thứ tự các trường trong nguồn dữ liệu
+\((\text{target},\text{aspect},\text{sentiment},\text{opinion})\)
+sang thứ tự của đề tài trong Phương trình~\eqref{eq:asqp-task}. Quy trình
+xử lý chuẩn hóa chữ hoa, chữ thường và khoảng trắng lặp trong nhãn,
+thay dấu phân cách khía cạnh \texttt{\#} bằng dấu cách và giữ giá trị
+chuẩn \texttt{NULL} cho các diễn đạt ngầm. Bước làm sạch loại các nhãn
+có khía cạnh thuộc không gian tên không hợp lệ \texttt{POLARITY\#}
+và ghi lại nhãn bị ảnh hưởng. Bước này loại 12 bộ bốn ở Amazon, 35 ở
+Coursera và 37 ở Hotels. Những câu không còn bộ bốn vẫn được giữ trong
+dữ liệu. Nhãn tham chiếu trống có thể thuộc về một câu trình bày sự việc
+hoặc có thể đã bỏ sót một ý kiến trong câu. Nghiên cứu về nhãn huấn luyện
+kiểm tra khả năng thứ hai.
 
-\section{Hai phương pháp sinh được cài đặt}
+\clearpage
+\section{Chia tập TXT gốc và chia tập theo bài đánh giá}
+Thí nghiệm~1 dùng từng dòng TXT trong tập gốc được cung cấp. Các
+dòng trùng văn bản vẫn có định danh riêng dựa trên miền, tập dữ liệu
+và số dòng. Các tệp không chứa ID bài đánh giá nên không thể xác minh
+liệu cùng một bài đánh giá có xuất hiện ở nhiều tập hay không. Trong
+thí nghiệm~2, bộ chia tập xáo trộn các bài đánh giá trong XML riêng cho
+từng miền với seed 42, rồi phân bổ khoảng 80\%, 10\% và 10\% số bài
+vào tập huấn luyện, tập phát triển (dev) và tập kiểm thử. Tất cả các câu
+thuộc một bài đánh giá được đưa vào cùng một tập. Nhờ vậy, khi rà soát
+nhãn, nhóm có thể đọc các câu lân cận trong một bài đánh giá thuộc tập
+huấn luyện.
 
-\subsection{Paraphrase}
-
-Phương pháp Paraphrase~\cite{paraphrase2021} biến mỗi quadruple thành một câu tiếng Anh tự nhiên theo khuôn
-\enquote{\textit{aspect} is \textit{phrase} because \textit{target} is \textit{opinion}}, trong đó cảm xúc được ánh xạ
-thành một tính từ: positive $\rightarrow$ \code{great}, negative $\rightarrow$ \code{bad}, neutral $\rightarrow$ \code{ok}.
-Nhiều quadruple trong một câu được nối bằng dấu phân cách \code{[SSEP]}. Đối tượng hoặc ý kiến ngầm hiểu được viết là
-\code{it}. Ưu điểm là chuỗi đích gần với phân bố ngôn ngữ mà T5 đã học trong giai đoạn tiền huấn luyện.
-
-OATS có nhãn thứ tư là \code{conflict}, không nằm trong ba tính từ của bài báo gốc. Dự án mở rộng bằng từ \code{mixed} và
-ghi rõ đây là lựa chọn của nhóm, không phải thiết lập của bài báo.
-
-\subsection{GAS}
-
-Bài báo GAS~\cite{gas2021} trình bày hai kiểu sinh cho các bài toán ABSA, trong đó có kiểu trích xuất. Bài báo OATS áp
-dụng GAS cho ASQP nhưng \emph{không công bố} cú pháp chuỗi đích cụ thể. Dự án vì vậy chọn một biểu diễn trích xuất có
-cấu trúc: mảng JSON gồm các bộ bốn chuỗi theo thứ tự cố định.
-
-\begin{ghichu}{Ranh giới cần giữ}
-Vì cú pháp đích của GAS-T5 trong bài báo OATS không được công bố, kết quả GAS trong báo cáo này là của \emph{một cách
-triển khai theo hướng trích xuất do nhóm chọn}, không phải tái tạo chính xác thí nghiệm của bài báo. Mọi so sánh với
-cột GAS-T5 trong bài báo phải kèm theo lưu ý này.
-\end{ghichu}
-
-\section{Các hướng tiếp cận khác}
-
-Bài báo OATS còn báo cáo Template-ILO và Template-DLO~\cite{templatedlo2021} --- tăng cường dữ liệu bằng cách hoán vị
-thứ tự các thành phần trong chuỗi đích --- và GEN-SCL-NAT~\cite{genscl2023} --- kết hợp học đối lập có giám sát với một
-cấu trúc đích giàu thông tin hơn. Cả ba đều cùng họ \enquote{sinh chuỗi bằng T5}, khác nhau chủ yếu ở dạng chuỗi đích và
-cách tăng cường dữ liệu. Nhóm không cài đặt lại các phương pháp này; chúng được dùng làm mốc đối chiếu về mặt số liệu.
-
-Ở phía sản phẩm, các công cụ phân tích nhận xét thương mại thường dừng ở mức gán nhãn cảm xúc cho từng chủ đề được phát
-hiện tự động. Khoảng trống mà hệ thống này nhắm tới là giữ nguyên \emph{cụm từ ý kiến} do mô hình trích ra, nhờ đó
-dashboard trả lời được câu hỏi \enquote{vì sao khía cạnh này bị chê} chứ không chỉ \enquote{khía cạnh này bị chê}.
-
-\section{Công nghệ sử dụng}
-
-\begin{table}[H]
+\begin{table}[htbp]
 \centering
-\caption{Công nghệ chính và vai trò.}
-\begin{tabularx}{\linewidth}{@{}lX@{}}
+\small
+\caption[Số câu theo hai cách chia tập]{Số câu theo hai cách chia tập.
+Số câu huấn luyện từ XML là số câu có sẵn trước khi chọn 1,920 câu
+cho lịch huấn luyện ghép cặp ở mỗi miền.}
+\label{tab:oats-splits}
+\begin{tabular}{@{}lrrr@{\qquad}rrr@{}}
 \toprule
-\textbf{Thành phần} & \textbf{Công nghệ} \\
+ & \multicolumn{3}{c}{TXT gốc} & \multicolumn{3}{c}{XML theo bài đánh giá} \\
+\cmidrule(lr){2-4}\cmidrule(l){5-7}
+Miền & Huấn luyện & Dev & Kiểm thử & Huấn luyện & Dev & Kiểm thử \\
 \midrule
-Pipeline nghiên cứu & Python 3.12, PyTorch, Transformers~\cite{huggingface}, mô hình nền T5-base~\cite{t5} \\
-Service dự đoán & FastAPI~\cite{fastapi} + Uvicorn, nạp checkpoint qua chính mã của pipeline \\
-Giao diện web & React 19, TypeScript, Vite \\
-Kiểm thử & pytest (150 test), Vitest + Testing Library (98 test) \\
+Amazon Fine Foods & 7,360 & 920 & 920 & 7,379 & 910 & 911 \\
+Coursera          & 7,188 & 898 & 899 & 7,175 & 916 & 894 \\
+Hotels            & 7,834 & 979 & 980 & 7,815 & 987 & 991 \\
 \bottomrule
-\end{tabularx}
+\end{tabular}
 \end{table}
 
-% ============================================================================
-\chapter{Phân tích yêu cầu}
-\label{chap:yeucau}
+Mật độ nhãn khác nhau rõ rệt giữa các tập kiểm thử. Sau khi làm sạch
+các tệp TXT được cung cấp, 726 trong 899 câu Coursera và 850 trong
+980 câu Hotels không có bộ bốn tham chiếu. Số lượng tương ứng trong
+các tập kiểm thử chia theo bài đánh giá là 286 trong 894 câu và 346
+trong 991 câu. Nếu mô hình trích xuất ý kiến từ một câu có nhãn tham
+chiếu trống, quy tắc so khớp chính xác sẽ tính một dương tính giả.
+Sự khác biệt về phân bố nhãn tham chiếu là một lý do để diễn giải kết
+quả trong phạm vi từng cách chia tập.
 
-\section{Tác nhân}
+\chapter{Phương pháp và thiết kế hệ thống}
+\label{ch:method}
 
-\begin{itemize}
-  \item \textbf{Người nghiên cứu} chạy pipeline, cần kết quả tái lập được và bằng chứng về dữ liệu đã dùng.
-  \item \textbf{Người phân tích của doanh nghiệp} có một tệp nhận xét và cần biết khía cạnh nào đang yếu, vì sao, và có
-        đủ dữ liệu để kết luận hay không.
-  \item \textbf{Người phát triển} nối giao diện với mô hình, cần một giao diện lập trình ổn định và chạy được cả khi
-        chưa có checkpoint.
-\end{itemize}
+\section{Quy trình xử lý của hệ thống}
 
-\section{Yêu cầu chức năng}
-
-\begin{table}[H]
-\centering
-\caption{Yêu cầu chức năng chính.}
-\begin{tabularx}{\linewidth}{@{}llX@{}}
-\toprule
-\textbf{Mã} & \textbf{Tác nhân} & \textbf{Mô tả} \\
-\midrule
-CN1 & Nghiên cứu & Chuẩn bị dữ liệu từ nguồn thô, ghi lại nguồn, mã băm và danh mục khía cạnh \\
-CN2 & Nghiên cứu & Huấn luyện một thí nghiệm theo tệp cấu hình, chọn checkpoint tốt nhất theo F1 tập dev \\
-CN3 & Nghiên cứu & Đánh giá trên tập test, xuất metrics, dự đoán và các ca lỗi \\
-CN4 & Nghiên cứu & So sánh hai mô hình trong cùng một lĩnh vực, có kiểm tra cùng dữ liệu \\
-CN5 & Phát triển & Dự đoán một câu qua HTTP \\
-CN6 & Phát triển & Dự đoán nhiều câu trong một lần gọi, phục vụ xử lý theo lô \\
-CN7 & Phân tích & Phân tích một câu trên giao diện và xem đủ bốn thành phần \\
-CN8 & Phân tích & Tải lên tệp nhận xét (CSV/TXT/JSONL/JSON) và xem tỷ lệ cảm xúc theo từng khía cạnh \\
-CN9 & Phân tích & Xem các cụm từ chê phổ biến và các nhận xét cụ thể của một khía cạnh \\
-CN10 & Phân tích & Xuất bảng tổng hợp ra CSV \\
-\bottomrule
-\end{tabularx}
-\end{table}
-
-\section{Yêu cầu phi chức năng}
-
-\begin{itemize}
-  \item \textbf{Trung thực về bằng chứng.} Giao diện không được hiển thị con số chất lượng mô hình khi chưa có bằng
-        chứng; chế độ dữ liệu mẫu phải được dán nhãn rõ ràng.
-  \item \textbf{Không rò rỉ chi tiết nội bộ.} Lỗi phía máy chủ chỉ hiện thông báo ngắn và mã lỗi; vết lỗi nằm trong log.
-  \item \textbf{Chạy được khi chưa có mô hình.} Thiếu checkpoint phải cho ra trạng thái \code{MODEL\_NOT\_READY} có thể
-        hiển thị, không phải sự cố.
-  \item \textbf{Tiếp cận được.} Nhãn gắn đúng ô nhập, thông báo bằng vùng \code{aria-live}, cảm xúc phân biệt bằng chữ và
-        ký hiệu chứ không chỉ bằng màu~\cite{wcag}.
-  \item \textbf{Tái lập được.} Mỗi thí nghiệm ghi lại cấu hình, dấu vân tay dữ liệu và commit mã nguồn.
-\end{itemize}
-
-% ============================================================================
-\chapter{Thiết kế hệ thống}
-\label{chap:thietke}
-
-\section{Kiến trúc tổng thể}
-
-Hệ thống gồm ba tầng tách biệt, nối với nhau bằng những ranh giới hẹp và được định nghĩa rõ: tầng nghiên cứu sinh ra
-checkpoint, tầng phục vụ bọc checkpoint thành HTTP, tầng giao diện tiêu thụ HTTP (Hình~\ref{fig:kientruc}).
+Hệ thống xử lý mỗi lần một câu đánh giá tiếng Anh. Mô hình mã hóa--giải mã T5
+dành riêng cho từng miền sinh văn bản từ câu đó. Bộ phân tích cú pháp chuyển
+văn bản sinh ra thành các bộ bốn và ghi lại những đoạn không phân tích được.
+Bộ đánh giá đối chiếu các bộ bốn với nhãn tham chiếu. Ứng dụng nhóm dự đoán
+theo bài đánh giá và khía cạnh. Hình~\ref{fig:method-pipeline} cho thấy điểm
+chuyển từ phần xử lý bằng mô hình đã học sang phần xử lý theo quy tắc xác định.
 
 \begin{figure}[H]
 \centering
-\begin{tikzpicture}[node distance=7mm]
-  \node[db] (raw) {Dữ liệu OATS\\(XML, TXT)};
-  \node[box=32mm,right=12mm of raw] (prep) {Chuẩn bị dữ liệu\\\scriptsize đọc, làm sạch, chia tập};
-  \node[db,right=12mm of prep] (proc) {\code{data/processed}\\\scriptsize jsonl + metadata};
-  \node[box=32mm,below=10mm of proc] (train) {Huấn luyện\\\scriptsize T5-base, chọn best};
-  \node[db,left=12mm of train] (ckpt) {\code{artifacts/}\\\scriptsize checkpoint};
-  \node[box=32mm,left=12mm of ckpt] (eval) {Đánh giá\\\scriptsize metrics, lỗi};
-
-  \node[gbox=34mm,below=14mm of ckpt] (svc) {Service HTTP\\\scriptsize \code{/predict}, \code{/predict/batch}};
-  \node[abox=34mm,below left=14mm and 2mm of svc] (ui1) {Giao diện: một câu};
-  \node[abox=34mm,below right=14mm and 2mm of svc] (ui2) {Giao diện: dashboard};
-
-  \draw[arr] (raw) -- (prep);
-  \draw[arr] (prep) -- (proc);
-  \draw[arr] (proc) -- (train);
-  \draw[arr] (train) -- (ckpt);
-  \draw[arr] (ckpt) -- (eval);
-  \draw[arr] (ckpt) -- (svc) node[lab,midway,right] {nạp một lần};
-  \draw[arr] (svc) -- (ui1);
-  \draw[arr] (svc) -- (ui2);
+\begin{tikzpicture}[x=1cm,y=1cm,font=\small\sffamily,
+  stage/.style={draw=rulecolor,rounded corners=2pt,fill=accent!4,
+    text=ink,align=center,minimum height=9mm,inner xsep=5pt},
+  route/.style={->,draw=muted,line width=0.7pt}]
+\node[stage] (input) at (0,0){Câu đánh giá\\tiếng Anh};
+\node[stage] (model) at (3.25,0){T5 mã hóa\\và giải mã};
+\node[stage] (text) at (6.35,0){Văn bản\\sinh ra};
+\node[stage] (parser) at (9.5,0){Phân tích và\\chuẩn hóa};
+\draw[route] (input)--(model); \draw[route] (model)--(text); \draw[route] (text)--(parser);
+\node[align=left,text=muted,anchor=east,font=\scriptsize\sffamily] at (9.30,-0.95){Các bộ bốn có cấu trúc};
+\draw[draw=muted,line width=0.7pt] (parser.south)--(9.5,-1.34);
+\node[stage] (eval) at (3.2,-2.05){Đối chiếu nhãn\\theo câu};
+\node[stage] (app) at (9.5,-2.05){Tổng hợp cảm xúc\\theo bài và khía cạnh};
+\draw[route] (9.5,-1.34)-|(eval.north);
+\draw[route] (9.5,-1.34)--(app.north);
 \end{tikzpicture}
-\caption{Ba tầng của hệ thống. Tầng nghiên cứu và tầng sản phẩm chỉ gặp nhau tại thư mục checkpoint và tại hợp đồng HTTP.}
-\label{fig:kientruc}
+\caption{Sinh văn bản ở cấp câu và hai cách sử dụng đầu ra có cấu trúc.}
+\label{fig:method-pipeline}
 \end{figure}
 
-Lý do tách như vậy: tầng nghiên cứu phụ thuộc PyTorch và dữ liệu nặng, trong khi giao diện cần chạy được trên máy không
-có GPU. Mã nạp mô hình được nhập khẩu \emph{bên trong hàm}, nên toàn bộ phần xử lý dữ liệu và đánh giá vẫn chạy được khi
-máy không cài PyTorch --- đây cũng là điều cho phép bộ kiểm thử chạy nhanh trong môi trường phát triển.
+\section{Bộ mã hóa--giải mã T5 và mục tiêu huấn luyện}
 
-\section{Ba giao thức chia tập}
-\label{sec:giaothuc}
+Gọi \(x\) là đầu vào đã tách thành token và \(y=(y_1,\ldots,y_T)\) là chuỗi
+token thu được khi biểu diễn các bộ bốn tham chiếu theo định dạng đầu ra đã
+chọn. Trong Thí nghiệm~1, bộ mã hóa nhận trực tiếp câu đầu vào. Trong Thí
+nghiệm~2, cả hai phiên bản trong mỗi cặp huấn luyện đều thêm cùng tên miền
+vào trước câu. Bộ mã hóa biểu diễn đầu vào theo ngữ cảnh. Ở mỗi vị trí đầu
+ra, bộ giải mã dùng cơ chế chú ý trên các biểu diễn đó và tính phân phối
+token tiếp theo dựa trên các token đầu ra trước đó~\cite{t5}. Xác suất của
+cả chuỗi được phân tích thành
+\begin{equation}
+ p_\theta(y\mid x)=\prod_{j=1}^{T}p_\theta(y_j\mid y_{<j},x).
+ \label{eq:t5-factorization}
+\end{equation}
+Khi huấn luyện, bộ giải mã nhận các token tham chiếu trước đó, theo kỹ thuật
+\emph{teacher forcing}~\cite[Mục~10.2.1]{goodfellow2016}.
+Với một lô \(B\) gồm các mẫu có \(T_i\) token đích không tính token đệm,
+entropy chéo ở cấp token là
+\begin{equation}
+ \mathcal L(B) =
+ -\frac{1}{\sum_{i\in B}T_i}
+  \sum_{i\in B}\sum_{j=1}^{T_i}
+   \log p_\theta\!\left(y_{ij}\mid y_{i,<j},x_i\right).
+ \label{eq:t5-loss}
+\end{equation}
+Bộ tách token cung cấp token kết thúc chuỗi. Các vị trí đệm không đóng góp
+vào tổng. Khi dự đoán, bộ giải mã dựa trên tiền tố do chính mô hình sinh.
+Thí nghiệm ghép cặp về nhãn dùng giải mã tham lam, chọn token tiếp theo có
+xác suất cao nhất cho đến khi gặp token kết thúc hoặc đạt giới hạn 80 token.
 
-\begin{table}[H]
-\centering
-\caption{So sánh ba giao thức chia tập mà pipeline hỗ trợ.}
-\label{tab:giaothuc}
-\begin{tabularx}{\linewidth}{@{}lXl@{}}
-\toprule
-\textbf{Giao thức} & \textbf{Cách làm và tính chất} & \textbf{Kiểm tra rò rỉ} \\
-\midrule
-\code{clean\_split} & Đọc XML, chia \emph{theo bài đánh giá} với seed cố định & Có, bằng mã \\
-\code{original\_split} & Dùng tệp chia sẵn, căn chỉnh từng dòng với câu trong XML để lấy lại định danh bài & Có, nếu căn chỉnh thành công \\
-\code{provided\_split} & Đọc thẳng tệp \code{train/dev/test.txt}, mỗi dòng là một mẫu & Không thể: TXT không có định danh bài \\
-\bottomrule
-\end{tabularx}
-\end{table}
+\subsection{Hai cách biểu diễn cùng một bộ bốn}
 
-Lượt chạy seed 42 dùng \code{provided\_split}. Lựa chọn này giữ đúng phân chia của tác giả bộ dữ liệu, nhưng đánh đổi:
-bảo đảm \enquote{không rò rỉ ở mức bài đánh giá} không còn kiểm chứng được bằng mã. Hệ thống không che giấu đánh đổi đó
---- metadata ghi \code{review\_level\_leakage\_check.status = not\_verifiable}, và phần audit từ chối phát biểu
-\code{no\_review\_leakage} cho dữ liệu dạng dòng.
+Phiên bản GAS của nhóm dùng cách sinh theo dạng trích xuất~\cite{gas2021}.
+Nhãn của mỗi câu được tuần tự hóa thành một mảng JSON gồm các mảng bốn
+chuỗi, theo thứ tự đối tượng, khía cạnh, ý kiến và cảm xúc. Cú pháp JSON
+là lựa chọn triển khai của nhóm. Paraphrase-T5~\cite{paraphrase2021} viết
+mỗi bộ bốn thành một mệnh đề và nối các mệnh đề bằng \texttt{[SSEP]}. Các
+từ \emph{great}, \emph{bad} và \emph{ok} biểu thị cảm xúc tích cực, tiêu
+cực và trung tính. Nhóm bổ sung \emph{mixed} cho nhãn xung đột của OATS.
+Đối tượng hoặc ý kiến ngầm định được viết là \emph{it}.
 
-\section{Hợp đồng HTTP}
-
-Giao diện và mô hình chỉ gặp nhau qua hai điểm cuối. Dạng dữ liệu được chọn trùng với dạng mà \code{capstone.predict} đã
-sinh ra, nên tầng phục vụ chỉ là lớp bọc mỏng chứ không phải một cách biểu diễn thứ hai.
-
-\begin{Verbatim}[fontsize=\small,frame=single,framesep=3mm]
-POST /predict
-{"text": "The room was dirty.", "domain": "hotels", "model_type": "paraphrase"}
-
-200 OK
-{"text": ..., "domain": ..., "model_type": ...,
- "quadruples": [{"target": "room", "aspect": "rooms cleanliness",
-                 "opinion": "dirty", "sentiment": "negative"}],
- "raw_generation": "...", "invalid_predictions": []}
-
-POST /predict/batch
-{"domain": "hotels", "model_type": "paraphrase",
- "items": [{"id": "row-2", "text": "..."}, {"id": "row-3", "text": "..."}]}
-
-200 OK  {"results": [{"id": "row-2", "quadruples": [...]}, ...]}
-
-Lỗi (mọi điểm cuối)
-{"error": {"code": "MODEL_NOT_READY", "message": "..."}}
-\end{Verbatim}
-
-Ba quyết định đáng nói:
-
-\begin{itemize}
-  \item \textbf{Định danh do phía gọi đặt.} Mỗi phần tử trong lô mang \code{id} riêng và máy chủ trả lại đúng định danh
-        đó. Phía giao diện kiểm tra tập định danh trả về khớp tập đã gửi, nên kết quả không thể gắn nhầm sang nhận xét
-        khác khi thứ tự thay đổi.
-  \item \textbf{Một dạng lỗi duy nhất.} Mọi lỗi, kể cả lỗi kiểm tra dữ liệu vào, đều mang dạng \code{\{error:\{code,
-        message\}\}}; giao diện chỉ cần một nhánh xử lý.
-  \item \textbf{Thiếu mô hình là một trạng thái, không phải sự cố.} Cặp (lĩnh vực, mô hình) chưa khai báo hoặc thiếu
-        checkpoint trả về \code{MODEL\_NOT\_READY} kèm mã HTTP 503.
-\end{itemize}
-
-\section{Thiết kế dashboard theo khía cạnh}
-\label{sec:thietkedashboard}
-
-Phần này trả lời câu hỏi của doanh nghiệp: \emph{khía cạnh nào đang kéo đánh giá xuống?} Thiết kế xoay quanh một quyết
-định duy nhất nhưng quan trọng: \textbf{đơn vị đếm là bài đánh giá, không phải lượt nhắc}.
-
-Nếu đếm theo lượt nhắc, một bài chê phòng bẩn ba lần sẽ được tính ba lần và làm lệch tỷ lệ. Vì vậy mỗi bài đánh giá chỉ
-đóng góp tối đa một lần cho mỗi khía cạnh, theo quy tắc gộp ở Bảng~\ref{tab:quytac}.
+Xét câu \texttt{1934: 1} trong tập huấn luyện của miền Hotels.
+\begin{quote}
+\itshape but the room was cramped even though we went for the upgraded double.
+\end{quote}
+Tập nhãn gốc của câu này rỗng. Nhãn sau rà soát xác định \emph{room} là
+đối tượng và \emph{cramped} là ý kiến tiêu cực tường minh về thiết kế
+phòng. Bảng~\ref{tab:method-example} trình bày chuỗi đích mà mỗi bộ tuần
+tự hóa tạo ra từ nhãn này.
 
 \begin{table}[H]
 \centering
-\caption{Quy tắc gộp nhiều lượt nhắc cùng một khía cạnh trong cùng một bài đánh giá.}
-\label{tab:quytac}
+\caption{Chuỗi đích huấn luyện cho câu đã rà soát ở miền Hotels.}
+\label{tab:method-example}
+\small
 \begin{tabularx}{\linewidth}{@{}lX@{}}
 \toprule
-\textbf{Nhãn bài} & \textbf{Điều kiện} \\
+Phương pháp & Nhãn tham chiếu sau tuần tự hóa \\
 \midrule
-Conflict & Có nhãn \code{conflict}, hoặc vừa có lượt tích cực vừa có lượt tiêu cực \\
-Negative & Có ít nhất một lượt tiêu cực và không có lượt tích cực \\
-Positive & Có ít nhất một lượt tích cực và không có lượt tiêu cực \\
-Neutral  & Chỉ có các lượt trung tính \\
+GAS & \texttt{\detokenize{[["room","rooms design_features","cramped","negative"]]}}\\[2pt]
+Paraphrase & \texttt{\detokenize{rooms design_features is bad because room is cramped}}\\
 \bottomrule
 \end{tabularx}
 \end{table}
 
-Quy tắc này khiến các tỷ lệ của một khía cạnh luôn cộng lại bằng 100\%, và giữ nhãn \code{conflict} tách riêng thay vì
-gộp vào một nhóm khác --- phù hợp với việc OATS coi conflict là một nhãn độc lập. Quy tắc được in ngay trên giao diện
-trong mục \enquote{How are reviews counted?} để người đọc bảng không phải đoán.
+Ví dụ này minh họa thiết kế của hai thí nghiệm. Thí nghiệm~1 so sánh hai
+cách tuần tự hóa trên các nhãn TXT có sẵn. Thí nghiệm~2 cố định bộ tuần
+tự hóa Paraphrase. Với cùng câu huấn luyện này, chuỗi đích của cấu hình
+cơ sở chỉ có token kết thúc, còn chuỗi đích của cấu hình bổ sung chứa
+mệnh đề ở Bảng~\ref{tab:method-example} rồi đến token đó. Điều này thay
+đổi các token mà mô hình được huấn luyện để dự đoán theo
+Phương trình~\eqref{eq:t5-loss} trên cùng đầu vào. Cả hai chuỗi trong
+bảng đều mã hóa nhãn tham chiếu.
 
-Ba lựa chọn thiết kế còn lại đều nhằm chống kết luận sai:
+\section{BART-base và quy trình huấn luyện chung}
+BART là mô hình mã hóa--giải mã được tiền huấn luyện để khôi phục văn bản
+từ đầu vào đã bị làm nhiễu~\cite{bart2020}. Nhóm tinh chỉnh
+\texttt{facebook/bart-base} với bộ tách token riêng trên cùng văn bản
+đầu vào và chuỗi đích đã tuần tự hóa của lượt chạy T5-base tương ứng.
+Mỗi cặp dùng một miền và một cách biểu diễn đầu ra. Cả hai mô hình dùng
+seed 42, 20 epoch, tốc độ học AdamW \(3\times10^{-4}\), kích thước lô 16
+và giải mã tham lam với tối đa 128 token mới. Checkpoint được chọn theo
+F1 so khớp chính xác trên tập phát triển trước khi tính điểm trên tập
+kiểm thử. Mỗi checkpoint giữ các tùy chọn sinh mặc định của mô hình ngoài
+những thiết lập giải mã dùng chung. BART giữ ràng buộc mặc định về lặp
+chuỗi ba token và cách xử lý token đặc biệt. Phép so sánh đánh giá hai
+cấu hình checkpoint được sử dụng trong thực tế, gồm cả bộ tách token và
+các tùy chọn giải mã mặc định.
 
-\begin{itemize}
-  \item \textbf{Ngưỡng số mẫu tối thiểu} (mặc định 3 bài đánh giá) ẩn những khía cạnh quá ít dữ liệu, tránh hiển thị
-        \enquote{100\% tiêu cực} dựa trên một nhận xét duy nhất.
-  \item \textbf{Hai mức gom nhóm:} theo danh mục đầy đủ (\code{rooms cleanliness}) hoặc theo nhóm lớn (\code{rooms}),
-        cho phép nhìn tổng quan trước rồi mới đi sâu.
-  \item \textbf{Luôn kèm bằng chứng:} mỗi khía cạnh mở ra được danh sách cụm từ chê phổ biến và các nhận xét gốc, nên
-        người dùng kiểm tra lại được thay vì tin vào một con số.
-\end{itemize}
+\section{Rà soát nhãn còn thiếu trong tập huấn luyện}
 
-% ============================================================================
-\chapter{Triển khai}
-\label{chap:trienkhai}
+Đợt rà soát tập trung vào các câu có nhãn gốc rỗng trong tập huấn luyện
+chia theo bài đánh giá. Với mỗi miền, quy trình có AI hỗ trợ rà soát 45
+câu được chọn vì có dấu hiệu như tính từ nhận xét hoặc đánh giá tường
+minh. Quy trình dựa vào các câu lân cận trong cùng bài để xác định đối
+tượng được nhắc đến, sau đó tham khảo các ví dụ có nhãn trong tập
+huấn luyện để chọn khía cạnh và ranh giới cụm ý kiến. Khâu chọn ứng viên
+ưu tiên các trường hợp rõ ràng. Vì vậy, tỷ lệ giữ lại chỉ mô tả các câu
+đã chọn và không dùng để ước lượng tỷ lệ thiếu nhãn trong OATS.
 
-\section{Tầng dữ liệu}
-
-Bộ đọc XML kiểm tra tính nhất quán của chú thích ngay khi đọc: với mỗi quadruple, nếu dữ liệu cung cấp vị trí ký tự thì
-vị trí đó phải trỏ đúng vào cụm từ tương ứng trong câu. Các bất thường không làm dừng chương trình mà được ghi thành
-danh sách \code{DataIssue} có lý do, kèm đường dẫn nguồn và số dòng, rồi tổng hợp vào metadata.
-
-Quyết định quan trọng ở bước làm sạch: \textbf{bài đánh giá không có nhãn được giữ lại}. Không có nhãn có thể nghĩa là
-\enquote{câu này thật sự không chứa ý kiến} hoặc \enquote{người gán nhãn bỏ sót}; dữ liệu không phân biệt được hai
-trường hợp đó. Vì vậy pipeline coi đây là trạng thái chưa rõ và chỉ cho phép loại bỏ thông qua một tệp kê khai có dẫn
-chứng; nếu tệp kê khai chứa định danh không tồn tại, bước chuẩn bị dữ liệu dừng lại thay vì im lặng bỏ qua.
-
-\section{Dấu vân tay và chống lệch dữ liệu}
-
-Đây là cơ chế giữ cho kết quả không bị \enquote{trôi}. Bước chuẩn bị dữ liệu ghi vào \code{metadata.json}: mã băm
-SHA-256 của từng tệp nguồn và từng tệp tập dữ liệu, cấu hình làm sạch, danh mục khía cạnh của lĩnh vực và, với
-\code{clean\_split}, cả seed. Trước khi huấn luyện, trình huấn luyện đối chiếu metadata này với cấu hình thí nghiệm; khi
-đánh giá, bước đánh giá kiểm tra lại dấu vân tay; khi so sánh hai mô hình, chương trình yêu cầu hai thí nghiệm có
-\emph{cùng dấu vân tay tập test và cùng danh mục khía cạnh}, chứ không chỉ cùng số lượng mẫu.
-
-Trong lần rà soát trước khi gộp mã, nhóm phát hiện metadata của giao thức \code{provided\_split} lưu đường dẫn tuyệt đối
-của máy chạy. Hệ quả là dữ liệu đã xử lý không dùng lại được trên máy khác, vì bước kiểm tra sẽ không tìm thấy tệp
-nguồn. Lỗi đã được sửa: đường dẫn nay được lưu đúng như cấu hình, thường là đường dẫn tương đối tới gốc dự án.
-
-\section{Hai bộ chuyển đổi đầu ra}
-
-Mỗi mô hình có một cặp hàm: một hàm biến danh sách quadruple thành chuỗi đích để huấn luyện, và một hàm đọc ngược chuỗi
-sinh ra thành quadruple. Hàm đọc ngược phải chịu được mọi thứ mô hình có thể sinh ra, kể cả chuỗi hỏng, nên nó không
-ném lỗi mà trả về hai danh sách: các quadruple hợp lệ, và các mẩu không đọc được kèm lý do. Các mẩu hỏng này đi thẳng
-vào kết quả đánh giá dưới dạng \code{invalid\_predictions}, nhờ đó \enquote{mô hình sinh sai cú pháp} là một đại lượng
-đo được chứ không phải thông tin bị mất.
-
-\section{Chuẩn hóa và tính điểm}
-
-Trước khi so khớp, cả nhãn chuẩn lẫn dự đoán đều đi qua bước chuẩn hóa: gộp khoảng trắng thừa, nhận diện các cách viết
-của giá trị ngầm hiểu, và đối chiếu khía cạnh với danh mục của lĩnh vực. Việc đối chiếu danh mục quan trọng vì mô hình
-sinh tự do có thể tạo ra một khía cạnh không tồn tại; những trường hợp đó được đánh dấu thay vì âm thầm tính là sai.
-
-\subsection{Chỉ số nới lỏng cho dashboard}
-\label{sec:relaxed}
-
-Chỉ số chính của bài toán đòi đúng cả bốn thành phần, trong đó có hai chuỗi tự do là đối tượng và cụm ý kiến. Nhưng
-dashboard ở Mục~\ref{sec:thietkedashboard} chỉ tiêu thụ cặp \emph{(khía cạnh, cảm xúc)}. Một dự đoán
-\code{(bathroom, rooms cleanliness, \enquote{filthy}, negative)} cho nhãn chuẩn
-\code{(room, rooms cleanliness, \enquote{dirty}, negative)} bị chỉ số chính tính là \emph{sai hoàn toàn}, trong khi với
-dashboard nó \emph{đúng}: vẫn là một bài đánh giá tiêu cực về độ sạch phòng.
-
-Nếu chỉ có chỉ số chính thì không có cách nào biết dashboard đáng tin đến đâu. Vì vậy bước đánh giá xuất thêm hai chỉ số
-nới lỏng, tính bằng đúng cơ chế đếm chống trùng lặp của chỉ số chính nhưng sau khi chiếu quadruple xuống một tập con
-các trường: chỉ \code{aspect}, và cặp \code{aspect + sentiment}. Trường \code{definition} đi kèm trong tệp JSON ghi
-thẳng rằng đây là chỉ số nới lỏng và không được trình bày như kết quả ASQP --- để con số dễ nhìn hơn không bị trích dẫn
-nhầm chỗ.
-
-Ngoài P/R/F1 khớp hoàn toàn, bước đánh giá còn xuất các chẩn đoán: độ chính xác theo từng thành phần, kết quả theo số
-lượng quadruple trong câu, và phân loại lỗi (thiếu quadruple, thừa quadruple, sai một thành phần, hỏng về đối tượng hoặc
-ý kiến ngầm hiểu).
-
-\begin{ghichu}{Một lỗi đếm trùng đã được sửa}
-Khi rà soát, nhóm phát hiện một quadruple đã được báo cáo trong danh sách \enquote{sai một thành phần} vẫn bị đếm thêm
-một lần nữa vào danh sách \enquote{hỏng ý kiến ngầm hiểu}. Nhánh xử lý đối tượng đã được khử trùng lặp trước đó, nhánh
-ý kiến thì chưa. Lỗi này chỉ ảnh hưởng \emph{số liệu chẩn đoán}, không ảnh hưởng P/R/F1, và đã được sửa kèm ba test
-kiểm chứng thất bại trên mã cũ. Con số \code{implicit\_opinion\_failure} công bố trong báo cáo lượt chạy seed 42 được
-tính trước bản sửa này, nên không so sánh trực tiếp được với con số tương ứng của đối tượng.
-\end{ghichu}
-
-\section{Service dự đoán}
-
-Service có hai phần. Phần đăng ký ánh xạ cặp (lĩnh vực, mô hình) tới một thư mục checkpoint theo tệp cấu hình, nạp mô
-hình \emph{lười} ở lần gọi đầu tiên rồi giữ lại trong bộ nhớ. Phần ứng dụng chuyển hai điểm cuối thành lời gọi tới mô
-hình đã nạp.
-
-Quyết định đáng nói nhất là cách xử lý thất bại: mọi lỗi khi nạp mô hình --- thiếu thư viện, thiếu tệp, checkpoint hỏng
---- đều được ghi log đầy đủ rồi chuyển thành một \code{MODEL\_NOT\_READY} duy nhất gửi cho phía gọi, và kết quả thất bại
-đó được nhớ lại để không thử nạp lại ở từng yêu cầu. Nhờ vậy một checkpoint hỏng không biến thành hàng nghìn lần nạp mô
-hình thất bại.
-
-\section{Giao diện web}
-
-Giao diện tách thành ba lớp: các thành phần hiển thị, một giao diện lập trình \code{PredictionService}, và hai hiện thực
-của giao diện đó --- một gọi HTTP thật, một chạy dữ liệu mẫu ngay trong trình duyệt. Thành phần hiển thị không biết hiện
-thực nào đang chạy; chuyển đổi bằng biến môi trường, không phải bằng sửa mã.
-
-Chế độ dữ liệu mẫu không phải là mã tạm thời. Nó cho phép phát triển và kiểm thử toàn bộ giao diện khi chưa có
-checkpoint, và được dán nhãn rõ trên màn hình để không ai nhầm dữ liệu mẫu với dự đoán thật.
-
-Hai chi tiết kỹ thuật đáng chú ý:
-
-\begin{itemize}
-  \item \textbf{Chống ghi đè kết quả cũ.} Mỗi yêu cầu mới hủy yêu cầu đang chạy; phản hồi đến muộn của yêu cầu đã bị
-        thay thế sẽ bị bỏ qua, nên kết quả hiển thị luôn ứng với lần bấm cuối cùng.
-  \item \textbf{Xử lý tệp theo lô, có thể tiếp tục.} Tệp nhiều nhận xét được chia thành các lô 20 dòng. Các lô đã xong
-        được giữ lại, nên khi gặp lỗi mạng giữa chừng, nút \enquote{Resume} chỉ gửi lại phần còn thiếu thay vì làm lại
-        từ đầu.
-\end{itemize}
-
-% ============================================================================
-\chapter{Kết quả và đánh giá}
-\label{chap:ketqua}
-
-\section{Thiết lập thí nghiệm}
-
-Sáu thí nghiệm (2 mô hình $\times$ 3 lĩnh vực) dùng chung thiết lập: T5-base, 20 epoch, kích thước lô 16, tốc độ học
-$3\cdot10^{-4}$, độ dài chuỗi vào/ra 128, giải mã tham lam, seed 42, giao thức \code{provided\_split}. Checkpoint được
-chọn theo F1 trên tập dev. Mọi số liệu dưới đây là của \emph{một} seed duy nhất.
-
-\section{Kết quả trên tập test}
+Sau lần rà soát cuối, mỗi đề xuất sơ bộ được giữ, sửa hoặc rút. Chẳng hạn,
+hai đề xuất của Coursera được sửa ranh giới cụm ý kiến. Một đề xuất ở
+Hotels bị rút vì câu có thể nói về khách sạn hoặc dịch vụ đặt phòng.
+Bảng~\ref{tab:label-audit-method} thống kê quyết định theo câu. Một câu
+được giữ lại có thể bổ sung nhiều bộ bốn.
 
 \begin{table}[H]
 \centering
-\caption{Kết quả seed 42 trên tập test, khớp hoàn toàn cả bốn thành phần.}
-\label{tab:ketqua}
-\begin{tabular}{llrrrrrrr}
+\caption{Quyết định cuối cùng đối với 45 câu huấn luyện ứng viên ở mỗi miền.}
+\label{tab:label-audit-method}
+\small
+\begin{tabular}{@{}lrrrrr@{}}
 \toprule
-\textbf{Lĩnh vực} & \textbf{Mô hình} & \textbf{Epoch} & \textbf{Dev F1} & \textbf{P} & \textbf{R} & \textbf{F1} & \textbf{TP} & \textbf{FP} \\
+& \multicolumn{3}{c}{Quyết định về đề xuất} & \multicolumn{2}{c}{Bổ sung cuối cùng}\\
+\cmidrule(lr){2-4}\cmidrule(l){5-6}
+Miền & Giữ & Sửa & Rút & Số câu & Số bộ bốn\\
 \midrule
-\code{amazon\_ff} & GAS        & 14 & 0,297 & 0,247 & 0,209 & \textbf{0,227} & 202 & 615 \\
-\code{coursera}   & GAS        & 5  & 0,295 & 0,071 & 0,254 & \textbf{0,111} & 60  & 785 \\
-\code{hotels}     & GAS        & 19 & 0,442 & 0,299 & 0,413 & \textbf{0,347} & 100 & 234 \\
-\code{amazon\_ff} & Paraphrase & 5  & 0,294 & 0,215 & 0,205 & \textbf{0,210} & 198 & 721 \\
-\code{coursera}   & Paraphrase & 3  & 0,308 & 0,095 & 0,309 & \textbf{0,145} & 73  & 699 \\
-\code{hotels}     & Paraphrase & 16 & 0,454 & 0,337 & 0,459 & \textbf{0,389} & 111 & 218 \\
+Amazon Fine Foods & 38 & 3 & 4 & 41 & 45\\
+Coursera          & 43 & 2 & 0 & 45 & 45\\
+Hotels            & 42 & 2 & 1 & 44 & 57\\
+\midrule
+Tổng              & 123 & 7 & 5 & 130 & 147\\
 \bottomrule
 \end{tabular}
 \end{table}
 
-So sánh hai mô hình trong cùng lĩnh vực: Paraphrase cao hơn GAS ở \code{coursera} ($+0{,}034$) và \code{hotels}
-($+0{,}042$), thấp hơn ở \code{amazon\_ff} ($-0{,}017$). Ba quan sát từ một seed duy nhất không đủ để kết luận mô hình
-nào tốt hơn nói chung; muốn phát biểu như vậy cần giao thức năm seed như bài báo.
+Các tệp ghi nhận quyết định lưu nguyên câu, mã định danh, bộ bốn gốc
+và bộ bốn mới, cùng lý do cho từng nhãn bổ sung. Trước khi áp dụng thay
+đổi, mã huấn luyện kiểm tra mã băm định danh phần chia, mã định danh dòng,
+văn bản gốc và nhãn gốc. Mã cũng kiểm tra từng cụm đối tượng và ý kiến
+tường minh đều xuất hiện trong câu. Các kiểm tra này xác thực nguồn gốc
+dữ liệu và tính nhất quán của ranh giới cụm từ. AI đưa ra các quyết định
+về ngữ nghĩa, bao gồm việc chọn khía cạnh, và các quyết định đó còn chờ
+người đánh giá độc lập phân xử. Bộ nhãn cuối cùng được chốt trước khi
+đánh giá trên tập kiểm thử giữ riêng.
+
+\section{API dự đoán và bảng tổng hợp theo khía cạnh}
+
+Dịch vụ FastAPI ánh xạ cặp miền và loại mô hình đến checkpoint đã cấu hình,
+nạp checkpoint khi có yêu cầu và dùng lại cho các yêu cầu sau. Endpoint
+\texttt{POST /predict} nhận một câu và trả về văn bản sinh thô, các bộ bốn
+đã chuẩn hóa và các đoạn không hợp lệ. Endpoint \texttt{POST /predict/batch}
+gắn kết quả với mã định danh đầu vào để bảng tổng hợp ghép dự đoán theo
+câu về đúng bài đánh giá. Bảng tổng hợp cũng có thể đọc trực tiếp tệp dự
+đoán đã xuất.
+
+Với mỗi khía cạnh, bảng tổng hợp tính mỗi bài đánh giá tối đa một lần.
+Mẫu số là số bài đánh giá mà mô hình dự đoán có khía cạnh đó. Vì vậy, việc
+nhắc lại trong một bài không làm tăng trọng số của bài dài. Một bài có cả
+ý kiến tích cực lẫn tiêu cực về cùng khía cạnh được tính một phiếu
+\emph{xung đột}, tương tự bài có dự đoán xung đột tường minh. Ý kiến
+tích cực hoặc tiêu cực được ưu tiên hơn ý kiến trung tính. Người dùng có
+thể mở từng khía cạnh để xem các cụm ý kiến và bài đánh giá gốc tạo nên
+số đếm. Các tỷ lệ phần trăm này mô tả dự đoán của mô hình trên các bài
+đánh giá được tải lên. Chương~\ref{ch:evaluation} đánh giá riêng độ chính
+xác của từng bộ bốn trên tập giữ riêng.
+
+Đợt kiểm tra trên trình duyệt được ghi nhận đã thử xử lý theo lô và bảng
+tổng hợp với bộ dự đoán giả lập. Chương~\ref{ch:evaluation} báo cáo số
+đo từ các checkpoint đã huấn luyện và được đánh giá bằng quy trình
+nghiên cứu. Kiểm thử toàn trình trên trình duyệt với checkpoint đã huấn
+luyện vẫn là một phép kiểm thử hệ thống riêng.
+
+
+\chapter{Thực nghiệm và đánh giá}\label{ch:evaluation}
+
+\section{Chỉ số đánh giá và so khớp chính xác}
+
+Trong mỗi câu, bộ chấm ghép từng dự đoán đã chuẩn hóa với một nhãn tham chiếu.
+Một bộ bốn được tính là dương tính đúng (TP) khi khớp cả đối tượng, khía cạnh,
+cụm ý kiến và cảm xúc. Một bộ bốn dự đoán không ghép được tính là dương tính
+giả (FP), còn một bộ bốn tham chiếu không ghép được tính là âm tính giả (FN).
+Vì vậy, kéo dài cụm ý kiến thêm một từ có thể tạo ra một FP và một FN dù ba
+trường còn lại đều đúng. Bộ chấm cộng số đếm trên toàn bộ câu kiểm thử của
+từng miền rồi tính độ chính xác (precision), độ bao phủ (recall) và F1 cân bằng
+từ các tổng này~\cite[Mục~8.3]{manning2008}.
+\begin{equation}
+ P=\frac{\mathrm{TP}}{\mathrm{TP}+\mathrm{FP}},\qquad
+ R=\frac{\mathrm{TP}}{\mathrm{TP}+\mathrm{FN}},\qquad
+ F_1=\frac{2\mathrm{TP}}{2\mathrm{TP}+\mathrm{FP}+\mathrm{FN}}.
+ \label{eq:exact-micro-f1}
+\end{equation}
+Các chỉ số trên được tính theo trung bình vi mô. Nếu một câu không có cả dự
+đoán lẫn nhãn tham chiếu thì câu đó đóng góp bằng không vào cả ba số đếm.
+Các bảng biểu diễn chỉ
+số bằng phần trăm và chênh lệch bằng điểm phần trăm. Chênh lệch được tính
+từ số đếm gốc trước khi làm tròn.
+
+Hàm mục tiêu huấn luyện trong Phương trình~\eqref{eq:t5-loss} thưởng cho từng
+token tham chiếu. Khi đánh giá, một bộ bốn đúng một phần không được tính là
+khớp chính xác. Chẳng hạn, lượt chạy Paraphrase trên tập kiểm thử Coursera
+được cung cấp sinh 772 bộ bốn hợp lệ. Có đúng 73 bộ khớp với 236 bộ tham chiếu,
+nên độ chính xác là \(73/772=9.46\%\), độ bao phủ là \(73/236=30.93\%\) và
+F1 là \(146/(772+236)=14.48\%\).
+
+\begin{table}[H]
+\centering\small
+\caption[Thiết kế hai thí nghiệm]{Các lựa chọn huấn luyện và đánh giá trong hai phép so sánh. Mỗi miền có các lượt chạy riêng.}
+\begin{tabularx}{\linewidth}{@{}lXX@{}}
+\toprule
+ & Thí nghiệm 1 & Thí nghiệm 2 \\
+\midrule
+Biến thay đổi & Biểu diễn đích & Nhãn huấn luyện \\
+Mô hình nền & T5-base & Paraphrase T5-small \\
+Cách chia dữ liệu & Các tập TXT công bố & Chia XML theo bài đánh giá \\
+Ngân sách huấn luyện & 20 epoch & 240 bước cập nhật mỗi mô hình \\
+Quy tắc chọn checkpoint & F1 cao nhất trên tập phát triển & Checkpoint cơ sở cố định và lượt chạy tương ứng dùng nhãn cuối cùng \\
+\bottomrule
+\end{tabularx}
+\end{table}
+\clearpage
+\section{Thí nghiệm 1 về GAS-T5 và Paraphrase-T5}
+\label{sec:exp-one}
+
+\subsection{So sánh phương pháp trên các tập TXT gốc}
+Cách biểu diễn đích ảnh hưởng thế nào đến kết quả trích xuất khi giữ cố định
+mô hình nền và cách chia dữ liệu? Nhóm huấn luyện một mô hình T5-base riêng
+cho mỗi tổ hợp phương pháp và miền. Cả hai phương pháp đều dùng cách chia
+TXT gốc của OATS, seed 42, 20 epoch, AdamW với tốc độ học \(3\times10^{-4}\),
+kích thước lô 16 và giải mã tham lam với giới hạn 128 token mới. Nhóm chọn
+checkpoint của từng lượt chạy theo F1 so khớp chính xác trên tập phát triển
+rồi đánh giá trên tập kiểm thử tương ứng. Trong mỗi miền, hai phương pháp
+dùng chung các dòng kiểm thử và nhãn tham chiếu. Hồ sơ chạy lưu mã băm nhận dạng
+các tập dữ liệu, epoch được chọn và sáu bản tóm tắt đánh giá. \expOneLink.
+
+\subsection{Kết quả theo miền}
+\begin{table}[H]
+ \centering\small
+ \caption[Thí nghiệm 1 về so sánh phương pháp với T5-base]{Thí nghiệm 1.
+ T5-base trên các tập kiểm thử TXT gốc của OATS, seed 42. Số in đậm là
+ F1 so khớp chính xác cao hơn trong từng miền.}
+ \label{tab:experiment-one}
+ \begin{tabular}{@{}llrrrrrr@{}}
+ \toprule
+ Miền & Phương pháp & P (\%) & R (\%) & F1 (\%) & TP & FP & FN \\
+ \midrule
+ Amazon Fine Foods & GAS        & 24.72 & 20.91 & \textbf{22.66} & 202 & 615 & 764 \\
+                   & Paraphrase & 21.55 & 20.50 & 21.01          & 198 & 721 & 768 \\
+ \addlinespace
+ Coursera          & GAS        &  7.10 & 25.42 & 11.10          &  60 & 785 & 176 \\
+                   & Paraphrase &  9.46 & 30.93 & \textbf{14.48} &  73 & 699 & 163 \\
+ \addlinespace
+ Hotels            & GAS        & 29.94 & 41.32 & 34.72          & 100 & 234 & 142 \\
+                   & Paraphrase & 33.74 & 45.87 & \textbf{38.88} & 111 & 218 & 131 \\
+ \bottomrule
+ \end{tabular}
+\end{table}
+
+Trên Amazon Fine Foods, GAS cao hơn 1.65 điểm F1, khớp thêm bốn bộ bốn
+tham chiếu và giảm 106 dương tính giả. Paraphrase cao hơn 3.38 điểm trên
+Coursera và 4.16 điểm trên Hotels. Trên cả hai miền này, Paraphrase cải thiện
+cả độ chính xác lẫn độ bao phủ. Khi diễn giải kết quả cần xét phân bố nhãn
+trong tập kiểm thử. Trên Coursera, 726 trong 899 dòng kiểm thử có nhãn tham
+chiếu rỗng. Trên Hotels, số tương ứng là 850 trong 980 dòng. Mỗi bộ bốn dự
+đoán trên các dòng đó đều tính là FP. Các tệp TXT thiếu mã định danh bài
+đánh giá nên không thể kiểm tra liệu các câu thuộc cùng một bài có nằm ở
+những tập khác nhau hay không.
+
+Khi đối chiếu dự đoán và nhãn tham chiếu của sáu lượt chạy, nhóm ghi nhận
+1,030 trường hợp lệch ở cụm ý kiến, 477 ở khía cạnh, 469 ở đối tượng và
+249 ở cảm xúc. Một cặp có thể lệch ở nhiều trường. Số lỗi cụm ý kiến cho
+thấy sau khi nhận ra một từ mang cảm xúc, việc xác định ranh giới của cả
+cụm thường khó hơn. Ví dụ, dự đoán \emph{enjoyed} khi tham chiếu là
+\emph{greatly enjoyed} không được tính là khớp chính xác dù đối tượng, khía cạnh
+và cực tính đều đúng. Ví dụ này minh họa quy tắc chấm điểm.
+
+\clearpage
+\section{Thí nghiệm 2 về bổ sung nhãn huấn luyện}
+\label{sec:exp-two}
+
+\subsection{Thiết kế theo cặp trên các tập chia theo bài đánh giá}
+Kết quả thay đổi thế nào khi cùng một mô hình xem cùng các câu huấn luyện
+nhưng có thêm nhãn bộ bốn? Trong mỗi miền, nhóm khởi tạo hai mô hình
+Paraphrase T5-small từ cùng trọng số tiền huấn luyện. Một mô hình nhận nhãn
+gốc, mô hình còn lại nhận bộ nhãn bổ sung cuối cùng. Cả hai dùng seed 42,
+cùng thứ tự 1,920 mẫu huấn luyện, kích thước lô 8, AdamW với tốc độ học
+\(5\times10^{-4}\) và 240 bước cập nhật. Cả hai lượt chạy đều có đủ 45 mẫu
+ứng viên được chọn ban đầu cho miền đó, kể cả các câu mà đề xuất bổ sung
+nhãn sau đó bị rút lại. Hiệu ứng đo được vì vậy áp dụng cho lịch huấn luyện
+này, trong đó nhóm chủ động đưa các mẫu đã rà soát vào.
+
+Các lượt thử trên tập phát triển dùng nhãn sơ bộ. Nhóm chốt bộ nhãn cuối
+cùng và quy tắc chọn checkpoint trước khi chấm tập kiểm thử. Mỗi cặp cuối
+cùng gồm checkpoint cơ sở dùng nhãn gốc và một mô hình được huấn luyện
+với bộ nhãn bổ sung cuối cùng. Nhóm chỉ dùng lại checkpoint bổ sung có sẵn
+khi dữ liệu huấn luyện của checkpoint khớp phiên bản cuối. Cả hai mô hình
+dùng cùng danh mục khía cạnh rút từ tập huấn luyện và giải mã tham lam,
+tối đa 80 token mới. Tập kiểm thử gồm 911 câu trong 185 bài đánh giá Amazon,
+894 câu trong 185 bài đánh giá Coursera và 991 câu trong 186 bài đánh giá
+Hotels. Một lượt chấm độc lập dựng lại 2,796 dòng kiểm thử này từ XML, đối
+chiếu mã định danh câu, văn bản, nhãn tham chiếu và phân tích lại các đầu
+ra đã lưu. Tổng TP, FP và FN khớp kết quả đã ghi. \expTwoLink.
+
+\subsection{Kết quả trên toàn bộ các tập kiểm thử}
+\begin{table}[H]
+ \centering\small
+ \caption[Thí nghiệm 2 với nhãn gốc và nhãn bổ sung]{Thí nghiệm 2.
+ Paraphrase T5-small trên toàn bộ các tập kiểm thử chia theo bài đánh giá,
+ seed 42. Hai dòng của mỗi miền dùng chung nhãn tham chiếu.}
+ \label{tab:experiment-two}
+ \begin{tabular}{@{}llrrrrrr@{}}
+ \toprule
+ Miền & Nhãn huấn luyện & P (\%) & R (\%) & F1 (\%) & TP & FP & FN \\
+ \midrule
+ Amazon Fine Foods & Gốc    & 15.40 & 16.75 & 16.05 & 134 & 736 & 666 \\
+                   & Bổ sung & 15.40 & 17.50 & 16.38 & 140 & 769 & 660 \\
+ \addlinespace
+ Coursera          & Gốc    & 15.74 & 16.25 & 15.99 & 130 & 696 & 670 \\
+                   & Bổ sung & 21.80 & 18.50 & 20.01 & 148 & 531 & 652 \\
+ \addlinespace
+ Hotels            & Gốc    & 26.04 & 28.86 & 27.38 & 318 & 903 & 784 \\
+                   & Bổ sung & 26.79 & 28.22 & 27.49 & 311 & 850 & 791 \\
+ \bottomrule
+ \end{tabular}
+\end{table}
+
+\clearpage
+\subsection{Chênh lệch theo cặp và độ bất định}
+Nhóm ước lượng độ bất định của chênh lệch F1 so khớp chính xác theo cặp
+bằng cách lấy mẫu lại có hoàn lại 4,000 lần ở mỗi miền, với đơn vị lấy mẫu
+là toàn bộ bài đánh giá trong tập kiểm thử. Mỗi lần lấy mẫu dùng cùng các
+bài đánh giá, với cùng số lần xuất hiện của từng bài, cho cả hai hệ thống.
+Nhóm cộng các số đếm ở cấp câu trong những bài được lấy mẫu, tính lại cả
+hai điểm F1 rồi lấy điểm của mô hình dùng nhãn bổ sung trừ điểm của mô hình
+dùng nhãn gốc. Theo phương pháp phân vị của Efron và Tibshirani~\cite[Mục~13.3]{efron1993},
+hai đầu khoảng là phân vị 2.5 và 97.5 của các chênh lệch theo cặp đó.
+
+\begin{table}[H]
+ \centering\small
+ \caption[Hiệu ứng bổ sung nhãn theo cặp và độ bất định]{Thí nghiệm 2.
+ Chênh lệch khi dùng nhãn huấn luyện bổ sung. Đây là các khoảng bootstrap
+ 95\% theo cặp, lấy mẫu theo bài đánh giá và tính bằng điểm F1.}
+ \label{tab:paired-effects}
+ \begin{tabular}{@{}lrrrr@{}}
+ \toprule
+ Miền & \(\Delta\)TP & \(\Delta\)FP & \(\Delta F_1\) (điểm) & Khoảng 95\% \\
+ \midrule
+ Amazon Fine Foods & \(+6\)  & \(+33\)  & \(+0.34\) & \([-1.60,\,+2.36]\) \\
+ Coursera          & \(+18\) & \(-165\) & \(+4.02\) & \([+1.80,\,+6.16]\) \\
+ Hotels            & \(-7\)  & \(-53\)  & \(+0.11\) & \([-2.12,\,+2.24]\) \\
+ \bottomrule
+ \end{tabular}
+\end{table}
+
+Coursera cải thiện rõ nhất. Độ chính xác tăng 6.06 điểm và độ bao phủ tăng
+2.25 điểm. Trên Amazon Fine Foods, mô hình khớp thêm 42 bộ tham chiếu
+và mất 36 kết quả khớp trước đó, nên số dương tính đúng tăng ròng sáu và số
+dương tính giả tăng 33. Độ chính xác vẫn là 15.40\% khi làm tròn đến hai chữ
+số thập phân. Trên Hotels, số dương tính giả giảm 53 nên độ chính xác tăng.
+Mô hình mất 74 kết quả khớp trước đó và có thêm 67 kết quả khớp mới, làm
+độ bao phủ giảm từ 28.86\% xuống 28.22\%. Cả khoảng của Amazon và của
+Hotels đều chứa giá trị không.
 
 \begin{figure}[H]
 \centering
-\begin{tikzpicture}
-\begin{axis}[
-  width=0.9\linewidth, height=6.2cm,
-  ybar, bar width=9pt,
-  ylabel={F1 khớp hoàn toàn},
-  symbolic x coords={amazon\_ff, coursera, hotels},
-  xtick=data, ymin=0, ymax=0.45,
-  legend style={at={(0.5,-0.18)},anchor=north,legend columns=4,font=\small},
-  ymajorgrids, grid style={lightgray},
-  nodes near coords, nodes near coords style={font=\tiny},
-  every node near coord/.append style={/pgf/number format/.cd,fixed,precision=3},
-]
-\addplot[fill=oatsblue!70,draw=oatsblue] coordinates {(amazon\_ff,0.227) (coursera,0.111) (hotels,0.347)};
-\addplot[fill=oatsgreen!70,draw=oatsgreen] coordinates {(amazon\_ff,0.210) (coursera,0.145) (hotels,0.389)};
-\addplot[fill=oatsgray!40,draw=oatsgray] coordinates {(amazon\_ff,0.196) (coursera,0.222) (hotels,0.263)};
-\addplot[fill=oatsamber!50,draw=oatsamber] coordinates {(amazon\_ff,0.208) (coursera,0.198) (hotels,0.345)};
-\legend{GAS (nhóm), Paraphrase (nhóm), GAS-T5 (bài báo), Paraphrase (bài báo)}
-\end{axis}
+\begin{tikzpicture}[x=0.95cm,y=0.60cm,font=\small\sffamily]
+\draw[muted,thin] (-3,0)--(7,0);
+\foreach \x in {-2,0,2,4,6}{\draw[muted] (\x,0)--(\x,-0.12) node[below]{\x};}
+\draw[muted,dashed] (0,0.15)--(0,3.65);
+\foreach \name/\y/\lo/\hi/\pt in {Amazon Fine Foods/3/-1.60/2.36/0.34,Coursera/2/1.80/6.16/4.02,Hotels/1/-2.12/2.24/0.11}{
+  \node[anchor=east] at (-3.12,\y) {\name};
+  \draw[accent,line width=1.1pt] (\lo,\y)--(\hi,\y);
+  \draw[accent] (\lo,\y-0.13)--(\lo,\y+0.13) (\hi,\y-0.13)--(\hi,\y+0.13);
+  \fill[ink] (\pt,\y) circle(2.4pt);
+}
+\node[below] at (2,-0.88){Chênh lệch F1 so khớp chính xác (điểm phần trăm)};
 \end{tikzpicture}
-\caption{Kết quả của nhóm so với số công bố trong bài báo OATS. Hai nhóm cột \emph{không} cùng điều kiện thí nghiệm:
-số của nhóm là một seed theo \code{provided\_split}, số của bài báo là trung bình năm seed; cú pháp đích của GAS cũng
-khác. Hình chỉ để định vị độ lớn, không phải một phép so sánh công bằng.}
-\label{fig:sosanh}
+\caption[Chênh lệch F1 so khớp chính xác sau khi bổ sung nhãn]{Thí nghiệm 2.
+Các chấm biểu thị F1 của mô hình dùng nhãn bổ sung trừ F1 của mô hình dùng
+nhãn gốc. Các thanh biểu thị khoảng 95\% theo cặp tính bằng cách lấy mẫu lại
+các bài đánh giá trong tập kiểm thử giữ riêng. Mốc không tương ứng với hai
+điểm F1 bằng nhau.}
+\label{fig:interval}
 \end{figure}
 
-\section{Vì sao không so sánh trực tiếp được với bài báo}
-\label{sec:nhanrong}
+Cùng một câu có thể xuất hiện trong các bài đánh giá khác nhau. Để kiểm tra
+độ nhạy, nhóm loại khỏi tập kiểm thử những câu có văn bản trùng câu huấn
+luyện được bổ sung nhãn sau khi chuẩn hóa chữ hoa, chữ thường và khoảng
+trắng. Thao tác này loại một câu Amazon, bảy câu Coursera và ba câu Hotels.
+Chênh lệch F1 tương ứng là \(+0.34\), \(+4.12\) và \(+0.10\) điểm.
+Bảng~\ref{tab:experiment-two} vẫn dùng toàn bộ câu kiểm thử giữ riêng.
 
-Khi rà soát kết quả, nhóm nhận thấy \code{coursera} có 785 dự đoán sai dương so với chỉ 60 dự đoán đúng --- một tỷ lệ
-bất thường. Nguyên nhân nằm ở dữ liệu chứ không ở mô hình. Bảng~\ref{tab:rong} cho thấy tỷ lệ dòng không mang nhãn nào
-trong các tệp chia sẵn.
+\clearpage
+\clearpage
+
+\section{So sánh T5-base và BART-base trên OATS}
+\label{sec:exp-three}
+Nhóm ghép sáu kết quả đánh giá T5-base đã lưu với sáu kết quả đánh giá BART-base
+trên các tập chia TXT có sẵn của OATS (\texttt{provided\_split}). Trước khi
+tính chênh lệch, nhóm đối chiếu định dạng đầu ra, seed, dấu vân tay của các tập
+chia và số mẫu kiểm thử. Mỗi chênh lệch bằng F1 của BART-base trừ F1 của T5-base,
+tính từ F1 so khớp chính xác chưa làm tròn và biểu diễn theo điểm phần trăm.
 
 \begin{table}[H]
-\centering
-\caption{Tỷ lệ dòng không có nhãn trong các tệp chia sẵn, do nhóm đếm trực tiếp.}
-\label{tab:rong}
-\begin{tabular}{lrrr}
+ \centering\small
+ \setlength{\tabcolsep}{3pt}
+ \caption[So sánh T5-base và BART-base trên tập kiểm thử]{Độ chính xác, độ bao phủ và
+ F1 so khớp chính xác (\%) trên các tập chia TXT có sẵn, seed 42.}
+ \label{tab:experiment-three}
+ \input{../final-report/materials/bart_vs_t5_rows.tex}
+ \begin{tabular}{@{}llrrrrrrrr@{}}
+ \toprule
+ & & & \multicolumn{3}{c}{T5-base} & \multicolumn{3}{c}{BART-base} & \\
+ \cmidrule(lr){4-6}\cmidrule(lr){7-9}
+ Miền & Phương pháp & Số mẫu & P & R & F1 & P & R & F1 & $\Delta$F1 \\
+ \midrule
+ \BartComparisonRows
+ \bottomrule
+ \end{tabular}
+\end{table}
+
+\begin{figure}[H]
+ \centering
+ \includegraphics[width=\linewidth]{hinh/bart_vs_t5_seed42.pdf}
+ \caption{F1 so khớp chính xác theo mô hình nền, định dạng đầu ra và miền trên
+ các tập kiểm thử TXT có sẵn, seed 42.}
+ \label{fig:bart-t5}
+\end{figure}
+
+Trên Hotels, T5-base dẫn 9.67 điểm F1 với GAS (34.72\% so với 25.05\%) và
+18.92 điểm với Paraphrase (38.88\% so với 19.96\%). Trên Coursera, T5-base
+dẫn 1.84 điểm với GAS (11.10\% so với 9.26\%) và 3.73 điểm với Paraphrase
+(14.48\% so với 10.76\%). Trên Amazon Fine Foods, mức chênh lệch là 20.11 điểm
+với GAS (22.66\% so với 2.55\%) và 3.52 điểm với Paraphrase (21.01\% so với
+17.49\%).
+
+T5-base xếp trên BART-base với cả GAS và Paraphrase ở từng miền trong ba
+miền Hotels, Coursera và Amazon Fine Foods.
+
+\section{Phân tích lỗi và thảo luận}
+
+Câu kiểm thử \emph{This was a fantastic class} của Coursera (bài đánh giá
+1585, câu 0) minh họa cách tính điểm so khớp chính xác. Cả hai mô hình đều dự
+đoán đúng khía cạnh tham chiếu \emph{course general}, ý kiến \emph{fantastic}
+và cảm xúc tích cực. Mô hình dùng nhãn gốc sinh đối tượng hàm ẩn
+(\texttt{NULL}). Mô hình dùng nhãn bổ sung sinh \emph{class}, khớp với đối
+tượng được gán nhãn và khôi phục đúng cả bộ bốn. Một nguồn thay đổi khác là
+các dự đoán trên câu có tham chiếu rỗng. Với những câu này, mô hình Coursera
+cho 171 dự đoán dương tính giả khi dùng nhãn gốc và 125 khi dùng nhãn bổ
+sung. Chênh lệch 46 dự đoán chiếm một phần trong mức giảm ròng 165 dự đoán
+dương tính giả.
+
+Khi tổng hợp dự đoán, bảng điều khiển dùng hai trường khía cạnh và cảm xúc.
+Phép phân tích thứ hai rút mỗi bộ bốn về hai trường này rồi tính micro-F1
+trên cùng các câu kiểm thử. Bảng~\ref{tab:projected} cho thấy điểm của cặp
+khía cạnh và cảm xúc trên Hotels tăng dù F1 so khớp chính xác hầu như giữ
+nguyên. Trên Amazon, điểm cặp giảm dù F1 so khớp chính xác tăng nhẹ. Dự đoán
+sai đoạn văn bản của đối tượng hoặc ý kiến có thể làm bộ bốn mất khớp chính
+xác trong khi cặp khía cạnh và cảm xúc vẫn đúng. Các số đếm theo câu này
+chưa đo trực tiếp sai số của tỷ lệ hiển thị ở cấp bài đánh giá trên bảng
+điều khiển.
+
+\begin{table}[H]
+\centering\small
+\caption[Điểm cho cặp khía cạnh và cảm xúc]{Thí nghiệm 2. Micro-F1 (\%) theo
+câu cho cặp khía cạnh và cảm xúc, bỏ qua đoạn văn bản của đối tượng và ý kiến.}
+\label{tab:projected}
+\begin{tabular}{@{}lrr@{}}
 \toprule
-\textbf{Lĩnh vực} & \textbf{Train} & \textbf{Dev} & \textbf{Test} \\
+Miền & Nhãn gốc & Nhãn bổ sung \\
 \midrule
-\code{amazon\_ff} & 29,3\% & 23,5\% & 25,8\% \\
-\code{coursera}   & 26,2\% & 23,9\% & \textbf{80,8\%} \\
-\code{hotels}     & 24,5\% & 39,4\% & \textbf{86,7\%} \\
+Amazon Fine Foods & 45.63 & 44.47 \\
+Coursera          & 37.76 & 40.57 \\
+Hotels            & 50.71 & 52.23 \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-Tổng số dòng và tổng số dòng không nhãn của ba tập cộng lại khớp với dữ liệu XML, nên đây đúng là phân chia gốc của bộ
-dữ liệu chứ không phải lỗi xử lý. Nhưng hệ quả rất lớn: ở \code{hotels}, hơn 86\% câu trong tập test không có nhãn nào,
-nên mỗi quadruple mà mô hình sinh ra cho những câu đó đều bị tính là sai dương, kéo precision xuống. Tỷ lệ này ở tập
-train chỉ khoảng 25\%, tức là phân bố giữa lúc học và lúc chấm rất khác nhau.
+\section{Hạn chế}
 
-\begin{ghichu}{Kết luận cần giữ đúng mức}
-Các con số trong Bảng~\ref{tab:ketqua} là kết quả hợp lệ \emph{trong giao thức \code{provided\_split}}. Chúng không
-tương đương với số của bài báo, và chênh lệch giữa các lĩnh vực phản ánh đặc điểm phân chia dữ liệu ít nhất ngang với
-việc phản ánh chất lượng mô hình.
-\end{ghichu}
+Các khoảng trong Bảng~\ref{tab:paired-effects} đo biến thiên giữa các bài
+đánh giá kiểm thử với một cặp mô hình đã huấn luyện cho mỗi miền. Cần lặp lại
+với các seed độc lập để ước lượng biến thiên do huấn luyện mô hình. AI quyết
+định các đề xuất bổ sung nhãn. Mức độ đồng thuận với người gán nhãn độc lập
+vẫn chưa được xác định, nhất là khi đối tượng hoặc ranh giới của ý kiến mơ hồ.
+Thí nghiệm bổ sung nhãn và thí nghiệm so sánh mô hình nền khác nhau về dữ
+liệu huấn luyện, kích thước mô hình và ngân sách huấn luyện. Mức thay đổi
+gắn với nhãn bổ sung là chênh lệch trong từng miền ở
+Bảng~\ref{tab:paired-effects}. Bảng~\ref{tab:experiment-one} trả lời câu hỏi
+về cách biểu diễn đầu ra với T5-base. Thứ hạng mô hình nền trong
+Bảng~\ref{tab:experiment-three} áp dụng cho các tập chia TXT có sẵn và một
+seed huấn luyện.
 
-\section{Trạng thái các giao thức chia tập}
-
-Khi kiểm chứng lại, nhóm chạy thử cả ba giao thức trên dữ liệu thật:
-
-\begin{table}[H]
-\centering
-\caption{Kết quả chạy thử bước chuẩn bị dữ liệu theo từng giao thức.}
-\begin{tabular}{llll}
-\toprule
-\textbf{Giao thức} & \code{amazon\_ff} & \code{coursera} & \code{hotels} \\
-\midrule
-\code{clean\_split}    & Thành công & Thành công & Thành công \\
-\code{provided\_split} & Thành công & Thành công & Thành công \\
-\code{original\_split} & Lỗi (dòng 12) & Lỗi (dòng 11) & Lỗi (dòng 48) \\
-\bottomrule
-\end{tabular}
-\end{table}
-
-Lỗi của \code{original\_split} là \enquote{một dòng khớp với nhiều câu XML chưa được gán và nhãn không phân biệt được
-duy nhất một câu}: khi cùng một câu xuất hiện nhiều lần trong bộ dữ liệu, bước căn chỉnh không biết dòng đó thuộc về
-bài đánh giá nào. Phát hiện quan trọng là \code{clean\_split} --- giao thức có kiểm tra rò rỉ --- vẫn chạy được trên cả
-ba lĩnh vực. Nói cách khác, giao thức chính của dự án không hỏng, và việc chạy lại ma trận thí nghiệm theo
-\code{clean\_split} là khả thi. Repository giữ sẵn sáu cấu hình \code{clean\_split} với thư mục dữ liệu và thư mục kết
-quả riêng để giao thức này không bị bỏ quên.
-
-Dữ liệu cho giao thức này đã được chuẩn bị xong cho cả ba lĩnh vực, chia 80/10/10 ở mức bài đánh giá, và bước audit xác
-nhận \code{no\_review\_leakage: true} ở cả ba. Phần còn thiếu chỉ là huấn luyện, vì lý do phần cứng ở
-Mục~\ref{sec:phancung}.
-
-\section{Hạ tầng huấn luyện và giới hạn phần cứng}
-\label{sec:phancung}
-
-Nhóm đã thử chạy ma trận \code{clean\_split} trên một máy xách tay có GPU RTX 5050 8\,GB VRAM và 16\,GB RAM. Lần thử
-không hoàn tất, và các số đo thu được đáng ghi lại vì chúng quyết định việc chọn máy cho lần chạy sau.
-
-\begin{table}[H]
-\centering
-\caption{Thời gian một bước huấn luyện, đo trên RTX 5050 8\,GB, batch 16, chuỗi vào/ra 128.}
-\label{tab:tocdo}
-\begin{tabular}{llr}
-\toprule
-\textbf{Mô hình} & \textbf{Precision} & \textbf{Giây/bước} \\
-\midrule
-Paraphrase & fp32 & 0,5 \\
-GAS & fp32 & 3,8 \\
-GAS & bf16 & 29,0 \\
-\bottomrule
-\end{tabular}
-\end{table}
-
-Ba điều rút ra:
-
-\begin{itemize}
-  \item \textbf{Nút thắt là VRAM, không phải độ dài chuỗi.} GAS chậm gấp 8 lần Paraphrase trên cùng mô hình và cùng
-        kích thước lô. Mức chiếm VRAM đo được là 7{,}4--7{,}6\,GB trên card 8\,GB; phần vượt bị hệ điều hành đẩy sang
-        RAM hệ thống, và tốc độ sụp theo.
-  \item \textbf{Mixed precision không phải lúc nào cũng nhanh hơn.} Giả thiết ban đầu của nhóm là bật bf16 sẽ giảm bộ
-        nhớ và tăng tốc. Đo thực tế cho kết quả ngược lại: bf16 chậm hơn fp32 tám lần, vì autocast vẫn giữ trọng số
-        gốc ở fp32 rồi tạo thêm bản bf16 cho từng phép toán, tức \emph{tăng} đỉnh bộ nhớ trên một card vốn đã đầy.
-        Tuỳ chọn \code{training.precision} vẫn được giữ lại trong mã, mặc định \code{fp32}, kèm cảnh báo này.
-  \item \textbf{Hai lượt huấn luyện không được chạy song song.} Một lần chạy chồng nhau làm lượt đầu dừng với
-        \code{CUDA error: CUBLAS\_STATUS\_EXECUTION\_FAILED} ở epoch 12 sau hơn 45 phút. Pipeline không hỗ trợ chạy
-        tiếp dở dang, nên toàn bộ lượt đó phải làm lại.
-\end{itemize}
-
-Các bài học này được ghi thành hướng dẫn vận hành trong repository để lần chạy sau trên máy mạnh hơn không lặp lại,
-trong đó có một bước bắt buộc: đo giây/bước trong vài phút đầu và dừng lại hỏi nếu tốc độ cho thấy tổng thời gian vượt
-dự tính.
-
-\section{Kiểm thử phần mềm}
-
-\begin{table}[H]
-\centering
-\caption{Bộ kiểm thử tự động.}
-\begin{tabularx}{\linewidth}{@{}lrX@{}}
-\toprule
-\textbf{Phạm vi} & \textbf{Số test} & \textbf{Nội dung chính} \\
-\midrule
-Pipeline (pytest)   & 133 & Đọc XML, làm sạch, chia tập và chống rò rỉ, dấu vân tay, hai bộ chuyển đổi đầu ra, chuẩn hóa và tính điểm (gồm chỉ số nới lỏng), đường dẫn cấu hình lồng thư mục, lựa chọn precision, các lệnh dòng lệnh \\
-Service (pytest)    & 27  & Hợp đồng hai điểm cuối, echo định danh theo lô, nạp mô hình một lần, các đường lỗi \code{MODEL\_NOT\_READY} và \code{PREDICTION\_FAILED}, CORS, đọc tệp cấu hình phục vụ \\
-Giao diện (Vitest)  & 98  & Trạng thái tải/lỗi/rỗng, hiển thị quadruple và giá trị ngầm hiểu, đọc tệp CSV/TXT/JSONL/JSON, quy tắc đếm theo bài đánh giá, xuất CSV, chia lô và tiếp tục khi lỗi \\
-\bottomrule
-\end{tabularx}
-\end{table}
-
-Ngoài test tự động, luồng web đã được chạy thật đầu-cuối: service chạy trên cổng 8000, giao diện chạy ở chế độ API và
-gọi qua proxy, thao tác thật trên trình duyệt cho thấy nhãn chế độ đổi thành \enquote{API mode}, phân tích một câu trả
-về quadruple đúng, cặp lĩnh vực chưa khai báo hiện \code{MODEL\_NOT\_READY} kèm nút thử lại, và tệp mẫu 30 nhận xét đi
-qua điểm cuối theo lô rồi lên dashboard.
-
-\begin{ghichu}{Điều kiện của lần kiểm chứng đầu-cuối}
-Máy phát triển không cài PyTorch và không có checkpoint, nên lần chạy đầu-cuối dùng một bộ dự đoán giả đặt \emph{ngoài}
-mã sản phẩm. Phép thử này xác nhận hợp đồng HTTP, việc chia lô và toàn bộ luồng giao diện; nó \emph{không} xác nhận chất
-lượng dự đoán của mô hình thật.
-\end{ghichu}
-
-% ============================================================================
 \chapter{Kết luận và hướng phát triển}
-\label{chap:ketluan}
+\section{Kết quả chính}
+Lựa chọn định dạng đầu ra ảnh hưởng đến kết quả ngay cả khi dùng chung
+T5-base. Trên các tập kiểm thử TXT có sẵn, GAS dẫn trước ở Amazon Fine Foods,
+còn Paraphrase dẫn trước ở Coursera và Hotels. Mỗi định dạng dẫn trước ở những
+miền khác nhau.
 
-\section{Kết luận}
+Việc bổ sung nhãn huấn luyện đã rà soát cho thấy tác động rõ nhất trên
+Coursera. Mô hình Paraphrase T5-small khôi phục nhiều bộ bốn tham chiếu hơn
+và cho ít dự đoán dương tính giả hơn. Trên Amazon, recall tăng đồng thời
+số dương tính giả cũng tăng. Trên Hotels, mô hình sinh ít dự đoán hơn và
+khôi phục ít bộ bốn tham chiếu hơn. Khoảng bootstrap theo bài đánh giá
+của cả hai miền đều chứa 0. Hai thay đổi nhỏ này chưa đủ để xác định chiều
+cải thiện ở seed huấn luyện đang xét.
 
-Hệ thống đã đi trọn một vòng: từ dữ liệu OATS thô, qua pipeline có kiểm chứng, tới sáu mô hình đã huấn luyện, và tới một
-giao diện trả lời được câu hỏi kinh doanh \enquote{khía cạnh nào đang yếu và vì sao}. Phần nhóm cho là có giá trị nhất
-không phải các con số F1 --- vốn còn thấp và chỉ từ một seed --- mà là việc mọi phát biểu trong hệ thống đều gắn với
-bằng chứng: dấu vân tay dữ liệu chặn việc đánh giá nhầm tập, trạng thái không kiểm chứng được thì được ghi là không
-kiểm chứng được, và chế độ dữ liệu mẫu được dán nhãn thay vì giả làm dự đoán thật.
+\BartComparisonSummary
 
 \section{Hướng phát triển}
+Người gán nhãn độc lập có thể gán nhãn cho một mẫu ẩn thông tin về nguồn
+gồm cả các câu đã rà soát và những câu huấn luyện rỗng khác. Đối chiếu
+quyết định của họ về loại khía cạnh và ranh giới đoạn văn bản sẽ kiểm tra
+chất lượng nhãn bổ sung và giúp ước lượng tần suất bước tìm ứng viên bỏ
+sót nhãn. Sau đó, lặp lại huấn luyện ghép cặp ở nhiều seed để xem mức tăng
+quan sát được trên Coursera có duy trì qua các lượt huấn luyện hay không.
+Với bảng điều khiển, một phép kiểm tra tiếp theo có thể đối chiếu tỷ lệ cảm
+xúc theo khía cạnh dự đoán ở cấp bài đánh giá với nhãn cùng cấp của OATS.
 
-\begin{enumerate}
-  \item \textbf{Lấy số cho cặp (khía cạnh, cảm xúc).} Chỉ số đã được cài đặt (Mục~\ref{sec:relaxed}) nhưng nó được tính
-        lúc đánh giá, nên sáu lượt chạy cũ chưa có số này. Cần chạy lại bước đánh giá trên \code{predictions.jsonl} để
-        biết dashboard đáng tin đến đâu trước khi đưa cho người dùng thật.
-  \item \textbf{Chạy lại ma trận theo \code{clean\_split}} để có kết quả kèm bảo đảm không rò rỉ cấp bài đánh giá, rồi
-        báo cáo song song hai giao thức. Dữ liệu đã sẵn sàng và đã kiểm tra không rò rỉ; chỉ còn phần huấn luyện, cần
-        máy có VRAM lớn hơn theo Mục~\ref{sec:phancung}.
-  \item \textbf{Giao thức năm seed} (30 lần huấn luyện, 30 lần đánh giá) để báo cáo trung bình và độ lệch chuẩn.
-  \item \textbf{Sửa bước căn chỉnh XML} của \code{original\_split} cho trường hợp câu trùng lặp.
-  \item \textbf{So sánh theo thời gian trên dashboard:} thêm cột ngày để doanh nghiệp kiểm chứng xem sau khi cải thiện
-        một khía cạnh thì tỷ lệ tiêu cực có giảm thật hay không.
-  \item \textbf{Tăng cường phần phục vụ:} xác thực, giới hạn tần suất và đóng gói container trước khi mở ra ngoài.
-\end{enumerate}
-
+\clearpage
+\phantomsection\addcontentsline{toc}{chapter}{Tài liệu tham khảo}
 \bibliographystyle{plain}
 \bibliography{references}
-\addcontentsline{toc}{chapter}{Tài liệu tham khảo}
+\appendix
+\chapter{Mã nguồn và kết quả đánh giá}\label{app:artifacts}
+\section*{Mã nguồn}
+\repoLink. Dự án triển khai chuẩn bị dữ liệu, tuần tự hóa theo GAS và
+Paraphrase, huấn luyện, tính chỉ số, API dự đoán và bảng điều khiển. Nhóm dùng
+\href{https://github.com/RiTUAL-MBZUAI/OATS-ABSA/tree/2089631462f06fc0d0ac07186fa65236e19784ce}{phiên bản OATS \texttt{2089631}}
+cho toàn bộ nghiên cứu.
 
+\section*{Thí nghiệm 1\enspace /\enspace Định dạng đầu ra}
+\expOneLink{} liệt kê sáu lượt chạy T5-base, epoch được chọn và số mẫu kiểm
+thử trong từng miền. Mã huấn luyện và đánh giá của các lượt chạy này được
+lưu tại
+\href{https://github.com/Trong-eng/Generative-Aspect-Based-Sentiment-Analysis-on-OATS/tree/8a6e20cb880ad8749370a48a6d8b53a19a75aa2b}{phiên bản \texttt{8a6e20c}}.
+Bảng~\ref{tab:experiment-one} trình bày các chỉ số kiểm thử.
+
+\section*{Thí nghiệm 2\enspace /\enspace Bổ sung nhãn huấn luyện}
+Bảng~\ref{tab:experiment-two} chứa điểm trên toàn bộ tập kiểm thử.
+Bảng~\ref{tab:paired-effects} trình bày chênh lệch và các khoảng bootstrap
+theo bài đánh giá. Dữ liệu gốc có trong mục tệp đính kèm của trình đọc PDF
+và thư mục \texttt{materials/} trong gói nguồn LaTeX.
+
+\textbf{\href{https://github.com/Trong-eng/Generative-Aspect-Based-Sentiment-Analysis-on-OATS/blob/471a6d0bdf48c4f7614d07e017f2ca4bd198d819/report/final-report/materials/final_test_results.json}{\nolinkurl{final_test_results.json}}}\par
+Số mẫu kiểm thử theo miền, điểm chưa làm tròn, khoảng tin cậy, thiết lập
+huấn luyện và dấu vân tay SHA-256 nhận diện các lượt chạy dùng trong bảng.
+
+\textbf{\nolinkurl{label-study-8447b6e.zip}}\par
+Gói này chứa mã huấn luyện và tính điểm, nhãn cuối cùng và căn cứ gán nhãn,
+bộ kiểm thử và ghi chú thí nghiệm. Giải nén chồng lên
+\href{https://github.com/Trong-eng/Generative-Aspect-Based-Sentiment-Analysis-on-OATS/tree/1789d28cdf99c9950cdf4eacd93b18d8fd6375dc}{phiên bản dự án \texttt{1789d28}}
+để tái tạo mã nguồn tại \texttt{8447b6e}.
+
+\section*{Thí nghiệm 3\enspace /\enspace Mô hình nền}
+Mã nguồn đi kèm
+\href{https://github.com/Trong-eng/Generative-Aspect-Based-Sentiment-Analysis-on-OATS/tree/471a6d0bdf48c4f7614d07e017f2ca4bd198d819/configs}{cấu hình thí nghiệm},
+\href{https://github.com/Trong-eng/Generative-Aspect-Based-Sentiment-Analysis-on-OATS/tree/471a6d0bdf48c4f7614d07e017f2ca4bd198d819/report/results/bart_vs_t5_seed42}{sáu tệp kết quả so sánh}
+và \href{https://github.com/Trong-eng/Generative-Aspect-Based-Sentiment-Analysis-on-OATS/blob/471a6d0bdf48c4f7614d07e017f2ca4bd198d819/experiments/bart_report.py}{mã vẽ biểu đồ}.
+Gói LaTeX đi kèm bản tiếng Anh chứa bản sao các tệp so sánh, mã vẽ và lệnh
+chạy trong README, cùng biểu đồ và bảng đã sinh. Các chỉ số kiểm thử nằm
+ở Bảng~\ref{tab:experiment-three}.
+
+\section*{Một quyết định gán nhãn theo ngữ cảnh}
+Trong Hotels, câu huấn luyện \emph{If you don't like hard beds then this is
+not the place for you.} (bài đánh giá 481, câu 1) có thể được hiểu là một
+nhận xét về sở thích. Câu trước nói rõ giường cứng, còn câu sau ví giường
+với bê tông. Dựa vào ngữ cảnh đó, bước rà soát bằng AI giữ \emph{beds} làm
+đối tượng và \emph{hard} làm ý kiến tiêu cực thuộc loại
+\texttt{room\_amenities quality}. Tệp quyết định dẫn đến cả hai câu lân cận
+để người rà soát có thể xem lại căn cứ gán nhãn.
 \end{document}
