@@ -89,7 +89,7 @@ Các thí nghiệm dùng seed 42. Bảng điều khiển đi kèm cho phép xem 
 \vspace{1em}
 \textbf{Từ khóa}\quad Phân tích cảm xúc theo khía cạnh, trích xuất bằng mô hình
 sinh, OATS, T5, BART, chất lượng gán nhãn.
-{\small\setlength{\parskip}{0pt}\tableofcontents}
+{\renewcommand{\baselinestretch}{0.98}\small\setlength{\parskip}{0pt}\tableofcontents}
 \chapter*{Danh mục hình và bảng}
 \addcontentsline{toc}{chapter}{Danh mục hình và bảng}
 \makeatletter
@@ -692,6 +692,33 @@ lại theo bài đánh giá trong tập test. Để so sánh hai mô hình nền
 quả của T5-base và BART-base trên cùng tập TXT và cùng định dạng ở
 Bảng~\ref{tab:experiment-three}. Giữa các thí nghiệm, mô hình, cách chia
 dữ liệu và số bước huấn luyện có thể khác nhau.
+
+\chapter{Demo dashboard với dữ liệu khách sạn}
+\section{Dashboard lấy dự đoán từ đâu?}
+Dashboard giúp người quản lý biết khách thường chê điều gì về phòng và tìm lại lời nhận xét gốc.
+
+Trong bản demo, nhóm mở tab \emph{Review file \& dashboard}, chọn miền \emph{Hotels}, tải tệp dự đoán của thí nghiệm~2 và nhấn \emph{Analyze file}. Tệp chứa \textbf{991 câu thuộc 186 bài đánh giá} trên tập test Hotels. Paraphrase T5-small đã học từ bộ nhãn bổ sung và viết mỗi ý kiến thành một mệnh đề tiếng Anh. Chương trình tách mệnh đề thành bốn trường: đối tượng, khía cạnh, cụm ý kiến và cảm xúc. Dashboard đọc lại các dự đoán đã lưu và ghép các câu cùng mã bài. Vì vậy, lựa chọn mô hình trên giao diện không làm thay đổi kết quả trong tệp.
+
+Với văn bản chưa có dự đoán, API chọn bản lưu theo miền và định dạng. Cấu hình mẫu \emph{Hotels + Paraphrase} dùng T5-base viết mệnh đề, còn \emph{Hotels + GAS} dùng T5-base viết bốn trường dưới dạng JSON.
+\begin{figure}[H]
+\centering
+\includegraphics[width=.80\linewidth]{../final-report/materials/dashboard-hotels-overview.png}
+\caption[Dashboard trên tập test Hotels]{Bốn dòng đầu của bảng tổng hợp. Chín khía cạnh đạt ngưỡng 20 bài. Thiết kế phòng đứng đầu khi sắp xếp theo tỷ lệ tiêu cực.}
+\end{figure}
+
+\clearpage
+\section{Vì sao thiết kế phòng có tỷ lệ tiêu cực 27\%?}
+Trong 186 bài đánh giá, mô hình tìm được ít nhất một khía cạnh trong 159 bài. Để các khía cạnh có nhiều bài dễ so sánh hơn, nhóm đặt \emph{Minimum reviews} bằng 20 và chọn \emph{Sort by \% negative}. Trong chín khía cạnh còn lại, \emph{rooms design\_features} (thiết kế phòng) có tỷ lệ tiêu cực cao nhất.
+
+Mô hình nhận ra 59 bài nói về thiết kế phòng. Trong đó có 41 bài tích cực, 16 bài tiêu cực và 2 bài có ý kiến xung đột về khía cạnh này. Dashboard hiển thị \(16/59 \approx 27\%\). Một khách nhắc đến kích thước phòng nhiều lần vẫn chỉ góp một phiếu cho thiết kế phòng trong bài đó.
+\section{Từ con số trên bảng, xem lời khách đã viết thế nào?}
+Nhấn \emph{See reviews for rooms design\_features} rồi chọn \emph{Negative}. Cụm \emph{small} xuất hiện trong dự đoán tiêu cực của 4 bài, \emph{very small} trong 3 bài và \emph{really small} trong 2 bài. Cùng một bài có thể chứa nhiều cụm.
+\begin{figure}[H]
+\centering
+\includegraphics[width=.95\linewidth]{../final-report/materials/dashboard-hotels-detail.png}
+\caption[Chi tiết khía cạnh thiết kế phòng]{Các cụm ý kiến và bài đánh giá gốc khi mở khía cạnh thiết kế phòng. Nhãn đỏ bên dưới bài là dự đoán của mô hình.}
+\end{figure}
+Trong bài 616, khách viết \emph{“The room was small but very stylish and spotless.”} (Phòng nhỏ nhưng rất phong cách và sạch bong.) Mô hình gắn nhãn tiêu cực cho cả ba cụm. Nhãn tham chiếu của OATS ghi \emph{small} là trung tính, \emph{very stylish} là lời khen thiết kế và \emph{spotless} là lời khen độ sạch. Đọc bài gốc giúp người dùng phát hiện trường hợp mà tỷ lệ tổng hợp che khuất.
 
 \chapter{Kết luận và bước tiếp theo}
 \section{Ba câu trả lời từ các thí nghiệm}

@@ -84,7 +84,7 @@ The experiments use seed 42. The accompanying dashboard lets users inspect the p
 \vspace{1em}
 \textbf{Keywords}\quad Aspect-based sentiment analysis, generative extraction,
 OATS, T5, BART, annotation quality.
-{\small\setlength{\parskip}{0pt}\tableofcontents}
+{\renewcommand{\baselinestretch}{0.98}\small\setlength{\parskip}{0pt}\tableofcontents}
 \chapter*{List of Figures and Tables}
 \addcontentsline{toc}{chapter}{List of Figures and Tables}
 \makeatletter
@@ -695,6 +695,33 @@ measured F1 change varies when whole test reviews are resampled. For the
 choice of base model, compare T5-base and BART-base on the same TXT split
 and output format in Table~\ref{tab:experiment-three}. Across experiments,
 the models, data splits and training budgets differ.
+
+\chapter{Dashboard demo with hotel reviews}
+\section{Where do the dashboard predictions come from?}
+A hotel manager can use the dashboard to find what guests dislike about the rooms and then read the reviews behind the numbers.
+
+For this demo, we opened \emph{Review file \& dashboard}, selected \emph{Hotels}, uploaded the saved predictions from Experiment~2, and clicked \emph{Analyze file}. The file contains \textbf{991 sentences from 186 reviews} in the Hotels test set. Paraphrase T5-small, trained with the supplemented labels, expressed each opinion as an English clause. The parser extracted the target, aspect, opinion phrase, and sentiment. The dashboard reads those saved predictions and groups sentences by review ID. Changing the model selector therefore has no effect on predictions already in the file.
+
+For raw text, API mode selects a checkpoint by domain and output format. In the example configuration, \emph{Hotels + Paraphrase} uses T5-base to write clauses, while \emph{Hotels + GAS} uses T5-base to write the four fields as JSON.
+\begin{figure}[H]
+\centering
+\includegraphics[width=.83\linewidth]{materials/dashboard-hotels-overview.png}
+\caption[Dashboard on the Hotels test set]{First four rows of the Hotels dashboard. Nine aspects meet the 20-review minimum. Room design ranks first when sorted by negative share.}
+\end{figure}
+
+\clearpage
+\section{Why does room design show 27\% negative?}
+The model identified at least one aspect in 159 of the 186 reviews. To compare aspects mentioned in a substantial number of reviews, we set \emph{Minimum reviews} to 20 and sorted by \emph{\% negative}. Of the nine remaining aspects, \emph{rooms design\_features} (room design) had the highest negative share.
+
+The model identified 59 reviews that discussed room design. Of these, 41 were positive, 16 were negative, and 2 expressed conflicting opinions about the aspect. The dashboard reports \(16/59 \approx 27\%\). A guest who mentions room size several times in one review still contributes one vote for room design.
+\section{How do we trace a percentage back to a guest's words?}
+Click \emph{See reviews for rooms design\_features} and select \emph{Negative}. The phrase \emph{small} occurs in negative predictions for four reviews, \emph{very small} for three, and \emph{really small} for two. One review can contain several phrases.
+\begin{figure}[H]
+\centering
+\includegraphics[width=.95\linewidth]{materials/dashboard-hotels-detail.png}
+\caption[Room design in detail]{Opinion phrases and the original review shown when room design is opened. The red labels below the review are model predictions.}
+\end{figure}
+In review 616, the guest wrote \emph{“The room was small but very stylish and spotless.”} The model marked all three phrases as negative. The OATS reference treats \emph{small} as neutral, \emph{very stylish} as praise for the design, and \emph{spotless} as praise for cleanliness. Reading the original review reveals an error that the summary percentage alone would hide.
 
 \chapter{Conclusions and next steps}
 \section{Three answers from the experiments}
