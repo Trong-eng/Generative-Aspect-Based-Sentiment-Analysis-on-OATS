@@ -59,64 +59,32 @@
   \special{pdf:obj @#1spec << /Type /Filespec /F (#2) /UF (#2) /EF << /F @#1data >> >>}}
 \addto\captionsvietnamese{\renewcommand{\bibname}{Tài liệu tham khảo}}
 \newcommand{\BartComparisonSummary}{Ở seed 42, T5-base có F1 so khớp chính xác cao hơn trong cả sáu cặp. BART-base có 0 cặp dẫn trước và không có cặp nào hòa.}
+\input{../final-report/materials/cover.tex}
 \begin{document}
+\newgeometry{left=14mm,right=14mm,top=11mm,bottom=17mm}
 \embedfileobject{testjson}{final_test_results.json}
 \embedfileobject{studyzip}{label-study-8447b6e.zip}
 \special{pdf:put @names << /EmbeddedFiles << /Names [(final_test_results.json) @testjsonspec (label-study-8447b6e.zip) @studyzipspec] >> >>}
-\thispagestyle{empty}
-\includegraphics[width=39mm]{hinh/logo-soict-hust-1.png}\par
-\vspace{7mm}
-{\large\sffamily Đại học Bách khoa Hà Nội\\
-Trường Công nghệ Thông tin và Truyền thông\par}
-\vspace{23mm}
-{\sffamily\bfseries\color{accent} IT4868E\enspace /\enspace BÁO CÁO CUỐI KỲ\par}
-\vspace{4mm}
-{\fontsize{27}{34}\selectfont\sffamily\bfseries\color{ink}
-Phân tích cảm xúc theo khía cạnh\\bằng mô hình sinh trên OATS\par}
-\vspace{5mm}
-{\large Định dạng đầu ra, mô hình nền và nhãn huấn luyện bổ sung\par}
-\vspace{12mm}
-{\color{rulecolor}\rule{\linewidth}{0.7pt}}
-\vspace{5mm}
-
-{\large\sffamily\bfseries Nhóm 08}\par
-\begin{tabular}{@{}ll@{}}
-Trần Quang Trọng & 20235565 \\
-Hoàng Văn Nhân & 20235542 \\
-Lê Nguyễn Phước Thành & 20235561 \\
-Nguyễn Đức Mạnh & 20235525 \\
-\end{tabular}
-\clearpage
+\reportcover
+  {../final-report/materials/hust-logo.png}
+  {ĐẠI HỌC BÁCH KHOA HÀ NỘI}
+  {TRƯỜNG CÔNG NGHỆ THÔNG TIN\\VÀ TRUYỀN THÔNG}
+  {Phân tích cảm xúc theo khía cạnh bằng mô hình sinh trên OATS}
+  {Giảng viên hướng dẫn}
+  {Sinh viên}
+\restoregeometry
 
 \chapter*{Tóm tắt}
 \addcontentsline{toc}{chapter}{Tóm tắt}
-Một bài đánh giá có thể khen một khía cạnh của trải nghiệm và chê một khía cạnh
-khác. Bài toán dự đoán bộ bốn cảm xúc theo khía cạnh (ASQP) biểu diễn mỗi nhận
-định bằng đối tượng, loại khía cạnh, biểu đạt ý kiến và cảm xúc. Nhóm nghiên cứu
-ba câu hỏi trên các bài đánh giá tiếng Anh từ Amazon Fine Foods, Coursera và
-Hotels. Trước hết, nhóm dùng T5-base để so sánh định dạng trích xuất theo kiểu
-GAS với định dạng Paraphrase trên các tập chia TXT gốc của OATS. Ở seed 42,
-GAS có F1 so khớp chính xác cao hơn trên Amazon, còn Paraphrase dẫn trước
-trên Coursera và Hotels.
+“Phòng chật nhưng nhân viên thân thiện.” Trong cùng một bài đánh giá, khách có thể chê thiết kế phòng và khen dịch vụ. Với mỗi nhận định, hệ thống trích xuất bốn thông tin gồm đối tượng, khía cạnh, cụm từ thể hiện ý kiến và cảm xúc. Nhóm đánh giá hệ thống trên các bài viết tiếng Anh thuộc ba miền Amazon Fine Foods, Coursera và Hotels trong bộ dữ liệu OATS. Khi tính F1, một dự đoán chỉ được tính đúng nếu khớp cả bốn phần với nhãn tham chiếu.
 
-Tiếp theo, nhóm kiểm tra liệu thêm các bộ bốn còn thiếu vào những nhãn huấn luyện
-vốn để trống có làm thay đổi độ chính xác trích xuất hay không. Sau khi rà soát
-135 câu ứng viên bằng AI, nhóm giữ lại 147 bộ bốn mới trong 130 câu thuộc ba
-miền. Nhóm đánh giá ghép cặp các mô hình Paraphrase T5-small trên các bài đánh
-giá được giữ riêng để kiểm thử. Hai mô hình trong mỗi cặp dùng cùng 1.920 câu
-huấn luyện theo cùng thứ tự. Trên Coursera, nhãn bổ sung nâng F1 so khớp chính
-xác từ 15.99\% lên 20.01\%, với thêm 18 dự đoán đúng và giảm 165 dự đoán dương
-tính giả. Khoảng bootstrap ghép cặp 95\% theo bài đánh giá của mức tăng là
-$[1.80,6.16]$ điểm F1. Ước lượng điểm trên Amazon và Hotels tăng lần lượt
-0.34 và 0.11 điểm, và cả hai khoảng đều chứa 0. Các kết quả này đến từ một seed
-huấn luyện. Nhãn bổ sung vẫn cần được người gán nhãn độc lập xác thực.
+\textbf{Cách viết đầu ra có ảnh hưởng đến kết quả không?} Nhóm dùng T5-base để biểu diễn cùng một nhận định theo hai cách. GAS xuất trực tiếp bốn trường, còn Paraphrase viết chúng thành một câu ngắn. GAS đạt F1 cao hơn trên Amazon Fine Foods. Paraphrase đạt F1 cao hơn trên Coursera và Hotels.
 
-Cuối cùng, nhóm so sánh T5-base và BART-base với cả hai định dạng đầu ra trên
-các tập chia TXT gốc. \BartComparisonSummary
+\textbf{Bổ sung nhãn bị bỏ sót có giúp mô hình dự đoán tốt hơn không?} Sau lượt rà soát đầu tiên bằng AI trên 135 câu huấn luyện, nhóm bổ sung 147 bộ bốn vào 130 câu. Trong mỗi miền, hai mô hình T5-small học cùng 1.920 câu theo cùng thứ tự, một mô hình dùng nhãn gốc và một mô hình dùng nhãn đã bổ sung. Trên Coursera, F1 tăng từ \textbf{15,99\% lên 20,01\%}. Khoảng tin cậy 95\% cho mức tăng là 1,80--6,16 điểm F1. Mức tăng trên Amazon Fine Foods và Hotels nhỏ hơn và còn bất định.
 
-Dịch vụ dự đoán đi kèm cung cấp kết quả trích xuất theo câu. Bảng điều khiển
-tổng hợp các kết quả đó thành phân bố cảm xúc theo từng khía cạnh ở cấp bài
-đánh giá.
+\textbf{T5-base hay BART-base đạt điểm cao hơn?} Nhóm so sánh hai mô hình với cả GAS và Paraphrase trên ba miền. \textbf{T5-base đạt F1 cao hơn trong cả sáu cặp so sánh.}
+
+Các thí nghiệm dùng seed 42. Bảng điều khiển đi kèm cho phép xem dự đoán của từng câu và phân bố cảm xúc theo khía cạnh trong từng bài đánh giá.
 
 \vspace{1em}
 \textbf{Từ khóa}\quad Phân tích cảm xúc theo khía cạnh, trích xuất bằng mô hình
@@ -131,288 +99,298 @@ sinh, OATS, T5, BART, chất lượng gán nhãn.
 
 
 \chapter{Giới thiệu}
-\section{Động cơ và phát biểu bài toán}
-Khi khách chê phòng chật, khách sạn biết lời phàn nàn liên quan đến thiết
-kế phòng. Điểm cảm xúc âm cho cả bài đánh giá làm mất liên hệ với phòng.
-Khi đọc hàng trăm bài, liên hệ đó giúp phân biệt phàn nàn về thiết kế
-phòng với phàn nàn về dịch vụ. ASQP trích xuất các liên hệ này theo từng câu.
+\begingroup
+\small
+\setlength{\parskip}{4pt}
+\section{Hai khó khăn khi phân tích bài đánh giá}
+Khi khách viết “phòng chật nhưng nhân viên thân thiện”, khách sạn nhận được hai thông tin khác nhau. Khách chê thiết kế phòng và khen dịch vụ. Một điểm cảm xúc chung cho cả bài đánh giá sẽ làm mất chi tiết này. Khó khăn đầu tiên là xác định người viết đang nói về điều gì, dùng từ nào để nhận xét và thể hiện cảm xúc gì.
 
-Việc gán nhãn huấn luyện đặt ra một vấn đề khác. Trong OATS, một số câu
-không có bộ bốn tham chiếu. Mô hình sinh nhận cùng tín hiệu nhãn trống dù
-câu không chứa nhận định liên quan hay ý kiến đã bị bỏ sót. Vì vậy, nhóm
-rà soát các nhãn huấn luyện để trống và dùng thí nghiệm có đối chứng để
-kiểm tra tác động của việc bổ sung.
+Khó khăn thứ hai nằm ở dữ liệu dùng để dạy mô hình. Trong OATS, một số câu có nhãn trống. Có câu chỉ kể lại sự việc, nhưng cũng có câu chứa lời khen hoặc chê mà người gán nhãn đã bỏ sót. Trong cả hai trường hợp, mô hình đều được dạy rằng câu đó không có ý kiến cần trích xuất. Vì vậy, nhóm rà soát một số câu có nhãn trống trong tập huấn luyện và kiểm tra xem việc bổ sung nhãn có giúp mô hình dự đoán tốt hơn hay không.
 
-\section{Câu hỏi nghiên cứu và phạm vi}
-\textbf{RQ1.} Khi giữ nguyên mô hình nền T5-base và cách chia tập có sẵn
-của OATS, GAS theo kiểu trích xuất và Paraphrase khác nhau ra sao về khả
-năng khôi phục chính xác bộ bốn trong từng miền của ba miền nghiên cứu?
+\section{Ba câu hỏi nghiên cứu và phạm vi đánh giá}
+\textbf{1. Cách viết đầu ra có ảnh hưởng đến kết quả không?} Với cùng mô hình T5-base, nhóm so sánh GAS, cách liệt kê trực tiếp bốn trường thông tin, với Paraphrase, cách diễn đạt chúng thành một câu ngắn.
 
-\textbf{RQ2.} Với lịch huấn luyện cố định trong từng miền, việc bổ sung
-các bộ bốn đã rà soát vào nhãn trống làm thay đổi độ chính xác, độ bao phủ
-và F1 so khớp chính xác ra sao trên các bài đánh giá giữ riêng để kiểm thử?
+\textbf{2. Bổ sung nhãn có giúp mô hình nhận ra nhiều ý kiến hơn và dự đoán sai ít hơn không?} Nhóm huấn luyện hai mô hình T5-small trên cùng các câu theo cùng thứ tự. Một mô hình học từ nhãn gốc, mô hình còn lại học từ nhãn đã bổ sung.
 
-\textbf{RQ3.} Khi giữ nguyên miền, cách chia tập TXT có sẵn và định dạng
-đầu ra, việc chuyển từ T5-base sang BART-base làm thay đổi F1 theo so khớp
-chính xác ra sao?
+\textbf{3. T5-base hay BART-base trích xuất chính xác hơn?} Nhóm so sánh hai mô hình trên cùng dữ liệu, lần lượt với GAS và Paraphrase. Một dự đoán được tính đúng khi khớp đủ đối tượng, khía cạnh, cụm từ thể hiện ý kiến và cảm xúc.
 
-Nhóm tinh chỉnh mô hình riêng cho từng miền và đánh giá trên các câu
-tiếng Anh. Ngữ cảnh của bài đánh giá hỗ trợ quyết định gán nhãn. Mỗi mô
-hình dự đoán nhận một câu mỗi lần. Ứng dụng sau đó nhóm các dự đoán theo
-bài đánh giá.
+Nhóm đánh giá riêng từng miền trên các bài viết tiếng Anh về thực phẩm, khóa học và khách sạn. Mô hình nhận từng câu làm đầu vào. Khi rà soát nhãn, nhóm đọc thêm các câu xung quanh để hiểu ngữ cảnh.
 
-\section{Đóng góp của đề tài}
-Đề tài cung cấp hai cách biểu diễn đầu ra dùng chung quy trình đánh giá,
-một tập quyết định gán nhãn huấn luyện có giải thích ở cấp câu và một thí
-nghiệm ghép cặp để đo riêng tác động của thay đổi nhãn với ngân sách huấn
-luyện cố định. Thí nghiệm so sánh mô hình nền sử dụng hai họ mô hình đã
-tiền huấn luyện với cùng thiết lập thí nghiệm cho mỗi định dạng. API và
-bảng điều khiển cho phép xem các dự đoán. Mã nguồn và hồ sơ kết quả đánh
-giá được cung cấp cùng báo cáo.
+\section{Các thí nghiệm và công cụ của nhóm}
+Nhóm xây dựng công cụ để huấn luyện mô hình, trích xuất ý kiến và chấm kết quả. Với thí nghiệm bổ sung nhãn, nhóm lưu từng câu đã rà soát cùng lý do giữ, sửa hoặc loại nhãn đề xuất. Người đọc có thể đối chiếu các quyết định này với dữ liệu gốc.
 
-\repoLink\par
-\expOneLink\par
-\hyperref[tab:experiment-two]{Điểm kiểm thử của thí nghiệm 2} và \hyperref[app:artifacts]{kết quả dạng dữ liệu máy đọc được}
+Nhóm cũng xây dựng một API và bảng điều khiển. API trả về các ý kiến mô hình tìm thấy trong từng câu. Bảng điều khiển nhóm các ý kiến theo khía cạnh để người dùng xem khách hàng khen hay chê điều gì trong một bài đánh giá.
 
-\chapter{Bối cảnh và nghiên cứu liên quan}
+{\small
+\href{https://github.com/Trong-eng/Generative-Aspect-Based-Sentiment-Analysis-on-OATS}{Mã nguồn}\enspace·\enspace\href{https://github.com/Trong-eng/Generative-Aspect-Based-Sentiment-Analysis-on-OATS/blob/1789d28cdf99c9950cdf4eacd93b18d8fd6375dc/report/Thanh_03_Seed42_Execution_Report.md}{Kết quả GAS–Paraphrase}\enspace·\enspace\href{https://github.com/Trong-eng/Generative-Aspect-Based-Sentiment-Analysis-on-OATS/blob/471a6d0bdf48c4f7614d07e017f2ca4bd198d819/report/final-report/materials/final_test_results.json}{Kết quả bổ sung nhãn}\enspace·\enspace\href{https://github.com/Trong-eng/Generative-Aspect-Based-Sentiment-Analysis-on-OATS/blob/471a6d0bdf48c4f7614d07e017f2ca4bd198d819/report/Thanh_04_BART_vs_T5_Seed42.md}{Kết quả T5–BART}\par}
+\endgroup
+
+\begingroup
+\titleformat{\chapter}[display]{\normalfont\sffamily\bfseries\color{ink}}
+  {\large\color{accent}\chaptertitlename\ \thechapter}{5pt}{\LARGE}
+\titlespacing*{\chapter}{0pt}{0pt}{8pt}
+\titlespacing*{\section}{0pt}{8pt}{2pt}
+\chapter{Từ câu đánh giá đến kết quả trích xuất}
 \label{ch:background}
+\linespread{1}\small
+\setlength{\parskip}{3pt}
+\setlength{\abovedisplayskip}{5pt}
+\setlength{\belowdisplayskip}{5pt}
+\renewcommand{\arraystretch}{1}
+\section{Một ý kiến được ghi bằng bốn trường}
+Trong câu \emph{“No aftertaste.”} (Không để lại dư vị), người viết nhận xét về chất lượng của sản phẩm mà không nêu tên sản phẩm. OATS ghi nhận ý kiến này bằng bốn trường.
 
-\section{Dự đoán bộ bốn cảm xúc theo khía cạnh}
-Phân tích cảm xúc theo khía cạnh gắn một nhận định với phần cụ thể của
-đối tượng mà người viết đánh giá. Bài toán dự đoán bộ bốn cảm xúc theo
-khía cạnh (Aspect Sentiment Quad Prediction, ASQP) biểu diễn tường minh
-từng liên hệ này \cite{paraphrase2021}. Với câu \(x\) thuộc miền \(d\), nhãn
-là tập hợp các bộ bốn
+\begin{tabular}{@{}l@{\quad}l@{}}
+\textbf{Đối tượng} & \texttt{NULL}, vì sản phẩm không được nêu trong câu.\\
+\textbf{Khía cạnh} & \texttt{food quality}, tức chất lượng thực phẩm.\\
+\textbf{Cụm từ thể hiện ý kiến} & \texttt{no aftertaste}\\
+\textbf{Cảm xúc} & \texttt{positive}, tức tích cực.
+\end{tabular}
+
+Bài toán \textbf{dự đoán bộ bốn cảm xúc theo khía cạnh (ASQP)} yêu cầu mô hình tìm đủ bốn trường cho từng ý kiến~\cite{paraphrase2021}. Với câu \(x\) thuộc miền \(d\), ta viết tập nhãn như sau
 \begin{equation}
   Q(x)=\{(t_i,a_i,o_i,s_i)\}_{i=1}^{m}, \qquad a_i\in\mathcal A_d,\quad m\geq 0 .
   \label{eq:asqp-task}
 \end{equation}
-\emph{Đối tượng} \(t_i\) là thực thể hoặc đặc điểm được đánh giá.
-\emph{Khía cạnh} \(a_i\) là một danh mục trong tập khía cạnh \(\mathcal A_d\)
-của miền. \emph{Ý kiến} \(o_i\) ghi lại cách diễn đạt nhận định, còn
-\emph{cảm xúc} \(s_i\) nhận một trong bốn giá trị của OATS: tích cực,
-tiêu cực, trung lập hoặc xung đột.
+Ở đây, \(m\) là số bộ bốn được gán cho câu và \(\mathcal A_d\) là danh sách khía cạnh của miền. OATS có bốn nhãn cảm xúc gồm tích cực, tiêu cực, trung lập và xung đột. \texttt{NULL} đánh dấu đối tượng hoặc cụm ý kiến được diễn đạt ngầm \textbf{trong một bộ bốn}. Nhãn trống nghĩa là \textbf{câu chưa được gán bộ bốn nào} (\(m=0\)).
 
-Đối tượng hoặc ý kiến được diễn đạt ngầm nhận giá trị \texttt{NULL}.
-Chẳng hạn, câu huấn luyện \emph{No aftertaste.} của miền Amazon
-(bài đánh giá 1792, câu 1) đưa ra nhận định về một sản phẩm không được nêu
-tên. Nhãn của câu là
-\[
-(\texttt{NULL},\ \text{food quality},\ \text{no aftertaste},\ \text{positive}).
-\]
-Nhãn trống ứng với \(m=0\). Sự phân biệt này có ý nghĩa khi rà soát các
-nhãn huấn luyện có khả năng bị bỏ sót.
+\section{T5 và BART trích xuất ý kiến như thế nào?}
+T5-base và BART-base đều có hai phần. \textbf{Bộ mã hóa} đọc câu đánh giá. \textbf{Bộ giải mã} dùng thông tin từ câu đó để viết kết quả. Hai mô hình khác nhau ở cách học trước khi được huấn luyện trên OATS. T5 học cách điền lại những cụm từ bị che~\cite{t5}, còn BART học cách viết lại toàn bộ văn bản gốc từ một phiên bản đã bị làm nhiễu~\cite{bart2020}.
 
-\section{Phương pháp sinh văn bản cho ASQP}
-T5 quy các tác vụ ngôn ngữ về sinh văn bản có điều kiện \cite{t5}. Bộ mã
-hóa đọc câu đánh giá, rồi bộ giải mã sinh một chuỗi biểu diễn từ không
-đến nhiều bộ bốn. Bộ giải mã có thể sinh một khía cạnh thuộc miền cùng
-cụm đối tượng và ý kiến lấy từ bài đánh giá. Khi suy luận, bộ phân tích
-cú pháp đưa văn bản sinh ra về bốn trường để tính điểm.
+Trên OATS, nhóm huấn luyện hai mô hình làm cùng một việc. Với câu \emph{“No aftertaste.”}, cả hai đều cần viết ra kết quả cho biết người mua đánh giá tích cực về chất lượng thực phẩm qua cụm \emph{“no aftertaste”}, dù họ không nêu tên sản phẩm. Nhóm thử hai cách viết kết quả, \textbf{GAS} và \textbf{Paraphrase}, với từng mô hình. Mục~\ref{sec:output-formats} minh họa hai cách viết này. Khi chấm điểm, một dự đoán được tính đúng khi cả bốn trường khớp với nhãn tham chiếu của câu.
 
-\section{GAS, Paraphrase và bộ chuẩn OATS}
-Zhang và cộng sự nghiên cứu cách sinh kiểu trích xuất và kiểu chú thích
-cho nhiều tác vụ ABSA \cite{gas2021}. Nhóm 08 chọn kiểu trích xuất và mã
-hóa các bộ bốn ASQP thành mảng JSON có thứ tự. Công trình OATS không nêu
-cú pháp đích của GAS dùng để tính điểm đã công bố. Cú pháp JSON là quyết
-định triển khai của nhóm. Phương pháp Paraphrase của Zhang và cộng sự
-viết mỗi bộ bốn thành câu ngắn có cấu trúc cố định \cite{paraphrase2021}.
-Câu biểu thị cảm xúc bằng tiếng Anh và gắn từng ý kiến với đối tượng.
+\section{Hai định dạng đầu ra và dữ liệu OATS}
+\label{sec:output-formats}
+Nhóm dùng hai cách để viết cùng một bộ bốn. Với câu \emph{“No aftertaste.”}, đầu ra tương ứng là
 
-Chebolu và cộng sự giới thiệu OATS với các bộ bốn ở cấp câu và nhãn
-khía cạnh--cảm xúc ở cấp bài đánh giá trong các miền thực phẩm, giáo
-dục và dịch vụ lưu trú \cite{oats2024}. Nhóm huấn luyện bằng nhãn cấp
-câu và dùng ID bài đánh giá để giữ ngữ cảnh khi nghiên cứu về nhãn.
-\chapter{Dữ liệu và tiền xử lý}
+\textbf{GAS}~\cite{gas2021} liệt kê trực tiếp bốn trường trong mảng JSON.\\
+\texttt{\detokenize{[["NULL","food quality","no aftertaste","positive"]]}}
+
+\textbf{Paraphrase}~\cite{paraphrase2021} điền thông tin vào mẫu câu cố định.\\
+\texttt{food quality is great because it is no aftertaste}\\
+Trong mẫu này, \texttt{great} biểu thị cảm xúc tích cực và \texttt{it} thay cho đối tượng ngầm.
+
+JSON là định dạng nhóm chọn cho phiên bản GAS của dự án. Bài báo OATS công bố điểm GAS mà không nêu cú pháp đầu ra cụ thể~\cite{oats2024}.
+
+OATS cung cấp bộ bốn theo từng câu và nhãn khía cạnh–cảm xúc cho cả bài đánh giá, trên ba miền thực phẩm, khóa học và khách sạn. Nhóm dùng bộ bốn theo câu để huấn luyện và dùng mã bài đánh giá để tìm các câu xung quanh khi rà soát nhãn.
+\par
+\endgroup
+
+
+\chapter{Chuẩn bị dữ liệu OATS cho thí nghiệm}
 \label{ch:data}
 
-\section{Nguồn dữ liệu OATS}
-OATS cung cấp các bài đánh giá tiếng Anh về thực phẩm trên Amazon Fine
-Foods, khóa học trên Coursera và khách sạn trên TripAdvisor
-\cite{oats2024}. Nhóm dùng
-\href{https://github.com/RiTUAL-MBZUAI/OATS-ABSA/tree/2089631462f06fc0d0ac07186fa65236e19784ce/data}{bản dữ liệu OATS do các tác giả công bố}
-tại commit \texttt{2089631}. Bản phát hành cung cấp nhãn cấp câu ở hai
-định dạng. Mỗi dòng trong một tập TXT chứa câu và các bộ bốn tương ứng.
-Tệp XML nhóm các câu theo bài đánh giá và cung cấp mã định danh, nhãn ý
-kiến và vị trí đoạn văn bản khi có thông tin. Với miền Hotels, đề tài dùng
-bản XML đã được hiệu chỉnh trong bản phát hành.
-Bảng~\ref{tab:oats-inventory} thống kê số lượng từ các tệp XML này.
+\section{Dữ liệu OATS gồm những gì?}
+OATS tập hợp các bài đánh giá bằng tiếng Anh về thực phẩm trên Amazon Fine Foods, khóa học trên Coursera và khách sạn trên TripAdvisor~\cite{oats2024}. Nhóm sử dụng \href{https://github.com/RiTUAL-MBZUAI/OATS-ABSA/tree/2089631462f06fc0d0ac07186fa65236e19784ce/data}{phiên bản \texttt{2089631}} do tác giả công bố.
 
-\begin{table}[htbp]
-\centering
+Trong \textbf{tệp TXT}, mỗi dòng chứa một câu đánh giá và các bộ bốn đã gán cho câu đó. Trong \textbf{tệp XML}, các câu được nhóm theo bài đánh giá, có mã định danh và thông tin về vị trí của đối tượng hoặc cụm ý kiến khi có sẵn. Nhờ đó, nhóm có thể tìm lại các câu xung quanh khi cần kiểm tra một nhãn. Với dữ liệu khách sạn, nhóm dùng tệp XML đã được tác giả hiệu chỉnh.
+
+\begin{samepage}
+\href{https://github.com/RiTUAL-MBZUAI/OATS-ABSA/blob/2089631462f06fc0d0ac07186fa65236e19784ce/data/amazon_ff/quads/train.txt\#L4827}{\textbf{Ví dụ 1 — Một dòng trong tệp TXT}}\par\nopagebreak
+\begin{verbatim}
+No aftertaste .####
+  [['NULL', 'food quality', 'positive', 'No aftertaste']]
+\end{verbatim}
+\end{samepage}
+Bên trái dấu \verb|####| là câu đánh giá. Bên phải là danh sách các ý kiến được gán nhãn cho câu đó. Trong ví dụ này có một ý kiến. Bốn giá trị lần lượt cho biết người viết không nêu tên sản phẩm (\texttt{NULL}), nhận xét về chất lượng thực phẩm (\texttt{food quality}), thể hiện cảm xúc tích cực (\texttt{positive}) qua cụm từ \texttt{No aftertaste}.
+
+\begin{samepage}
+\href{https://github.com/RiTUAL-MBZUAI/OATS-ABSA/blob/2089631462f06fc0d0ac07186fa65236e19784ce/data/amazon_ff/quads/Amazon_FF.xml\#L30399-L30404}{\textbf{Ví dụ 2 — Cùng câu đó trong tệp XML}}\par\nopagebreak
+\begin{verbatim}
+<sentence sid="1792: 1">
+  <text>No aftertaste .</text>
+  <Opinions>
+    <Opinion category="FOOD#QUALITY" polarity="Positive" target="NULL"
+             target_from="15" target_to="15"
+             opinion_phrase="No aftertaste"
+             opinion_phrase_from="0" opinion_phrase_to="12"/>
+  </Opinions>
+</sentence>
+\end{verbatim}
+\end{samepage}
+{\raggedright Trong XML, thẻ \verb|<text>| chứa câu gốc, còn thẻ \verb|<Opinion>| ghi rõ tên từng trường. Chẳng hạn, \texttt{polarity="Positive"} cho biết cảm xúc, còn \texttt{opinion\_phrase="No aftertaste"} chỉ ra cụm từ thể hiện cảm xúc đó. Mã \texttt{1792: 1} giúp nhóm tìm lại câu trong bài đánh giá số 1792 để đọc các câu xung quanh khi kiểm tra nhãn.\par}
+
+\begin{table}[H]
 \small
-\caption[Thống kê kho dữ liệu OATS]{Thống kê dữ liệu XML của OATS trước
-khi rà soát nhãn. Số câu có nhãn trống và số bộ bốn thô được tính trước
-khi lọc danh mục. Cột cuối ghi số danh mục khía cạnh hợp lệ sau khi lọc.}
+\centering
+\caption[Số bài đánh giá, số câu và số nhãn trong OATS]{Số bài đánh giá, số câu và số nhãn trong dữ liệu XML của OATS.}
 \label{tab:oats-inventory}
 \begin{tabular}{@{}lrrrrr@{}}
 \toprule
-Miền & Bài đánh giá & Số câu & Nhãn trống & Bộ bốn thô & Khía cạnh hợp lệ \\
+Nguồn & \shortstack[r]{Bài\\đánh giá} & Số câu & \shortstack[r]{Câu chưa có\\bộ bốn} &
+\shortstack[r]{Bộ bốn\\trước lọc} & \shortstack[r]{Loại khía cạnh\\sau lọc} \\
 \midrule
-Amazon Fine Foods & 1,850 & 9,200 & 2,613 & 8,260 & 11 \\
-Coursera          & 1,850 & 8,985 & 2,825 & 7,875 & 27 \\
-Hotels            & 1,847 & 9,793 & 3,159 & 11,474 & 34 \\
+Amazon Fine Foods     & 1.850 & 9.200 & 2.613 & 8.260  & 11 \\
+Coursera              & 1.850 & 8.985 & 2.825 & 7.875  & 27 \\
+Khách sạn (TripAdvisor) & 1.847 & 9.793 & 3.159 & 11.474 & 34 \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-\section{Đặc điểm kho dữ liệu và chuẩn hóa}
-Chủ đề được nhận xét khác nhau giữa các miền. Hai danh mục
-\emph{Food general} và \emph{food quality} chiếm 6,341 trong 8,248 bộ bốn
-hợp lệ của Amazon. \emph{Course general} là danh mục phổ biến nhất trong
-miền Coursera. Ba danh mục phổ biến nhất của Hotels liên quan đến khách
-sạn nói chung, dịch vụ và vị trí. Nhận định tích cực chiếm 78--83\% số
-bộ bốn đã làm sạch ở cả ba miền. Nhãn xung đột chỉ xuất hiện năm hoặc
-sáu lần trong mỗi miền. Đề tài giữ đủ bốn giá trị cảm xúc dù các tập dành
-riêng cho đánh giá có thể chứa rất ít mẫu của lớp hiếm nhất.
+Chẳng hạn, trong 9.200 câu về thực phẩm, có 2.613 câu chưa được gán bộ bốn nào trong dữ liệu gốc. Một câu có thể chứa nhiều ý kiến, nên cũng có thể được gán nhiều bộ bốn.
 
-Bộ đọc TXT chuyển thứ tự các trường trong nguồn dữ liệu
-\((\text{target},\text{aspect},\text{sentiment},\text{opinion})\)
-sang thứ tự của đề tài trong Phương trình~\eqref{eq:asqp-task}. Quy trình
-xử lý chuẩn hóa chữ hoa, chữ thường và khoảng trắng lặp trong nhãn,
-thay dấu phân cách khía cạnh \texttt{\#} bằng dấu cách và giữ giá trị
-chuẩn \texttt{NULL} cho các diễn đạt ngầm. Bước làm sạch loại các nhãn
-có khía cạnh thuộc không gian tên không hợp lệ \texttt{POLARITY\#}
-và ghi lại nhãn bị ảnh hưởng. Bước này loại 12 bộ bốn ở Amazon, 35 ở
-Coursera và 37 ở Hotels. Những câu không còn bộ bốn vẫn được giữ trong
-dữ liệu. Nhãn tham chiếu trống có thể thuộc về một câu trình bày sự việc
-hoặc có thể đã bỏ sót một ý kiến trong câu. Nghiên cứu về nhãn huấn luyện
-kiểm tra khả năng thứ hai.
+\section{Các nhãn thường gặp và cách nhóm chuẩn hóa nhãn}
+Ở Amazon, hai khía cạnh \emph{thực phẩm nói chung} và \emph{chất lượng thực phẩm} chiếm 6.341 trong 8.248 bộ bốn hợp lệ. Ở Coursera, người học thường nhận xét nhất về \emph{khóa học nói chung}. Với khách sạn, ba khía cạnh xuất hiện nhiều nhất là \emph{khách sạn nói chung}, \emph{dịch vụ} và \emph{vị trí}. Sau khi lọc, khoảng 78--83\% số bộ bốn ở mỗi miền mang cảm xúc tích cực. Nhóm giữ đủ bốn nhãn cảm xúc, kể cả nhãn \emph{xung đột}, dù nhãn này chỉ xuất hiện 5--6 lần trong mỗi miền.
+
+Câu \emph{“No aftertaste.”} ở Chương~\ref{ch:background} minh họa cách nhóm chuẩn hóa nhãn. Tệp TXT đặt cảm xúc \texttt{positive} trước cụm ý kiến \texttt{No aftertaste}. Nhóm đổi thứ tự hai trường này để khớp với Công thức~\eqref{eq:asqp-task}, thống nhất cách viết hoa và khoảng trắng, đồng thời giữ \texttt{NULL} cho đối tượng ngầm. Trong XML, tên khía cạnh \texttt{FOOD\#QUALITY} được viết lại thành \texttt{food quality}. Kết quả là bộ bốn \texttt{(NULL, food quality, no aftertaste, positive)}.
+
+Một số nhãn ghi \texttt{POLARITY\#POSITIVE} vào trường khía cạnh, dù giá trị này mô tả cảm xúc. Nhóm ghi lại và loại các bộ bốn có lỗi dạng \texttt{POLARITY\#}, gồm \textbf{12 bộ ở Amazon, 35 ở Coursera và 37 ở khách sạn}. Nếu một câu không còn bộ bốn nào, nhóm vẫn giữ câu đó. Câu có thể chỉ nêu sự việc, nhưng cũng có thể chứa một ý kiến bị bỏ sót. Đây là lý do nhóm rà soát một phần các câu có nhãn trống trong tập huấn luyện.
 
 \clearpage
-\section{Chia tập TXT gốc và chia tập theo bài đánh giá}
-Thí nghiệm~1 dùng từng dòng TXT trong tập gốc được cung cấp. Các
-dòng trùng văn bản vẫn có định danh riêng dựa trên miền, tập dữ liệu
-và số dòng. Các tệp không chứa ID bài đánh giá nên không thể xác minh
-liệu cùng một bài đánh giá có xuất hiện ở nhiều tập hay không. Trong
-thí nghiệm~2, bộ chia tập xáo trộn các bài đánh giá trong XML riêng cho
-từng miền với seed 42, rồi phân bổ khoảng 80\%, 10\% và 10\% số bài
-vào tập huấn luyện, tập phát triển (dev) và tập kiểm thử. Tất cả các câu
-thuộc một bài đánh giá được đưa vào cùng một tập. Nhờ vậy, khi rà soát
-nhãn, nhóm có thể đọc các câu lân cận trong một bài đánh giá thuộc tập
-huấn luyện.
+\section{Nhóm chia dữ liệu cho từng thí nghiệm như thế nào?}
+\textbf{Tập huấn luyện (train).} Mô hình học cách trích xuất ý kiến từ các câu và nhãn trong tập này.
 
-\begin{table}[htbp]
+\textbf{Tập phát triển (dev).} Nhóm chấm các bản lưu của từng mô hình trên tập này rồi chọn bản có F1 so khớp chính xác cao nhất. Nhóm thực hiện bước này riêng cho T5-base và \mbox{BART-base}.
+
+\textbf{Tập kiểm thử (test).} Nhóm chấm hai bản lưu đã chọn trên cùng các câu kiểm thử để so sánh T5-base với BART-base.
+
+\textbf{Dùng các tập TXT có sẵn để so sánh phương pháp và mô hình.}
+Khi so sánh GAS với Paraphrase hoặc T5-base với BART-base, nhóm dùng đúng các tập do OATS cung cấp.
+Nhờ vậy, hai phương án trong mỗi phép so sánh được chấm trên cùng các câu.
+Nếu hai dòng có nội dung giống nhau, nhóm vẫn phân biệt được chúng theo miền, tên tập và số dòng.
+Tệp TXT thiếu mã bài đánh giá, nên chỉ từ các tệp này, nhóm chưa thể xác định liệu các câu của cùng một bài có xuất hiện ở nhiều tập hay không.
+
+\textbf{Dùng XML để chia theo bài đánh giá khi kiểm tra tác dụng của việc bổ sung nhãn.}
+Trong từng miền, nhóm xáo trộn các bài đánh giá với giá trị ngẫu nhiên cố định (\emph{seed}~42), rồi phân khoảng 80\% số bài vào tập huấn luyện, 10\% vào tập phát triển và 10\% vào tập kiểm thử.
+Mọi câu trong cùng một bài đều đi vào cùng một tập.
+Ví dụ, cả năm câu của bài đánh giá số 1792, trong đó có \emph{“No aftertaste.”}, đều thuộc tập huấn luyện.
+Khi kiểm tra nhãn của câu này, nhóm có thể đọc câu trước đó để biết người mua đang nói về sản phẩm nào.
+
+\begin{table}[H]
 \centering
 \small
-\caption[Số câu theo hai cách chia tập]{Số câu theo hai cách chia tập.
-Số câu huấn luyện từ XML là số câu có sẵn trước khi chọn 1,920 câu
-cho lịch huấn luyện ghép cặp ở mỗi miền.}
+\caption{Số câu trong từng tập theo hai cách chia}
 \label{tab:oats-splits}
-\begin{tabular}{@{}lrrr@{\qquad}rrr@{}}
+\begin{tabular}{@{}llrrr@{}}
 \toprule
- & \multicolumn{3}{c}{TXT gốc} & \multicolumn{3}{c}{XML theo bài đánh giá} \\
-\cmidrule(lr){2-4}\cmidrule(l){5-7}
-Miền & Huấn luyện & Dev & Kiểm thử & Huấn luyện & Dev & Kiểm thử \\
+Miền & Cách chia & Huấn luyện & Phát triển & Kiểm thử \\
 \midrule
-Amazon Fine Foods & 7,360 & 920 & 920 & 7,379 & 910 & 911 \\
-Coursera          & 7,188 & 898 & 899 & 7,175 & 916 & 894 \\
-Hotels            & 7,834 & 979 & 980 & 7,815 & 987 & 991 \\
+Amazon Fine Foods & TXT gốc & 7.360 & 920 & 920 \\
+ & XML theo bài đánh giá & 7.379 & 910 & 911 \\
+\addlinespace
+Coursera & TXT gốc & 7.188 & 898 & 899 \\
+ & XML theo bài đánh giá & 7.175 & 916 & 894 \\
+\addlinespace
+Khách sạn & TXT gốc & 7.834 & 979 & 980 \\
+ & XML theo bài đánh giá & 7.815 & 987 & 991 \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-Mật độ nhãn khác nhau rõ rệt giữa các tập kiểm thử. Sau khi làm sạch
-các tệp TXT được cung cấp, 726 trong 899 câu Coursera và 850 trong
-980 câu Hotels không có bộ bốn tham chiếu. Số lượng tương ứng trong
-các tập kiểm thử chia theo bài đánh giá là 286 trong 894 câu và 346
-trong 991 câu. Nếu mô hình trích xuất ý kiến từ một câu có nhãn tham
-chiếu trống, quy tắc so khớp chính xác sẽ tính một dương tính giả.
-Sự khác biệt về phân bố nhãn tham chiếu là một lý do để diễn giải kết
-quả trong phạm vi từng cách chia tập.
+Bảng đếm \textbf{số câu}. Tỷ lệ 80/10/10 áp dụng cho \textbf{số bài đánh giá}, nên tỷ lệ số câu có thể chênh nhẹ.
+Trong thí nghiệm bổ sung nhãn, hai mô hình học cùng 1.920 câu theo cùng thứ tự ở mỗi miền.
+Một mô hình dùng nhãn gốc, mô hình còn lại dùng nhãn đã bổ sung.
 
-\chapter{Phương pháp và thiết kế hệ thống}
+\textbf{Cách chia cũng ảnh hưởng đến việc đọc điểm số.}
+Sau khi lọc nhãn, tập kiểm thử Coursera có 726/899 câu mang nhãn trống khi dùng TXT (khoảng 81\%), so với 286/894 câu khi chia theo bài (32\%).
+Với khách sạn, hai tỷ lệ tương ứng là 850/980 câu (87\%) và 346/991 câu (35\%).
+Khi một câu có nhãn tham chiếu trống, mỗi bộ bốn mà mô hình dự đoán cho câu đó đều bị tính là một dự đoán sai.
+Vì vậy, nhóm so sánh các phương án trên cùng tập kiểm thử.
+
+\chapter{Huấn luyện T5 và BART cho hệ thống trích xuất ý kiến}
 \label{ch:method}
 
-\section{Quy trình xử lý của hệ thống}
+\section{Hệ thống trích xuất ý kiến từ một câu đánh giá như thế nào?}
 
-Hệ thống xử lý mỗi lần một câu đánh giá tiếng Anh. Mô hình mã hóa--giải mã T5
-dành riêng cho từng miền sinh văn bản từ câu đó. Bộ phân tích cú pháp chuyển
-văn bản sinh ra thành các bộ bốn và ghi lại những đoạn không phân tích được.
-Bộ đánh giá đối chiếu các bộ bốn với nhãn tham chiếu. Ứng dụng nhóm dự đoán
-theo bài đánh giá và khía cạnh. Hình~\ref{fig:method-pipeline} cho thấy điểm
-chuyển từ phần xử lý bằng mô hình đã học sang phần xử lý theo quy tắc xác định.
+Trong thí nghiệm so sánh hai mô hình, T5-base và BART-base đọc cùng một câu đánh giá tiếng Anh và dùng cùng một định dạng đầu ra, GAS hoặc Paraphrase. Mỗi mô hình tự viết câu trả lời. Chương trình đọc riêng từng câu trả lời và tách mỗi ý kiến thành bốn trường gồm đối tượng, khía cạnh, cụm từ thể hiện ý kiến và cảm xúc. Chương trình ghi lại những đoạn không đọc được theo định dạng đã chọn.
+
+Với câu \emph{“No aftertaste.”}, nhãn tham chiếu cho ta ví dụ sau.
+
+\begin{tabular}{@{}l@{\quad}l@{}}
+Văn bản mong đợi & \texttt{food quality is great because it is no aftertaste}\\
+Bốn trường & \texttt{(NULL, food quality, no aftertaste, positive)}
+\end{tabular}
+
+Hình~\ref{fig:method-pipeline} cho thấy cách chấm từng mô hình với cùng một nhãn tham chiếu. Một bộ bốn dự đoán được tính đúng khi cả bốn trường khớp với một bộ bốn tham chiếu của câu. Ứng dụng cũng có thể nhóm các ý kiến trích xuất được theo bài đánh giá và khía cạnh.
 
 \begin{figure}[H]
 \centering
 \begin{tikzpicture}[x=1cm,y=1cm,font=\small\sffamily,
-  stage/.style={draw=rulecolor,rounded corners=2pt,fill=accent!4,
-    text=ink,align=center,minimum height=9mm,inner xsep=5pt},
-  route/.style={->,draw=muted,line width=0.7pt}]
-\node[stage] (input) at (0,0){Câu đánh giá\\tiếng Anh};
-\node[stage] (model) at (3.25,0){T5 mã hóa\\và giải mã};
-\node[stage] (text) at (6.35,0){Văn bản\\sinh ra};
-\node[stage] (parser) at (9.5,0){Phân tích và\\chuẩn hóa};
-\draw[route] (input)--(model); \draw[route] (model)--(text); \draw[route] (text)--(parser);
-\node[align=left,text=muted,anchor=east,font=\scriptsize\sffamily] at (9.30,-0.95){Các bộ bốn có cấu trúc};
-\draw[draw=muted,line width=0.7pt] (parser.south)--(9.5,-1.34);
-\node[stage] (eval) at (3.2,-2.05){Đối chiếu nhãn\\theo câu};
-\node[stage] (app) at (9.5,-2.05){Tổng hợp cảm xúc\\theo bài và khía cạnh};
-\draw[route] (9.5,-1.34)-|(eval.north);
-\draw[route] (9.5,-1.34)--(app.north);
+  box/.style={draw=rulecolor,rounded corners=2pt,align=center,text=ink,
+    minimum height=8mm,inner xsep=6pt,inner ysep=2.5pt},
+  model/.style={box,draw=accent,fill=accent!7,minimum width=46mm},
+  result/.style={box,minimum width=46mm},
+  arrow/.style={->,draw=muted,line width=0.7pt}]
+\node[box,fill=accent!3] (input) at (0,0) {Cùng một câu đánh giá\quad\emph{“No aftertaste.”}};
+\node[model] (t5) at (-4.5,-1.25) {\textbf{T5-base}\\Sinh văn bản};
+\node[model] (bart) at (4.5,-1.25) {\textbf{BART-base}\\Sinh văn bản};
+\coordinate (fork) at (0,-0.58);
+\draw[draw=muted,line width=0.7pt] (input.south)--(fork);
+\draw[arrow] (fork)-|(t5.north);
+\draw[arrow] (fork)-|(bart.north);
+
+\node[result] (t5quads) at (-4.5,-2.52) {Tách đầu ra của T5\\thành các bộ bốn};
+\node[result] (bartquads) at (4.5,-2.52) {Tách đầu ra của BART\\thành các bộ bốn};
+\draw[arrow] (t5)--(t5quads);
+\draw[arrow] (bart)--(bartquads);
+
+\node[result] (t5score) at (-4.5,-3.79) {Chấm dự đoán của T5};
+\node[result] (bartscore) at (4.5,-3.79) {Chấm dự đoán của BART};
+\node[box,fill=accent!3] (reference) at (0,-3.79) {Các bộ bốn\\tham chiếu chung};
+\draw[arrow] (t5quads)--(t5score);
+\draw[arrow] (bartquads)--(bartscore);
+\draw[arrow] (reference.west)--(t5score.east);
+\draw[arrow] (reference.east)--(bartscore.west);
 \end{tikzpicture}
-\caption{Sinh văn bản ở cấp câu và hai cách sử dụng đầu ra có cấu trúc.}
+\caption[Hai nhánh dự đoán của T5 và BART]{T5-base và BART-base dự đoán độc lập cho cùng một câu. Các bộ bốn do từng mô hình dự đoán được chấm theo cùng một nhãn tham chiếu.}
 \label{fig:method-pipeline}
 \end{figure}
 
-\section{Bộ mã hóa--giải mã T5 và mục tiêu huấn luyện}
+\section{T5 và BART học và dự đoán như thế nào?}
 
-Gọi \(x\) là đầu vào đã tách thành token và \(y=(y_1,\ldots,y_T)\) là chuỗi
-token thu được khi biểu diễn các bộ bốn tham chiếu theo định dạng đầu ra đã
-chọn. Trong Thí nghiệm~1, bộ mã hóa nhận trực tiếp câu đầu vào. Trong Thí
-nghiệm~2, cả hai phiên bản trong mỗi cặp huấn luyện đều thêm cùng tên miền
-vào trước câu. Bộ mã hóa biểu diễn đầu vào theo ngữ cảnh. Ở mỗi vị trí đầu
-ra, bộ giải mã dùng cơ chế chú ý trên các biểu diễn đó và tính phân phối
-token tiếp theo dựa trên các token đầu ra trước đó~\cite{t5}. Xác suất của
-cả chuỗi được phân tích thành
+\textbf{Hai mô hình học giống nhau như thế nào trên OATS?} Mỗi ví dụ huấn luyện gồm một câu nhận xét và một đáp án mẫu viết các nhãn dưới dạng văn bản. T5-base và BART-base đều đọc câu nhận xét và học cách viết đáp án từng token. Một token có thể là một từ, một phần của từ hoặc một dấu câu. Khi huấn luyện, bộ giải mã nhận các token đúng đứng trước vị trí cần dự đoán (\emph{teacher forcing})~\cite[Mục~10.2.1]{goodfellow2016}. Ví dụ, nếu đáp án mẫu bắt đầu bằng \texttt{food quality is great}, mô hình được cung cấp phần đầu \texttt{food quality is} và học cách dự đoán từ tiếp theo là \texttt{great}.
+
+\begin{samepage}
+Gọi \(m\) là một trong hai mô hình. Bộ mã hóa đọc câu nhận xét đã tách thành token \(x\) và tạo ra biểu diễn \(H_m\) của câu. Ở vị trí \(j\), bộ giải mã dùng \(H_m\) và các token đứng trước \(y_{<j}\). Lớp đầu ra gán điểm \(z_{m,j,v}\) cho mỗi token \(v\) trong bộ từ vựng \(V_m\). Hàm softmax chuyển các điểm này thành xác suất.
+\begin{gather*}
+ H_m = \operatorname{Enc}_m(x), \qquad
+ z_{m,j} = \operatorname{Head}_m\bigl(\operatorname{Dec}_m(H_m,y_{<j})\bigr),\\
+ p_m(v\mid x,y_{<j}) =
+ \frac{\exp(z_{m,j,v})}{\sum_{u\in V_m}\exp(z_{m,j,u})},\qquad v\in V_m.
+\end{gather*}
+\end{samepage}
+Nhân xác suất của \(T\) token liên tiếp, kể cả token kết thúc, ta được xác suất của cả đáp án \(y=(y_1,\ldots,y_T)\).
 \begin{equation}
- p_\theta(y\mid x)=\prod_{j=1}^{T}p_\theta(y_j\mid y_{<j},x).
+ p_m(y\mid x) = \prod_{j=1}^{T} p_m(y_j\mid x,y_{<j}).
  \label{eq:t5-factorization}
 \end{equation}
-Khi huấn luyện, bộ giải mã nhận các token tham chiếu trước đó, theo kỹ thuật
-\emph{teacher forcing}~\cite[Mục~10.2.1]{goodfellow2016}.
-Với một lô \(B\) gồm các mẫu có \(T_i\) token đích không tính token đệm,
-entropy chéo ở cấp token là
+
+Ở vị trí \(j\) của mẫu \(i\), xác suất mô hình gán cho token đúng \(y_{ij}\) càng thấp thì mức phạt càng lớn. Hàm mất mát lấy trung bình các mức phạt trong lô \(B\), với \(T_i\) là số token trong đáp án mẫu \(i\), không tính phần đệm.
 \begin{equation}
- \mathcal L(B) =
+ \mathcal L_m(B)=
  -\frac{1}{\sum_{i\in B}T_i}
-  \sum_{i\in B}\sum_{j=1}^{T_i}
-   \log p_\theta\!\left(y_{ij}\mid y_{i,<j},x_i\right).
+ \sum_{i\in B}\sum_{j=1}^{T_i}
+ \log p_m\bigl(y_{ij}\mid x_i,y_{i,<j}\bigr).
  \label{eq:t5-loss}
 \end{equation}
-Bộ tách token cung cấp token kết thúc chuỗi. Các vị trí đệm không đóng góp
-vào tổng. Khi dự đoán, bộ giải mã dựa trên tiền tố do chính mô hình sinh.
-Thí nghiệm ghép cặp về nhãn dùng giải mã tham lam, chọn token tiếp theo có
-xác suất cao nhất cho đến khi gặp token kết thúc hoặc đạt giới hạn 80 token.
+Mỗi mô hình dùng AdamW và gradient của hàm mất mát \(\nabla_{\theta_m}\mathcal L_m(B)\) để cập nhật trọng số \(\theta_m\) của mình. Trong phép so sánh T5--BART, nhóm giới hạn độ lớn của gradient ở mức 1 trước mỗi lần cập nhật.
 
-\subsection{Hai cách biểu diễn cùng một bộ bốn}
+\textbf{Hai mô hình khác nhau ở đâu?} Trước khi học trên OATS, T5-base học cách viết lại các đoạn bị che trong văn bản~\cite{t5}. BART-base học cách khôi phục toàn bộ văn bản gốc từ một phiên bản đã bị làm nhiễu~\cite{bart2020}. Vì vậy, khi bắt đầu học trên OATS, mỗi mô hình đã có bộ trọng số riêng. Hai bộ tách token cũng có thể chia cùng một đáp án mẫu thành các đơn vị khác nhau.
 
-Phiên bản GAS của nhóm dùng cách sinh theo dạng trích xuất~\cite{gas2021}.
-Nhãn của mỗi câu được tuần tự hóa thành một mảng JSON gồm các mảng bốn
-chuỗi, theo thứ tự đối tượng, khía cạnh, ý kiến và cảm xúc. Cú pháp JSON
-là lựa chọn triển khai của nhóm. Paraphrase-T5~\cite{paraphrase2021} viết
-mỗi bộ bốn thành một mệnh đề và nối các mệnh đề bằng \texttt{[SSEP]}. Các
-từ \emph{great}, \emph{bad} và \emph{ok} biểu thị cảm xúc tích cực, tiêu
-cực và trung tính. Nhóm bổ sung \emph{mixed} cho nhãn xung đột của OATS.
-Đối tượng hoặc ý kiến ngầm định được viết là \emph{it}.
+\textbf{Khi gặp một câu nhận xét mới, mô hình viết đáp án thế nào?} Mỗi mô hình chỉ nhận câu nhận xét và tự viết đáp án của mình. Bộ giải mã bắt đầu bằng token khởi đầu. Ở bước \(j\), nó dùng câu nhận xét \(x\) và các token chính nó đã viết, ký hiệu là \(\hat y_{m,<j}\), để chọn token tiếp theo. Nó chọn token có xác suất cao nhất trong tập \(A_{m,j}\) gồm các token mà quy tắc giải mã cho phép.
+\begin{equation}
+ \hat y_{m,j} =
+ \operatorname*{arg\,max}_{v\in A_{m,j}} p_m\bigl(v\mid x,\hat y_{m,<j}\bigr).
+ \label{eq:greedy-decode}
+\end{equation}
+Hai mô hình có thể viết ra các bộ bốn khác nhau cho cùng một câu vì mỗi mô hình tự tính xác suất cho các token có thể viết tiếp. Mục~\ref{sec:t5-bart-comparison} nêu các thiết lập giải mã dùng trong phép so sánh này.
 
-Xét câu \texttt{1934: 1} trong tập huấn luyện của miền Hotels.
+\subsection{GAS và Paraphrase viết nhãn cho cùng một ý kiến như thế nào?}
+
+Trong tập huấn luyện về khách sạn, câu \texttt{1934: 1} ghi lại nhận xét của một vị khách.
 \begin{quote}
-\itshape but the room was cramped even though we went for the upgraded double.
+\emph{but the room was cramped even though we went for the upgraded double.}\\
+“Dù đã chọn phòng đôi hạng cao hơn, chúng tôi vẫn thấy phòng chật.”
 \end{quote}
-Tập nhãn gốc của câu này rỗng. Nhãn sau rà soát xác định \emph{room} là
-đối tượng và \emph{cramped} là ý kiến tiêu cực tường minh về thiết kế
-phòng. Bảng~\ref{tab:method-example} trình bày chuỗi đích mà mỗi bộ tuần
-tự hóa tạo ra từ nhãn này.
+Ban đầu, câu này có nhãn trống. Khi rà soát, nhóm bổ sung một bộ bốn. Khách đang nói về \textbf{phòng} (\texttt{room}), khía cạnh được đánh giá là \textbf{thiết kế phòng} (\texttt{rooms design\_features}), từ thể hiện ý kiến là \textbf{chật} (\texttt{cramped}) và cảm xúc là \textbf{tiêu cực} (\texttt{negative}). Bảng~\ref{tab:method-example} cho thấy hai cách viết bộ bốn này thành văn bản mà mô hình cần học.
 
 \begin{table}[H]
 \centering
-\caption{Chuỗi đích huấn luyện cho câu đã rà soát ở miền Hotels.}
+\caption{Đầu ra mong đợi cho câu nhận xét về phòng chật.}
 \label{tab:method-example}
-\small
 \begin{tabularx}{\linewidth}{@{}lX@{}}
 \toprule
-Phương pháp & Nhãn tham chiếu sau tuần tự hóa \\
+Định dạng & Văn bản mô hình cần viết \\
 \midrule
 GAS & \texttt{\detokenize{[["room","rooms design_features","cramped","negative"]]}}\\[2pt]
 Paraphrase & \texttt{\detokenize{rooms design_features is bad because room is cramped}}\\
@@ -420,57 +398,34 @@ Paraphrase & \texttt{\detokenize{rooms design_features is bad because room is cr
 \end{tabularx}
 \end{table}
 
-Ví dụ này minh họa thiết kế của hai thí nghiệm. Thí nghiệm~1 so sánh hai
-cách tuần tự hóa trên các nhãn TXT có sẵn. Thí nghiệm~2 cố định bộ tuần
-tự hóa Paraphrase. Với cùng câu huấn luyện này, chuỗi đích của cấu hình
-cơ sở chỉ có token kết thúc, còn chuỗi đích của cấu hình bổ sung chứa
-mệnh đề ở Bảng~\ref{tab:method-example} rồi đến token đó. Điều này thay
-đổi các token mà mô hình được huấn luyện để dự đoán theo
-Phương trình~\eqref{eq:t5-loss} trên cùng đầu vào. Cả hai chuỗi trong
-bảng đều mã hóa nhãn tham chiếu.
+Trong phiên bản \textbf{GAS} của nhóm~\cite{gas2021}, mảng JSON liệt kê lần lượt đối tượng, khía cạnh, cụm từ thể hiện ý kiến và cảm xúc. \textbf{Paraphrase}~\cite{paraphrase2021} điền bốn thông tin ấy vào một mẫu câu tiếng Anh. Trong ví dụ trên, \texttt{bad} biểu thị cảm xúc tiêu cực. Các từ \texttt{great}, \texttt{ok} và \texttt{mixed} lần lượt biểu thị cảm xúc tích cực, trung lập và xung đột. Nhóm bổ sung \texttt{mixed} để biểu diễn nhãn xung đột của OATS. Nếu đối tượng hoặc cụm ý kiến được diễn đạt ngầm, mẫu câu dùng \texttt{it}. Nếu một câu có nhiều bộ bốn, Paraphrase nối các mệnh đề bằng \texttt{[SSEP]}.
 
-\section{BART-base và quy trình huấn luyện chung}
-BART là mô hình mã hóa--giải mã được tiền huấn luyện để khôi phục văn bản
-từ đầu vào đã bị làm nhiễu~\cite{bart2020}. Nhóm tinh chỉnh
-\texttt{facebook/bart-base} với bộ tách token riêng trên cùng văn bản
-đầu vào và chuỗi đích đã tuần tự hóa của lượt chạy T5-base tương ứng.
-Mỗi cặp dùng một miền và một cách biểu diễn đầu ra. Cả hai mô hình dùng
-seed 42, 20 epoch, tốc độ học AdamW \(3\times10^{-4}\), kích thước lô 16
-và giải mã tham lam với tối đa 128 token mới. Checkpoint được chọn theo
-F1 so khớp chính xác trên tập phát triển trước khi tính điểm trên tập
-kiểm thử. Mỗi checkpoint giữ các tùy chọn sinh mặc định của mô hình ngoài
-những thiết lập giải mã dùng chung. BART giữ ràng buộc mặc định về lặp
-chuỗi ba token và cách xử lý token đặc biệt. Phép so sánh đánh giá hai
-cấu hình checkpoint được sử dụng trong thực tế, gồm cả bộ tách token và
-các tùy chọn giải mã mặc định.
+Trong \textbf{thí nghiệm so sánh định dạng}, nhóm giữ nguyên nhãn TXT gốc và thử cả GAS lẫn Paraphrase. Trong \textbf{thí nghiệm bổ sung nhãn}, cả hai mô hình T5-small đều dùng Paraphrase, nhận thêm tên miền dữ liệu trước câu (ví dụ \texttt{amazon\_ff: No aftertaste .}) và sinh tối đa 80 token mới. Với chính câu về phòng chật, nhãn gốc dạy mô hình kết thúc đầu ra ngay. Nhãn bổ sung dạy mô hình viết mệnh đề ở Bảng~\ref{tab:method-example} rồi mới kết thúc. Như vậy, cùng một câu đầu vào nhưng các token mà mô hình học cách dự đoán theo Công thức~\eqref{eq:t5-loss} đã thay đổi.
 
-\section{Rà soát nhãn còn thiếu trong tập huấn luyện}
+\section{Nhóm so sánh T5-base và BART-base như thế nào?}
+\label{sec:t5-bart-comparison}
 
-Đợt rà soát tập trung vào các câu có nhãn gốc rỗng trong tập huấn luyện
-chia theo bài đánh giá. Với mỗi miền, quy trình có AI hỗ trợ rà soát 45
-câu được chọn vì có dấu hiệu như tính từ nhận xét hoặc đánh giá tường
-minh. Quy trình dựa vào các câu lân cận trong cùng bài để xác định đối
-tượng được nhắc đến, sau đó tham khảo các ví dụ có nhãn trong tập
-huấn luyện để chọn khía cạnh và ranh giới cụm ý kiến. Khâu chọn ứng viên
-ưu tiên các trường hợp rõ ràng. Vì vậy, tỷ lệ giữ lại chỉ mô tả các câu
-đã chọn và không dùng để ước lượng tỷ lệ thiếu nhãn trong OATS.
+Nhóm thực hiện \textbf{sáu cặp so sánh}. Mỗi miền trong ba miền thực phẩm, khóa học và khách sạn được thử với hai định dạng GAS và Paraphrase. Ví dụ, trong cặp \emph{khách sạn -- Paraphrase}, T5-base và BART-base học từ cùng các câu đánh giá và cùng văn bản đầu ra mong đợi. Mỗi mô hình dùng bộ tách token và trọng số riêng~\cite{t5,bart2020}.
 
-Sau lần rà soát cuối, mỗi đề xuất sơ bộ được giữ, sửa hoặc rút. Chẳng hạn,
-hai đề xuất của Coursera được sửa ranh giới cụm ý kiến. Một đề xuất ở
-Hotels bị rút vì câu có thể nói về khách sạn hoặc dịch vụ đặt phòng.
-Bảng~\ref{tab:label-audit-method} thống kê quyết định theo câu. Một câu
-được giữ lại có thể bổ sung nhiều bộ bốn.
+Trong mỗi cặp, nhóm dùng các tập TXT gốc của OATS và cố định seed ở 42. Mỗi mô hình học qua toàn bộ tập huấn luyện \textbf{20 lượt} (20 epoch), xử lý \textbf{16 câu mỗi lô} và cập nhật trọng số bằng AdamW với tốc độ học ban đầu \(3\times10^{-4}\).
+
+Nhóm dùng tập \textbf{dev} để chọn riêng bản lưu có F1 so khớp chính xác cao nhất của T5-base và của BART-base. Sau đó, hai bản lưu được chấm trên \textbf{cùng các câu test}. Khi dự đoán, mỗi mô hình chọn token được phép có xác suất cao nhất ở từng bước và dừng khi gặp token kết thúc hoặc đã sinh 128 token mới. Mỗi mô hình giữ các quy tắc giải mã mặc định riêng, chẳng hạn BART-base chặn việc lặp lại một chuỗi ba token đã xuất hiện. Điểm test vì thế phản ánh kết quả của từng mô hình cùng bộ tách token và quy tắc giải mã đi kèm.
+
+\section{Nhóm tìm và bổ sung nhãn còn thiếu như thế nào?}
+
+Câu ở mục~4.2.1 có nhãn trống dù khách viết \emph{the room was cramped} (phòng chật). Để tìm những trường hợp tương tự, nhóm chọn 45 câu có nhãn trống từ \textbf{tập huấn luyện} của mỗi miền, ưu tiên lời khen hoặc chê rõ ràng. Với sự hỗ trợ của AI, nhóm đọc các câu liền kề trong bài và đối chiếu với ví dụ đã có nhãn để xác định khía cạnh và cụm từ thể hiện ý kiến.
+
+Nhóm rút một đề xuất ở Hotels vì lời nhận xét có thể nói về khách sạn hoặc dịch vụ đặt phòng. Với mỗi nhãn bổ sung, nhóm lưu câu gốc, mã câu, nhãn cũ, nhãn mới và lý do. Trước khi huấn luyện, chương trình đối chiếu tập dữ liệu, câu, nhãn gốc và tìm từng cụm từ chỉ đối tượng hoặc ý kiến tường minh trong câu. Nhóm chốt nhãn trước khi chấm trên tập test.
 
 \begin{table}[H]
 \centering
-\caption{Quyết định cuối cùng đối với 45 câu huấn luyện ứng viên ở mỗi miền.}
+\caption{Từ 135 câu được rà soát đến 147 bộ bốn bổ sung.}
 \label{tab:label-audit-method}
-\small
 \begin{tabular}{@{}lrrrrr@{}}
 \toprule
-& \multicolumn{3}{c}{Quyết định về đề xuất} & \multicolumn{2}{c}{Bổ sung cuối cùng}\\
+& \multicolumn{3}{c}{Quyết định về đề xuất} & \multicolumn{2}{c}{Kết quả bổ sung}\\
 \cmidrule(lr){2-4}\cmidrule(l){5-6}
-Miền & Giữ & Sửa & Rút & Số câu & Số bộ bốn\\
+Miền & Giữ & Sửa & Rút & Số câu có thêm nhãn & Số bộ bốn mới\\
 \midrule
 Amazon Fine Foods & 38 & 3 & 4 & 41 & 45\\
 Coursera          & 43 & 2 & 0 & 45 & 45\\
@@ -481,108 +436,60 @@ Tổng              & 123 & 7 & 5 & 130 & 147\\
 \end{tabular}
 \end{table}
 
-Các tệp ghi nhận quyết định lưu nguyên câu, mã định danh, bộ bốn gốc
-và bộ bốn mới, cùng lý do cho từng nhãn bổ sung. Trước khi áp dụng thay
-đổi, mã huấn luyện kiểm tra mã băm định danh phần chia, mã định danh dòng,
-văn bản gốc và nhãn gốc. Mã cũng kiểm tra từng cụm đối tượng và ý kiến
-tường minh đều xuất hiện trong câu. Các kiểm tra này xác thực nguồn gốc
-dữ liệu và tính nhất quán của ranh giới cụm từ. AI đưa ra các quyết định
-về ngữ nghĩa, bao gồm việc chọn khía cạnh, và các quyết định đó còn chờ
-người đánh giá độc lập phân xử. Bộ nhãn cuối cùng được chốt trước khi
-đánh giá trên tập kiểm thử giữ riêng.
+Nhóm giữ 123 đề xuất, sửa 7 và rút 5. Như vậy, \textbf{130 câu nhận thêm 147 bộ bốn} vì một câu có thể chứa nhiều ý kiến. Các số đếm này chỉ mô tả những câu huấn luyện đã được chọn.
 
-\section{API dự đoán và bảng tổng hợp theo khía cạnh}
+\section{Từ dự đoán từng câu, hệ thống tổng hợp ý kiến theo bài đánh giá như thế nào?}
 
-Dịch vụ FastAPI ánh xạ cặp miền và loại mô hình đến checkpoint đã cấu hình,
-nạp checkpoint khi có yêu cầu và dùng lại cho các yêu cầu sau. Endpoint
-\texttt{POST /predict} nhận một câu và trả về văn bản sinh thô, các bộ bốn
-đã chuẩn hóa và các đoạn không hợp lệ. Endpoint \texttt{POST /predict/batch}
-gắn kết quả với mã định danh đầu vào để bảng tổng hợp ghép dự đoán theo
-câu về đúng bài đánh giá. Bảng tổng hợp cũng có thể đọc trực tiếp tệp dự
-đoán đã xuất.
+Hệ thống phân tích từng câu rồi ghép dự đoán theo bài đánh giá. Với một câu, \texttt{POST /predict} trả về văn bản mô hình đã sinh, các bộ bốn trích được và các đoạn không đúng định dạng. Với nhiều câu, \texttt{POST /predict/batch} trả thêm mã câu để giao diện ghép từng dự đoán về đúng bài. Giao diện cũng đọc được tệp dự đoán đã xuất.
 
-Với mỗi khía cạnh, bảng tổng hợp tính mỗi bài đánh giá tối đa một lần.
-Mẫu số là số bài đánh giá mà mô hình dự đoán có khía cạnh đó. Vì vậy, việc
-nhắc lại trong một bài không làm tăng trọng số của bài dài. Một bài có cả
-ý kiến tích cực lẫn tiêu cực về cùng khía cạnh được tính một phiếu
-\emph{xung đột}, tương tự bài có dự đoán xung đột tường minh. Ý kiến
-tích cực hoặc tiêu cực được ưu tiên hơn ý kiến trung tính. Người dùng có
-thể mở từng khía cạnh để xem các cụm ý kiến và bài đánh giá gốc tạo nên
-số đếm. Các tỷ lệ phần trăm này mô tả dự đoán của mô hình trên các bài
-đánh giá được tải lên. Chương~\ref{ch:evaluation} đánh giá riêng độ chính
-xác của từng bộ bốn trên tập giữ riêng.
+\textbf{Mỗi bài được tính một lần cho mỗi khía cạnh.} Giả sử mô hình nhận ra mười bài có nói về độ sạch của phòng và xếp sáu bài vào nhóm tích cực. Tỷ lệ hiển thị là \(6/10=60\%\). Một khách khen phòng sạch ba lần trong cùng một bài vẫn chỉ góp một phiếu. Một bài vừa khen vừa chê cùng khía cạnh được tính là \emph{xung đột}, tương tự khi mô hình dự đoán trực tiếp nhãn này. Ý kiến tích cực hoặc tiêu cực được ưu tiên hơn ý kiến trung tính.
 
-Đợt kiểm tra trên trình duyệt được ghi nhận đã thử xử lý theo lô và bảng
-tổng hợp với bộ dự đoán giả lập. Chương~\ref{ch:evaluation} báo cáo số
-đo từ các checkpoint đã huấn luyện và được đánh giá bằng quy trình
-nghiên cứu. Kiểm thử toàn trình trên trình duyệt với checkpoint đã huấn
-luyện vẫn là một phép kiểm thử hệ thống riêng.
+Người dùng có thể mở từng khía cạnh để đọc các cụm từ và bài đánh giá đứng sau tỷ lệ này. Nhóm dùng bộ dự đoán giả lập để kiểm tra xử lý nhiều câu và giao diện trên trình duyệt. Chương~\ref{ch:evaluation} chấm dự đoán của mô hình đã huấn luyện theo nhãn tham chiếu trên tập test.
 
 
-\chapter{Thực nghiệm và đánh giá}\label{ch:evaluation}
+\chapter{Các thí nghiệm cho thấy điều gì?}\label{ch:evaluation}
 
-\section{Chỉ số đánh giá và so khớp chính xác}
+\section{Khi nào một dự đoán được tính là đúng?}
 
-Trong mỗi câu, bộ chấm ghép từng dự đoán đã chuẩn hóa với một nhãn tham chiếu.
-Một bộ bốn được tính là dương tính đúng (TP) khi khớp cả đối tượng, khía cạnh,
-cụm ý kiến và cảm xúc. Một bộ bốn dự đoán không ghép được tính là dương tính
-giả (FP), còn một bộ bốn tham chiếu không ghép được tính là âm tính giả (FN).
-Vì vậy, kéo dài cụm ý kiến thêm một từ có thể tạo ra một FP và một FN dù ba
-trường còn lại đều đúng. Bộ chấm cộng số đếm trên toàn bộ câu kiểm thử của
-từng miền rồi tính độ chính xác (precision), độ bao phủ (recall) và F1 cân bằng
-từ các tổng này~\cite[Mục~8.3]{manning2008}.
+Trong mỗi câu, mỗi bộ bốn dự đoán được ghép với tối đa một bộ bốn tham chiếu. Hai bộ phải khớp cả đối tượng, khía cạnh, cụm ý kiến và cảm xúc sau khi chuẩn hóa. Mỗi cặp khớp tính là một dự đoán đúng (TP), mỗi dự đoán không ghép được tính là một dự đoán sai (FP), còn mỗi bộ tham chiếu bị bỏ sót tính là một FN. Khi huấn luyện, hàm mất mát trong Công thức~\eqref{eq:t5-loss} chấm từng token. Khi kiểm thử, đơn vị được chấm là cả bộ bốn.
+
+Xét lượt chạy Paraphrase trên tập test TXT gốc của Coursera. Mô hình dự đoán 772 bộ bốn hợp lệ. Trong đó, 73 bộ khớp với một trong 236 bộ tham chiếu. \textbf{Precision} cho biết có bao nhiêu dự đoán đúng trong số các dự đoán đã đưa ra, ở đây là \(73/772=9{,}46\%\). \textbf{Recall} cho biết mô hình tìm được bao nhiêu bộ trong số các bộ cần tìm, ở đây là \(73/236=30{,}93\%\). \textbf{F1} kết hợp hai chỉ số trên và đạt \(146/(772+236)=14{,}48\%\). Nhóm cộng số đếm trên toàn bộ câu test của từng miền rồi mới tính điểm (trung bình vi mô)~\cite[Mục~8.3]{manning2008}.
+
 \begin{equation}
  P=\frac{\mathrm{TP}}{\mathrm{TP}+\mathrm{FP}},\qquad
  R=\frac{\mathrm{TP}}{\mathrm{TP}+\mathrm{FN}},\qquad
  F_1=\frac{2\mathrm{TP}}{2\mathrm{TP}+\mathrm{FP}+\mathrm{FN}}.
  \label{eq:exact-micro-f1}
 \end{equation}
-Các chỉ số trên được tính theo trung bình vi mô. Nếu một câu không có cả dự
-đoán lẫn nhãn tham chiếu thì câu đó đóng góp bằng không vào cả ba số đếm.
-Các bảng biểu diễn chỉ
-số bằng phần trăm và chênh lệch bằng điểm phần trăm. Chênh lệch được tính
-từ số đếm gốc trước khi làm tròn.
-
-Hàm mục tiêu huấn luyện trong Phương trình~\eqref{eq:t5-loss} thưởng cho từng
-token tham chiếu. Khi đánh giá, một bộ bốn đúng một phần không được tính là
-khớp chính xác. Chẳng hạn, lượt chạy Paraphrase trên tập kiểm thử Coursera
-được cung cấp sinh 772 bộ bốn hợp lệ. Có đúng 73 bộ khớp với 236 bộ tham chiếu,
-nên độ chính xác là \(73/772=9.46\%\), độ bao phủ là \(73/236=30.93\%\) và
-F1 là \(146/(772+236)=14.48\%\).
+Một câu có nhãn rỗng và không có dự đoán đóng góp bằng 0 vào cả ba số đếm. Các bảng dùng phần trăm cho điểm số và điểm phần trăm cho chênh lệch. Nhóm tính chênh lệch trước khi làm tròn.
 
 \begin{table}[H]
-\centering\small
-\caption[Thiết kế hai thí nghiệm]{Các lựa chọn huấn luyện và đánh giá trong hai phép so sánh. Mỗi miền có các lượt chạy riêng.}
-\begin{tabularx}{\linewidth}{@{}lXX@{}}
+\centering
+\caption[Ba thí nghiệm của nhóm]{Mỗi thí nghiệm thay đổi yếu tố nào? Nhóm so sánh riêng trong từng miền.}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{.21\linewidth}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
 \toprule
- & Thí nghiệm 1 & Thí nghiệm 2 \\
+Thí nghiệm & Yếu tố thay đổi & Điều kiện giữ giống nhau \\
 \midrule
-Biến thay đổi & Biểu diễn đích & Nhãn huấn luyện \\
-Mô hình nền & T5-base & Paraphrase T5-small \\
-Cách chia dữ liệu & Các tập TXT công bố & Chia XML theo bài đánh giá \\
-Ngân sách huấn luyện & 20 epoch & 240 bước cập nhật mỗi mô hình \\
-Quy tắc chọn checkpoint & F1 cao nhất trên tập phát triển & Checkpoint cơ sở cố định và lượt chạy tương ứng dùng nhãn cuối cùng \\
+1. Định dạng & GAS hoặc Paraphrase & T5-base, các tập TXT gốc, 20 lượt huấn luyện \\
+2. Nhãn & Nhãn gốc hoặc nhãn đã bổ sung & Paraphrase T5-small, chia XML theo bài đánh giá, 240 bước cập nhật \\
+3. Mô hình & T5-base hoặc BART-base & Cùng định dạng, các tập TXT gốc, 20 lượt huấn luyện \\
 \bottomrule
 \end{tabularx}
 \end{table}
+
 \clearpage
-\section{Thí nghiệm 1 về GAS-T5 và Paraphrase-T5}
+\section{Với cùng T5-base, viết đầu ra theo GAS hay Paraphrase cho kết quả tốt hơn?}
 \label{sec:exp-one}
 
-\subsection{So sánh phương pháp trên các tập TXT gốc}
-Cách biểu diễn đích ảnh hưởng thế nào đến kết quả trích xuất khi giữ cố định
-mô hình nền và cách chia dữ liệu? Nhóm huấn luyện một mô hình T5-base riêng
-cho mỗi tổ hợp phương pháp và miền. Cả hai phương pháp đều dùng cách chia
-TXT gốc của OATS, seed 42, 20 epoch, AdamW với tốc độ học \(3\times10^{-4}\),
-kích thước lô 16 và giải mã tham lam với giới hạn 128 token mới. Nhóm chọn
-checkpoint của từng lượt chạy theo F1 so khớp chính xác trên tập phát triển
-rồi đánh giá trên tập kiểm thử tương ứng. Trong mỗi miền, hai phương pháp
-dùng chung các dòng kiểm thử và nhãn tham chiếu. Hồ sơ chạy lưu mã băm nhận dạng
-các tập dữ liệu, epoch được chọn và sáu bản tóm tắt đánh giá. \expOneLink.
+\subsection{Nhóm giữ những điều kiện nào giống nhau?}
+Trong từng miền, nhóm huấn luyện T5-base riêng với GAS và Paraphrase. Hai lượt chạy đều dùng các tập TXT gốc của OATS, seed 42, 20 lượt huấn luyện, 16 câu mỗi lô và AdamW với tốc độ học ban đầu \(3\times10^{-4}\). Mỗi lượt dùng giải mã tham lam và sinh tối đa 128 token mới. Nhóm chọn riêng bản lưu có F1 so khớp chính xác cao nhất trên tập dev của từng lượt chạy, rồi chấm hai định dạng trên cùng các câu test và nhãn tham chiếu. Hồ sơ thí nghiệm lưu mã băm của các tập dữ liệu, lượt huấn luyện được chọn và kết quả của cả sáu lần chạy. \expOneLink.
 
-\subsection{Kết quả theo miền}
+\subsection{Định dạng nào đạt F1 cao hơn ở từng miền?}
+\textbf{GAS đạt F1 cao hơn trên Amazon Fine Foods}, với 22,66\% so với 21,01\% của Paraphrase. \textbf{Paraphrase đạt F1 cao hơn trên Coursera và Hotels}, với 14,48\% so với 11,10\% trên Coursera và 38,88\% so với 34,72\% trên Hotels.
+
 \begin{table}[H]
- \centering\small
+ \centering
+ \setlength{\tabcolsep}{4pt}
  \caption[Thí nghiệm 1 về so sánh phương pháp với T5-base]{Thí nghiệm 1.
  T5-base trên các tập kiểm thử TXT gốc của OATS, seed 42. Số in đậm là
  F1 so khớp chính xác cao hơn trong từng miền.}
@@ -591,66 +498,37 @@ các tập dữ liệu, epoch được chọn và sáu bản tóm tắt đánh g
  \toprule
  Miền & Phương pháp & P (\%) & R (\%) & F1 (\%) & TP & FP & FN \\
  \midrule
- Amazon Fine Foods & GAS        & 24.72 & 20.91 & \textbf{22.66} & 202 & 615 & 764 \\
-                   & Paraphrase & 21.55 & 20.50 & 21.01          & 198 & 721 & 768 \\
+ Amazon Fine Foods & GAS        & 24,72 & 20,91 & \textbf{22,66} & 202 & 615 & 764 \\
+                   & Paraphrase & 21,55 & 20,50 & 21,01          & 198 & 721 & 768 \\
  \addlinespace
- Coursera          & GAS        &  7.10 & 25.42 & 11.10          &  60 & 785 & 176 \\
-                   & Paraphrase &  9.46 & 30.93 & \textbf{14.48} &  73 & 699 & 163 \\
+ Coursera          & GAS        &  7,10 & 25,42 & 11,10          &  60 & 785 & 176 \\
+                   & Paraphrase &  9,46 & 30,93 & \textbf{14,48} &  73 & 699 & 163 \\
  \addlinespace
- Hotels            & GAS        & 29.94 & 41.32 & 34.72          & 100 & 234 & 142 \\
-                   & Paraphrase & 33.74 & 45.87 & \textbf{38.88} & 111 & 218 & 131 \\
+ Hotels            & GAS        & 29,94 & 41,32 & 34,72          & 100 & 234 & 142 \\
+                   & Paraphrase & 33,74 & 45,87 & \textbf{38,88} & 111 & 218 & 131 \\
  \bottomrule
  \end{tabular}
 \end{table}
 
-Trên Amazon Fine Foods, GAS cao hơn 1.65 điểm F1, khớp thêm bốn bộ bốn
-tham chiếu và giảm 106 dương tính giả. Paraphrase cao hơn 3.38 điểm trên
-Coursera và 4.16 điểm trên Hotels. Trên cả hai miền này, Paraphrase cải thiện
-cả độ chính xác lẫn độ bao phủ. Khi diễn giải kết quả cần xét phân bố nhãn
-trong tập kiểm thử. Trên Coursera, 726 trong 899 dòng kiểm thử có nhãn tham
-chiếu rỗng. Trên Hotels, số tương ứng là 850 trong 980 dòng. Mỗi bộ bốn dự
-đoán trên các dòng đó đều tính là FP. Các tệp TXT thiếu mã định danh bài
-đánh giá nên không thể kiểm tra liệu các câu thuộc cùng một bài có nằm ở
-những tập khác nhau hay không.
+Trên Amazon, GAS tìm đúng thêm 4 bộ bốn và giảm 106 dự đoán sai, nên cao hơn 1,65 điểm F1. Trên Coursera và Hotels, Paraphrase cải thiện cả precision và recall, với F1 cao hơn lần lượt 3,38 và 4,16 điểm. Trong tập test, 726 trong 899 câu Coursera và 850 trong 980 câu Hotels có nhãn tham chiếu rỗng. Mỗi bộ bốn dự đoán trên các câu đó đều được tính là FP. Tệp TXT không chứa mã bài đánh giá nên nhóm không thể dò theo mã bài để kiểm tra câu từ cùng một bài có nằm ở các tập khác nhau hay không.
 
-Khi đối chiếu dự đoán và nhãn tham chiếu của sáu lượt chạy, nhóm ghi nhận
-1,030 trường hợp lệch ở cụm ý kiến, 477 ở khía cạnh, 469 ở đối tượng và
-249 ở cảm xúc. Một cặp có thể lệch ở nhiều trường. Số lỗi cụm ý kiến cho
-thấy sau khi nhận ra một từ mang cảm xúc, việc xác định ranh giới của cả
-cụm thường khó hơn. Ví dụ, dự đoán \emph{enjoyed} khi tham chiếu là
-\emph{greatly enjoyed} không được tính là khớp chính xác dù đối tượng, khía cạnh
-và cực tính đều đúng. Ví dụ này minh họa quy tắc chấm điểm.
+Khi đối chiếu dự đoán với tham chiếu trong sáu lượt chạy, nhóm ghi nhận 1.030 trường hợp sai cụm ý kiến, 477 sai khía cạnh, 469 sai đối tượng và 249 sai cảm xúc. Một cặp có thể sai ở nhiều trường. Chẳng hạn, nếu mô hình viết \emph{enjoyed} trong khi tham chiếu là \emph{greatly enjoyed}, cả bộ bốn mất điểm dù ba trường còn lại đều đúng.
 
 \clearpage
-\section{Thí nghiệm 2 về bổ sung nhãn huấn luyện}
+\section{Bổ sung nhãn huấn luyện có giúp T5-small tìm đúng nhiều ý kiến hơn không?}
 \label{sec:exp-two}
 
-\subsection{Thiết kế theo cặp trên các tập chia theo bài đánh giá}
-Kết quả thay đổi thế nào khi cùng một mô hình xem cùng các câu huấn luyện
-nhưng có thêm nhãn bộ bốn? Trong mỗi miền, nhóm khởi tạo hai mô hình
-Paraphrase T5-small từ cùng trọng số tiền huấn luyện. Một mô hình nhận nhãn
-gốc, mô hình còn lại nhận bộ nhãn bổ sung cuối cùng. Cả hai dùng seed 42,
-cùng thứ tự 1,920 mẫu huấn luyện, kích thước lô 8, AdamW với tốc độ học
-\(5\times10^{-4}\) và 240 bước cập nhật. Cả hai lượt chạy đều có đủ 45 mẫu
-ứng viên được chọn ban đầu cho miền đó, kể cả các câu mà đề xuất bổ sung
-nhãn sau đó bị rút lại. Hiệu ứng đo được vì vậy áp dụng cho lịch huấn luyện
-này, trong đó nhóm chủ động đưa các mẫu đã rà soát vào.
+\subsection{Hai mô hình học từ những nhãn nào?}
+Trong mỗi miền, hai mô hình Paraphrase T5-small bắt đầu từ cùng trọng số tiền huấn luyện và học cùng 1.920 mẫu theo cùng thứ tự. Một mô hình dùng nhãn gốc, mô hình kia dùng nhãn đã bổ sung. Lịch huấn luyện gồm cả 45 câu được chọn để rà soát, kể cả những câu có đề xuất bị rút. Cả hai lượt dùng seed 42, lô 8 mẫu và 240 bước cập nhật bằng AdamW với tốc độ học ban đầu \(5\times10^{-4}\). Hai mô hình dùng cùng danh mục khía cạnh rút từ tập train và giải mã tham lam với tối đa 80 token mới.
 
-Các lượt thử trên tập phát triển dùng nhãn sơ bộ. Nhóm chốt bộ nhãn cuối
-cùng và quy tắc chọn checkpoint trước khi chấm tập kiểm thử. Mỗi cặp cuối
-cùng gồm checkpoint cơ sở dùng nhãn gốc và một mô hình được huấn luyện
-với bộ nhãn bổ sung cuối cùng. Nhóm chỉ dùng lại checkpoint bổ sung có sẵn
-khi dữ liệu huấn luyện của checkpoint khớp phiên bản cuối. Cả hai mô hình
-dùng cùng danh mục khía cạnh rút từ tập huấn luyện và giải mã tham lam,
-tối đa 80 token mới. Tập kiểm thử gồm 911 câu trong 185 bài đánh giá Amazon,
-894 câu trong 185 bài đánh giá Coursera và 991 câu trong 186 bài đánh giá
-Hotels. Một lượt chấm độc lập dựng lại 2,796 dòng kiểm thử này từ XML, đối
-chiếu mã định danh câu, văn bản, nhãn tham chiếu và phân tích lại các đầu
-ra đã lưu. Tổng TP, FP và FN khớp kết quả đã ghi. \expTwoLink.
+Các lượt thử ban đầu trên tập dev dùng nhãn sơ bộ. Trước khi chấm trên tập test, nhóm chốt bộ nhãn và quy tắc chọn bản lưu. Mỗi cặp gồm bản lưu dùng nhãn gốc và mô hình được huấn luyện bằng bộ nhãn bổ sung cuối cùng. Nhóm chỉ dùng lại một bản lưu bổ sung nếu dữ liệu huấn luyện của bản đó khớp với phiên bản cuối.
 
-\subsection{Kết quả trên toàn bộ các tập kiểm thử}
+\subsection{Điểm test thay đổi bao nhiêu?}
+\textbf{Coursera có mức cải thiện rõ nhất.} Khi dùng nhãn bổ sung, F1 tăng từ 15,99\% lên 20,01\%. Mô hình tìm đúng thêm 18 bộ bốn và giảm 165 dự đoán sai. Trên Amazon Fine Foods và Hotels, F1 thay đổi ít hơn.
+
 \begin{table}[H]
- \centering\small
+ \centering
+ \setlength{\tabcolsep}{4pt}
  \caption[Thí nghiệm 2 với nhãn gốc và nhãn bổ sung]{Thí nghiệm 2.
  Paraphrase T5-small trên toàn bộ các tập kiểm thử chia theo bài đánh giá,
  seed 42. Hai dòng của mỗi miền dùng chung nhãn tham chiếu.}
@@ -659,31 +537,29 @@ ra đã lưu. Tổng TP, FP và FN khớp kết quả đã ghi. \expTwoLink.
  \toprule
  Miền & Nhãn huấn luyện & P (\%) & R (\%) & F1 (\%) & TP & FP & FN \\
  \midrule
- Amazon Fine Foods & Gốc    & 15.40 & 16.75 & 16.05 & 134 & 736 & 666 \\
-                   & Bổ sung & 15.40 & 17.50 & 16.38 & 140 & 769 & 660 \\
+ Amazon Fine Foods & Gốc    & 15,40 & 16,75 & 16,05 & 134 & 736 & 666 \\
+                   & Bổ sung & 15,40 & 17,50 & 16,38 & 140 & 769 & 660 \\
  \addlinespace
- Coursera          & Gốc    & 15.74 & 16.25 & 15.99 & 130 & 696 & 670 \\
-                   & Bổ sung & 21.80 & 18.50 & 20.01 & 148 & 531 & 652 \\
+ Coursera          & Gốc    & 15,74 & 16,25 & 15,99 & 130 & 696 & 670 \\
+                   & Bổ sung & 21,80 & 18,50 & 20,01 & 148 & 531 & 652 \\
  \addlinespace
- Hotels            & Gốc    & 26.04 & 28.86 & 27.38 & 318 & 903 & 784 \\
-                   & Bổ sung & 26.79 & 28.22 & 27.49 & 311 & 850 & 791 \\
+ Hotels            & Gốc    & 26,04 & 28,86 & 27,38 & 318 & 903 & 784 \\
+                   & Bổ sung & 26,79 & 28,22 & 27,49 & 311 & 850 & 791 \\
  \bottomrule
  \end{tabular}
 \end{table}
 
+Nhóm chấm 911 câu thuộc 185 bài đánh giá Amazon, 894 câu thuộc 185 bài Coursera và 991 câu thuộc 186 bài Hotels. Để kiểm tra lại, nhóm dựng lại toàn bộ 2.796 câu test từ XML, đối chiếu mã câu, văn bản và nhãn tham chiếu, rồi phân tích lại các dự đoán đã lưu. Tổng TP, FP và FN khớp với kết quả đã ghi. \expTwoLink.
+
 \clearpage
-\subsection{Chênh lệch theo cặp và độ bất định}
-Nhóm ước lượng độ bất định của chênh lệch F1 so khớp chính xác theo cặp
-bằng cách lấy mẫu lại có hoàn lại 4,000 lần ở mỗi miền, với đơn vị lấy mẫu
-là toàn bộ bài đánh giá trong tập kiểm thử. Mỗi lần lấy mẫu dùng cùng các
-bài đánh giá, với cùng số lần xuất hiện của từng bài, cho cả hai hệ thống.
-Nhóm cộng các số đếm ở cấp câu trong những bài được lấy mẫu, tính lại cả
-hai điểm F1 rồi lấy điểm của mô hình dùng nhãn bổ sung trừ điểm của mô hình
-dùng nhãn gốc. Theo phương pháp phân vị của Efron và Tibshirani~\cite[Mục~13.3]{efron1993},
-hai đầu khoảng là phân vị 2.5 và 97.5 của các chênh lệch theo cặp đó.
+\subsection{Mức thay đổi chắc chắn đến đâu?}
+Coursera tăng \textbf{4,02 điểm F1}, với khoảng tin cậy 95\% từ \textbf{1,80 đến 6,16 điểm}. Cả hai đầu khoảng đều lớn hơn 0. Khoảng ước lượng của Amazon Fine Foods và Hotels đều chứa 0, nên chiều thay đổi ở hai miền này còn chưa rõ.
+
+Để ước lượng khoảng này, nhóm lấy mẫu lại 4.000 lần từ các bài đánh giá test của mỗi miền. Mỗi lần, nhóm lấy ngẫu nhiên từng bài nguyên vẹn, cho phép một bài xuất hiện nhiều lần. Hai mô hình luôn được chấm trên cùng mẫu bài. Nhóm cộng các số đếm, tính lại F1 rồi lấy F1 của mô hình dùng nhãn bổ sung trừ F1 của mô hình dùng nhãn gốc. Hai đầu khoảng là phân vị 2,5 và 97,5 của các chênh lệch thu được~\cite[Mục~13.3]{efron1993}.
 
 \begin{table}[H]
- \centering\small
+ \centering
+ \setlength{\tabcolsep}{4pt}
  \caption[Hiệu ứng bổ sung nhãn theo cặp và độ bất định]{Thí nghiệm 2.
  Chênh lệch khi dùng nhãn huấn luyện bổ sung. Đây là các khoảng bootstrap
  95\% theo cặp, lấy mẫu theo bài đánh giá và tính bằng điểm F1.}
@@ -692,21 +568,14 @@ hai đầu khoảng là phân vị 2.5 và 97.5 của các chênh lệch theo c�
  \toprule
  Miền & \(\Delta\)TP & \(\Delta\)FP & \(\Delta F_1\) (điểm) & Khoảng 95\% \\
  \midrule
- Amazon Fine Foods & \(+6\)  & \(+33\)  & \(+0.34\) & \([-1.60,\,+2.36]\) \\
- Coursera          & \(+18\) & \(-165\) & \(+4.02\) & \([+1.80,\,+6.16]\) \\
- Hotels            & \(-7\)  & \(-53\)  & \(+0.11\) & \([-2.12,\,+2.24]\) \\
+ Amazon Fine Foods & \(+6\)  & \(+33\)  & \(+0{,}34\) & \([-1{,}60;\,+2{,}36]\) \\
+ Coursera          & \(+18\) & \(-165\) & \(+4{,}02\) & \([+1{,}80;\,+6{,}16]\) \\
+ Hotels            & \(-7\)  & \(-53\)  & \(+0{,}11\) & \([-2{,}12;\,+2{,}24]\) \\
  \bottomrule
  \end{tabular}
 \end{table}
 
-Coursera cải thiện rõ nhất. Độ chính xác tăng 6.06 điểm và độ bao phủ tăng
-2.25 điểm. Trên Amazon Fine Foods, mô hình khớp thêm 42 bộ tham chiếu
-và mất 36 kết quả khớp trước đó, nên số dương tính đúng tăng ròng sáu và số
-dương tính giả tăng 33. Độ chính xác vẫn là 15.40\% khi làm tròn đến hai chữ
-số thập phân. Trên Hotels, số dương tính giả giảm 53 nên độ chính xác tăng.
-Mô hình mất 74 kết quả khớp trước đó và có thêm 67 kết quả khớp mới, làm
-độ bao phủ giảm từ 28.86\% xuống 28.22\%. Cả khoảng của Amazon và của
-Hotels đều chứa giá trị không.
+Trên Coursera, precision tăng 6,06 điểm và recall tăng 2,25 điểm. Trên Amazon, mô hình dùng nhãn bổ sung tìm đúng thêm 42 bộ và bỏ sót 36 bộ trước đó đã tìm đúng. Số dự đoán sai tăng 33, nên precision vẫn là 15,40\% khi làm tròn đến hai chữ số thập phân. Trên Hotels, mô hình tìm đúng thêm 67 bộ, bỏ sót 74 bộ trước đó đã tìm đúng và giảm 53 dự đoán sai. Precision tăng, còn recall giảm từ 28,86\% xuống 28,22\%.
 
 \begin{figure}[H]
 \centering
@@ -730,36 +599,40 @@ các bài đánh giá trong tập kiểm thử giữ riêng. Mốc không tươn
 \label{fig:interval}
 \end{figure}
 
-Cùng một câu có thể xuất hiện trong các bài đánh giá khác nhau. Để kiểm tra
-độ nhạy, nhóm loại khỏi tập kiểm thử những câu có văn bản trùng câu huấn
-luyện được bổ sung nhãn sau khi chuẩn hóa chữ hoa, chữ thường và khoảng
-trắng. Thao tác này loại một câu Amazon, bảy câu Coursera và ba câu Hotels.
-Chênh lệch F1 tương ứng là \(+0.34\), \(+4.12\) và \(+0.10\) điểm.
-Bảng~\ref{tab:experiment-two} vẫn dùng toàn bộ câu kiểm thử giữ riêng.
+Các bài đánh giá khác nhau đôi khi có câu trùng nhau. Nhóm thử loại các câu test trùng với câu train đã bổ sung nhãn sau khi chuẩn hóa chữ hoa, chữ thường và khoảng trắng. Có 1 câu Amazon, 7 câu Coursera và 3 câu Hotels bị loại. Chênh lệch F1 khi đó lần lượt là \(+0{,}34\), \(+4{,}12\) và \(+0{,}10\) điểm. Bảng~\ref{tab:experiment-two} dùng toàn bộ tập test.
 
 \clearpage
-\clearpage
 
-\section{So sánh T5-base và BART-base trên OATS}
+\section{Khi dùng cùng dữ liệu và định dạng, T5-base hay BART-base đạt F1 cao hơn?}
 \label{sec:exp-three}
-Nhóm ghép sáu kết quả đánh giá T5-base đã lưu với sáu kết quả đánh giá BART-base
-trên các tập chia TXT có sẵn của OATS (\texttt{provided\_split}). Trước khi
-tính chênh lệch, nhóm đối chiếu định dạng đầu ra, seed, dấu vân tay của các tập
-chia và số mẫu kiểm thử. Mỗi chênh lệch bằng F1 của BART-base trừ F1 của T5-base,
-tính từ F1 so khớp chính xác chưa làm tròn và biểu diễn theo điểm phần trăm.
+
+T5-base đạt F1 so khớp chính xác cao hơn BART-base trong cả sáu cặp ở seed~42.
+Chênh lệch nhỏ nhất thuộc về Coursera với GAS. T5-base đạt 11,10\% và
+BART-base đạt 9,26\%, cách nhau 1,84 điểm F1. Chênh lệch lớn nhất thuộc về
+Amazon Fine Foods với GAS. Hai mô hình lần lượt đạt 22,66\% và 2,55\%,
+cách nhau 20,11 điểm.
+
+Bảng~\ref{tab:experiment-three} so sánh hai mô hình trên các tập test TXT gốc
+của OATS. Với từng cặp, nhóm đối chiếu định dạng đầu ra, seed, mã băm của
+các tập dữ liệu và số câu test. Cột cuối lấy F1 của BART-base trừ F1 của
+T5-base trước khi làm tròn. Giá trị âm nghĩa là T5-base đạt điểm cao hơn.
+Hình~\ref{fig:bart-t5} minh họa sáu cặp so sánh này.
 
 \begin{table}[H]
- \centering\small
- \setlength{\tabcolsep}{3pt}
- \caption[So sánh T5-base và BART-base trên tập kiểm thử]{Độ chính xác, độ bao phủ và
- F1 so khớp chính xác (\%) trên các tập chia TXT có sẵn, seed 42.}
+ \centering
+ \setlength{\tabcolsep}{2.5pt}
+ \caption[T5-base và BART-base trên cùng các câu test]{Precision (P), recall (R) và F1 so khớp chính xác (\%) trên tập test ở seed~42. Cột Test ghi số câu.}
  \label{tab:experiment-three}
  \input{../final-report/materials/bart_vs_t5_rows.tex}
+ % Dùng dấu phẩy thập phân khi hiển thị các số liệu chung của hai bản.
+ \ExplSyntaxOn
+ \tl_replace_all:Nnn \BartComparisonRows {.} {,}
+ \ExplSyntaxOff
  \begin{tabular}{@{}llrrrrrrrr@{}}
  \toprule
  & & & \multicolumn{3}{c}{T5-base} & \multicolumn{3}{c}{BART-base} & \\
  \cmidrule(lr){4-6}\cmidrule(lr){7-9}
- Miền & Phương pháp & Số mẫu & P & R & F1 & P & R & F1 & $\Delta$F1 \\
+ Miền & Định dạng & Test & P & R & F1 & P & R & F1 & $\Delta$F1 \\
  \midrule
  \BartComparisonRows
  \bottomrule
@@ -769,152 +642,125 @@ tính từ F1 so khớp chính xác chưa làm tròn và biểu diễn theo đi�
 \begin{figure}[H]
  \centering
  \includegraphics[width=\linewidth]{hinh/bart_vs_t5_seed42.pdf}
- \caption{F1 so khớp chính xác theo mô hình nền, định dạng đầu ra và miền trên
- các tập kiểm thử TXT có sẵn, seed 42.}
+ \caption{F1 so khớp chính xác của T5-base và BART-base theo miền và định dạng đầu ra trên các tập test TXT gốc ở seed~42.}
  \label{fig:bart-t5}
 \end{figure}
 
-Trên Hotels, T5-base dẫn 9.67 điểm F1 với GAS (34.72\% so với 25.05\%) và
-18.92 điểm với Paraphrase (38.88\% so với 19.96\%). Trên Coursera, T5-base
-dẫn 1.84 điểm với GAS (11.10\% so với 9.26\%) và 3.73 điểm với Paraphrase
-(14.48\% so với 10.76\%). Trên Amazon Fine Foods, mức chênh lệch là 20.11 điểm
-với GAS (22.66\% so với 2.55\%) và 3.52 điểm với Paraphrase (21.01\% so với
-17.49\%).
+\section{Vì sao nhận ra lời khen mà mô hình vẫn có thể mất điểm?}
 
-T5-base xếp trên BART-base với cả GAS và Paraphrase ở từng miền trong ba
-miền Hotels, Coursera và Amazon Fine Foods.
+Xét câu test \emph{This was a fantastic class} của Coursera (bài đánh giá 1585,
+câu 0). Cả hai mô hình T5-small đều nhận ra khía cạnh \emph{course general},
+từ thể hiện ý kiến \emph{fantastic} và cảm xúc tích cực. Mô hình học từ nhãn
+gốc ghi đối tượng là \texttt{NULL}. Mô hình học từ nhãn bổ sung ghi
+\emph{class}, đúng từ mà người viết dùng trong câu. Chỉ dự đoán thứ hai khớp cả bốn trường.
 
-\section{Phân tích lỗi và thảo luận}
+Nhãn huấn luyện cũng ảnh hưởng đến số lần mô hình trích xuất ý kiến từ những
+câu có nhãn tham chiếu rỗng. Trên các câu này của Coursera, số dự đoán sai
+giảm từ 171 xuống 125. Mức giảm 46 dự đoán này đóng góp vào tổng mức giảm
+165 dự đoán sai trên cả tập test.
 
-Câu kiểm thử \emph{This was a fantastic class} của Coursera (bài đánh giá
-1585, câu 0) minh họa cách tính điểm so khớp chính xác. Cả hai mô hình đều dự
-đoán đúng khía cạnh tham chiếu \emph{course general}, ý kiến \emph{fantastic}
-và cảm xúc tích cực. Mô hình dùng nhãn gốc sinh đối tượng hàm ẩn
-(\texttt{NULL}). Mô hình dùng nhãn bổ sung sinh \emph{class}, khớp với đối
-tượng được gán nhãn và khôi phục đúng cả bộ bốn. Một nguồn thay đổi khác là
-các dự đoán trên câu có tham chiếu rỗng. Với những câu này, mô hình Coursera
-cho 171 dự đoán dương tính giả khi dùng nhãn gốc và 125 khi dùng nhãn bổ
-sung. Chênh lệch 46 dự đoán chiếm một phần trong mức giảm ròng 165 dự đoán
-dương tính giả.
-
-Khi tổng hợp dự đoán, bảng điều khiển dùng hai trường khía cạnh và cảm xúc.
-Phép phân tích thứ hai rút mỗi bộ bốn về hai trường này rồi tính micro-F1
-trên cùng các câu kiểm thử. Bảng~\ref{tab:projected} cho thấy điểm của cặp
-khía cạnh và cảm xúc trên Hotels tăng dù F1 so khớp chính xác hầu như giữ
-nguyên. Trên Amazon, điểm cặp giảm dù F1 so khớp chính xác tăng nhẹ. Dự đoán
-sai đoạn văn bản của đối tượng hoặc ý kiến có thể làm bộ bốn mất khớp chính
-xác trong khi cặp khía cạnh và cảm xúc vẫn đúng. Các số đếm theo câu này
-chưa đo trực tiếp sai số của tỷ lệ hiển thị ở cấp bài đánh giá trên bảng
-điều khiển.
+Nếu chỉ chấm khía cạnh và cảm xúc, cả hai dự đoán trong ví dụ về lớp học đều
+được tính đúng. Bảng~\ref{tab:projected} áp dụng cách chấm này cho toàn bộ
+các câu test. Trên Hotels, F1 khi xét hai trường tăng từ 50,71\% lên 52,23\%,
+trong khi F1 so khớp cả bộ bốn chỉ tăng 0,11 điểm. Trên Amazon Fine Foods,
+điểm hai trường giảm dù F1 cả bộ bốn tăng nhẹ. Các điểm số này tính theo
+từng câu. Tỷ lệ trên bảng tổng hợp được tính theo từng bài đánh giá.
 
 \begin{table}[H]
-\centering\small
-\caption[Điểm cho cặp khía cạnh và cảm xúc]{Thí nghiệm 2. Micro-F1 (\%) theo
-câu cho cặp khía cạnh và cảm xúc, bỏ qua đoạn văn bản của đối tượng và ý kiến.}
+\centering
+\caption[F1 khi chấm khía cạnh và cảm xúc]{Thí nghiệm 2. Micro-F1 (\%) ở cấp câu khi chỉ so khớp hai trường khía cạnh và cảm xúc.}
 \label{tab:projected}
 \begin{tabular}{@{}lrr@{}}
 \toprule
 Miền & Nhãn gốc & Nhãn bổ sung \\
 \midrule
-Amazon Fine Foods & 45.63 & 44.47 \\
-Coursera          & 37.76 & 40.57 \\
-Hotels            & 50.71 & 52.23 \\
+Amazon Fine Foods & 45,63 & 44,47 \\
+Coursera          & 37,76 & 40,57 \\
+Hotels            & 50,71 & 52,23 \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-\section{Hạn chế}
+\section{Các kết quả này áp dụng trong phạm vi nào?}
 
-Các khoảng trong Bảng~\ref{tab:paired-effects} đo biến thiên giữa các bài
-đánh giá kiểm thử với một cặp mô hình đã huấn luyện cho mỗi miền. Cần lặp lại
-với các seed độc lập để ước lượng biến thiên do huấn luyện mô hình. AI quyết
-định các đề xuất bổ sung nhãn. Mức độ đồng thuận với người gán nhãn độc lập
-vẫn chưa được xác định, nhất là khi đối tượng hoặc ranh giới của ý kiến mơ hồ.
-Thí nghiệm bổ sung nhãn và thí nghiệm so sánh mô hình nền khác nhau về dữ
-liệu huấn luyện, kích thước mô hình và ngân sách huấn luyện. Mức thay đổi
-gắn với nhãn bổ sung là chênh lệch trong từng miền ở
-Bảng~\ref{tab:paired-effects}. Bảng~\ref{tab:experiment-one} trả lời câu hỏi
-về cách biểu diễn đầu ra với T5-base. Thứ hạng mô hình nền trong
-Bảng~\ref{tab:experiment-three} áp dụng cho các tập chia TXT có sẵn và một
-seed huấn luyện.
+Mỗi thí nghiệm trả lời một câu hỏi riêng. Để so sánh GAS với Paraphrase,
+hãy đọc hai kết quả trong cùng một miền ở Bảng~\ref{tab:experiment-one}, nơi
+cả hai định dạng đều dùng T5-base. Để biết bổ sung nhãn có tác dụng gì, so
+sánh hai mô hình T5-small trong cùng miền ở Bảng~\ref{tab:paired-effects}.
+Các khoảng trong bảng cho biết mức thay đổi F1 dao động ra sao khi lấy mẫu
+lại theo bài đánh giá trong tập test. Để so sánh hai mô hình nền, đọc kết
+quả của T5-base và BART-base trên cùng tập TXT và cùng định dạng ở
+Bảng~\ref{tab:experiment-three}. Giữa các thí nghiệm, mô hình, cách chia
+dữ liệu và số bước huấn luyện có thể khác nhau.
 
-\chapter{Kết luận và hướng phát triển}
-\section{Kết quả chính}
-Lựa chọn định dạng đầu ra ảnh hưởng đến kết quả ngay cả khi dùng chung
-T5-base. Trên các tập kiểm thử TXT có sẵn, GAS dẫn trước ở Amazon Fine Foods,
-còn Paraphrase dẫn trước ở Coursera và Hotels. Mỗi định dạng dẫn trước ở những
-miền khác nhau.
+\chapter{Kết luận và bước tiếp theo}
+\section{Ba câu trả lời từ các thí nghiệm}
 
-Việc bổ sung nhãn huấn luyện đã rà soát cho thấy tác động rõ nhất trên
-Coursera. Mô hình Paraphrase T5-small khôi phục nhiều bộ bốn tham chiếu hơn
-và cho ít dự đoán dương tính giả hơn. Trên Amazon, recall tăng đồng thời
-số dương tính giả cũng tăng. Trên Hotels, mô hình sinh ít dự đoán hơn và
-khôi phục ít bộ bốn tham chiếu hơn. Khoảng bootstrap theo bài đánh giá
-của cả hai miền đều chứa 0. Hai thay đổi nhỏ này chưa đủ để xác định chiều
-cải thiện ở seed huấn luyện đang xét.
+\textbf{Định dạng đầu ra nào cho kết quả tốt hơn?} Với T5-base, GAS đạt F1
+cao hơn trên các bài đánh giá thực phẩm. Paraphrase đạt F1 cao hơn trên các
+bài đánh giá khóa học và khách sạn.
 
-\BartComparisonSummary
+\textbf{Bổ sung nhãn huấn luyện có giúp ích không?} Coursera có mức cải thiện
+rõ nhất. Paraphrase T5-small tìm đúng thêm 18 bộ bốn và giảm 165 dự đoán sai,
+đưa F1 từ 15,99\% lên 20,01\%. Trên Amazon, mô hình tìm đúng thêm một số bộ bốn
+nhưng cũng đưa ra nhiều dự đoán sai hơn. Trên Hotels, số dự đoán sai giảm
+nhưng mô hình bỏ sót nhiều bộ bốn hơn. Ở hai miền này, F1 thay đổi ít và
+khoảng ước lượng theo bài đánh giá đều chứa 0.
 
-\section{Hướng phát triển}
-Người gán nhãn độc lập có thể gán nhãn cho một mẫu ẩn thông tin về nguồn
-gồm cả các câu đã rà soát và những câu huấn luyện rỗng khác. Đối chiếu
-quyết định của họ về loại khía cạnh và ranh giới đoạn văn bản sẽ kiểm tra
-chất lượng nhãn bổ sung và giúp ước lượng tần suất bước tìm ứng viên bỏ
-sót nhãn. Sau đó, lặp lại huấn luyện ghép cặp ở nhiều seed để xem mức tăng
-quan sát được trên Coursera có duy trì qua các lượt huấn luyện hay không.
-Với bảng điều khiển, một phép kiểm tra tiếp theo có thể đối chiếu tỷ lệ cảm
-xúc theo khía cạnh dự đoán ở cấp bài đánh giá với nhãn cùng cấp của OATS.
+\textbf{Mô hình nền nào đạt điểm cao hơn?} Khi dùng cùng dữ liệu và định dạng
+đầu ra, T5-base đạt F1 so khớp chính xác cao hơn BART-base trong cả sáu cặp
+ở seed~42.
+
+\section{Nhóm cần kiểm tra gì tiếp theo?}
+
+\textbf{Bước rà soát nhãn đã bỏ sót những ý kiến nào?} Lấy mẫu từ những câu
+huấn luyện vẫn có nhãn trống và chưa được chọn ở lượt rà soát ban đầu. Kiểm
+tra các ý kiến trong mẫu đó sẽ giúp ước lượng tần suất bước tìm kiếm ban đầu
+bỏ sót nhãn.
+
+\textbf{Các tỷ lệ trên bảng tổng hợp chính xác đến đâu?} Với mỗi khía cạnh,
+dùng nhãn cấp bài đánh giá của OATS để tính tỷ lệ bài tích cực, tiêu cực,
+trung tính và xung đột. Đối chiếu các tỷ lệ này với kết quả mà bảng tổng
+hợp hiển thị cho cùng các bài đánh giá để biết hệ thống ước lượng cao hơn
+hay thấp hơn và chênh lệch bao nhiêu.
+
+\section{Đóng góp của các thành viên}
+
+\textbf{Trần Quang Trọng (20235565) --- 25\%.} Xây dựng quy trình đọc và chuẩn hóa dữ liệu OATS. Thiết kế thí nghiệm bổ sung nhãn và đối chiếu kết quả của hai mô hình T5-small học từ nhãn gốc và nhãn bổ sung.
+
+\textbf{Hoàng Văn Nhân (20235542) --- 25\%.} Xây dựng API dự đoán và giao diện phân tích bài đánh giá. Phát triển bảng tổng hợp cảm xúc theo khía cạnh và kiểm tra trên trình duyệt cách hệ thống ghép dự đoán của các câu trong cùng một bài.
+
+\textbf{Lê Nguyễn Phước Thành (20235561) --- 25\%.} Huấn luyện và đánh giá T5-base, BART-base với hai định dạng GAS và Paraphrase trên ba miền dữ liệu. Tổng hợp điểm kiểm thử và xây dựng biểu đồ so sánh sáu cặp T5--BART.
+
+\textbf{Nguyễn Đức Mạnh (20235525) --- 25\%.} Phân tích các trường hợp mô hình dự đoán sai bằng cách đối chiếu với nhãn tham chiếu. Chọn ví dụ minh họa và giải thích vì sao mô hình có thể dự đoán đúng cảm xúc nhưng vẫn sai khi chấm đủ bốn trường.
 
 \clearpage
 \phantomsection\addcontentsline{toc}{chapter}{Tài liệu tham khảo}
 \bibliographystyle{plain}
 \bibliography{references}
 \appendix
-\chapter{Mã nguồn và kết quả đánh giá}\label{app:artifacts}
-\section*{Mã nguồn}
-\repoLink. Dự án triển khai chuẩn bị dữ liệu, tuần tự hóa theo GAS và
-Paraphrase, huấn luyện, tính chỉ số, API dự đoán và bảng điều khiển. Nhóm dùng
-\href{https://github.com/RiTUAL-MBZUAI/OATS-ABSA/tree/2089631462f06fc0d0ac07186fa65236e19784ce}{phiên bản OATS \texttt{2089631}}
-cho toàn bộ nghiên cứu.
+\chapter[Xem mã nguồn và kiểm tra kết quả ở đâu?]{Xem mã nguồn\\và kiểm tra kết quả ở đâu?}\label{app:artifacts}
 
-\section*{Thí nghiệm 1\enspace /\enspace Định dạng đầu ra}
-\expOneLink{} liệt kê sáu lượt chạy T5-base, epoch được chọn và số mẫu kiểm
-thử trong từng miền. Mã huấn luyện và đánh giá của các lượt chạy này được
-lưu tại
-\href{https://github.com/Trong-eng/Generative-Aspect-Based-Sentiment-Analysis-on-OATS/tree/8a6e20cb880ad8749370a48a6d8b53a19a75aa2b}{phiên bản \texttt{8a6e20c}}.
-Bảng~\ref{tab:experiment-one} trình bày các chỉ số kiểm thử.
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}p{0.42\linewidth}@{}}
+\toprule
+Bạn muốn kiểm tra gì? & Tài liệu để tra cứu \\
+\midrule
+Mã xử lý dữ liệu, huấn luyện, chấm điểm, API và giao diện & \repoLink \\
+GAS và Paraphrase trên cùng các câu kiểm thử & \expOneLink \\
+Điểm kiểm thử trước và sau khi bổ sung nhãn & \href{https://github.com/Trong-eng/Generative-Aspect-Based-Sentiment-Analysis-on-OATS/blob/471a6d0bdf48c4f7614d07e017f2ca4bd198d819/report/final-report/materials/final_test_results.json}{Kết quả thí nghiệm 2 (JSON)} \\
+Từng cặp so sánh T5-base và BART-base & \href{https://github.com/Trong-eng/Generative-Aspect-Based-Sentiment-Analysis-on-OATS/tree/471a6d0bdf48c4f7614d07e017f2ca4bd198d819/report/results/bart_vs_t5_seed42}{Sáu tệp kết quả theo cặp} \\
+\bottomrule
+\end{tabularx}
 
-\section*{Thí nghiệm 2\enspace /\enspace Bổ sung nhãn huấn luyện}
-Bảng~\ref{tab:experiment-two} chứa điểm trên toàn bộ tập kiểm thử.
-Bảng~\ref{tab:paired-effects} trình bày chênh lệch và các khoảng bootstrap
-theo bài đánh giá. Dữ liệu gốc có trong mục tệp đính kèm của trình đọc PDF
-và thư mục \texttt{materials/} trong gói nguồn LaTeX.
+\section*{Làm thế nào để tái tạo các bảng số liệu?}
+Các thí nghiệm đều dùng \href{https://github.com/RiTUAL-MBZUAI/OATS-ABSA/tree/2089631462f06fc0d0ac07186fa65236e19784ce}{dữ liệu OATS phiên bản \texttt{2089631}}.
 
-\textbf{\href{https://github.com/Trong-eng/Generative-Aspect-Based-Sentiment-Analysis-on-OATS/blob/471a6d0bdf48c4f7614d07e017f2ca4bd198d819/report/final-report/materials/final_test_results.json}{\nolinkurl{final_test_results.json}}}\par
-Số mẫu kiểm thử theo miền, điểm chưa làm tròn, khoảng tin cậy, thiết lập
-huấn luyện và dấu vân tay SHA-256 nhận diện các lượt chạy dùng trong bảng.
+\textbf{Thí nghiệm 1.} Báo cáo kết quả ghi lại epoch được chọn và số đếm trên tập kiểm thử của từng lượt trong sáu lượt chạy T5-base ở Bảng~\ref{tab:experiment-one}. Nhóm dùng \href{https://github.com/Trong-eng/Generative-Aspect-Based-Sentiment-Analysis-on-OATS/tree/8a6e20cb880ad8749370a48a6d8b53a19a75aa2b}{mã huấn luyện và chấm điểm phiên bản \texttt{8a6e20c}}.
 
-\textbf{\nolinkurl{label-study-8447b6e.zip}}\par
-Gói này chứa mã huấn luyện và tính điểm, nhãn cuối cùng và căn cứ gán nhãn,
-bộ kiểm thử và ghi chú thí nghiệm. Giải nén chồng lên
-\href{https://github.com/Trong-eng/Generative-Aspect-Based-Sentiment-Analysis-on-OATS/tree/1789d28cdf99c9950cdf4eacd93b18d8fd6375dc}{phiên bản dự án \texttt{1789d28}}
-để tái tạo mã nguồn tại \texttt{8447b6e}.
+\textbf{Thí nghiệm 2.} Mở mục \emph{Tệp đính kèm} của trình đọc PDF hoặc thư mục \texttt{materials/} trong gói nguồn. Tệp \nolinkurl{final_test_results.json} chứa số đếm, điểm chưa làm tròn, khoảng tin cậy, thiết lập và mã băm SHA-256 dùng để đối chiếu Bảng~\ref{tab:experiment-two} và~\ref{tab:paired-effects}. Gói \nolinkurl{label-study-8447b6e.zip} chứa mã chương trình, bộ kiểm thử, ghi chú thí nghiệm và lý do cho từng nhãn bổ sung. Giải nén gói này lên \href{https://github.com/Trong-eng/Generative-Aspect-Based-Sentiment-Analysis-on-OATS/tree/1789d28cdf99c9950cdf4eacd93b18d8fd6375dc}{phiên bản dự án \texttt{1789d28}} để tái tạo phiên bản \texttt{8447b6e}.
 
-\section*{Thí nghiệm 3\enspace /\enspace Mô hình nền}
-Mã nguồn đi kèm
-\href{https://github.com/Trong-eng/Generative-Aspect-Based-Sentiment-Analysis-on-OATS/tree/471a6d0bdf48c4f7614d07e017f2ca4bd198d819/configs}{cấu hình thí nghiệm},
-\href{https://github.com/Trong-eng/Generative-Aspect-Based-Sentiment-Analysis-on-OATS/tree/471a6d0bdf48c4f7614d07e017f2ca4bd198d819/report/results/bart_vs_t5_seed42}{sáu tệp kết quả so sánh}
-và \href{https://github.com/Trong-eng/Generative-Aspect-Based-Sentiment-Analysis-on-OATS/blob/471a6d0bdf48c4f7614d07e017f2ca4bd198d819/experiments/bart_report.py}{mã vẽ biểu đồ}.
-Gói LaTeX đi kèm bản tiếng Anh chứa bản sao các tệp so sánh, mã vẽ và lệnh
-chạy trong README, cùng biểu đồ và bảng đã sinh. Các chỉ số kiểm thử nằm
-ở Bảng~\ref{tab:experiment-three}.
+\textbf{Thí nghiệm 3.} Sáu tệp kết quả ghi điểm kiểm thử ở Bảng~\ref{tab:experiment-three}. Kho mã nguồn có \href{https://github.com/Trong-eng/Generative-Aspect-Based-Sentiment-Analysis-on-OATS/tree/471a6d0bdf48c4f7614d07e017f2ca4bd198d819/configs}{cấu hình huấn luyện} và \href{https://github.com/Trong-eng/Generative-Aspect-Based-Sentiment-Analysis-on-OATS/blob/471a6d0bdf48c4f7614d07e017f2ca4bd198d819/experiments/bart_report.py}{mã vẽ biểu đồ}. Gói nguồn đi kèm có sáu tệp kết quả, mã chương trình và lệnh tái tạo biểu đồ cùng bảng điểm.
 
-\section*{Một quyết định gán nhãn theo ngữ cảnh}
-Trong Hotels, câu huấn luyện \emph{If you don't like hard beds then this is
-not the place for you.} (bài đánh giá 481, câu 1) có thể được hiểu là một
-nhận xét về sở thích. Câu trước nói rõ giường cứng, còn câu sau ví giường
-với bê tông. Dựa vào ngữ cảnh đó, bước rà soát bằng AI giữ \emph{beds} làm
-đối tượng và \emph{hard} làm ý kiến tiêu cực thuộc loại
-\texttt{room\_amenities quality}. Tệp quyết định dẫn đến cả hai câu lân cận
-để người rà soát có thể xem lại căn cứ gán nhãn.
+\section*{Vì sao cần đọc các câu xung quanh?}
+Một vị khách viết \emph{“If you don't like hard beds then this is not the place for you.”} (bài 481, câu 1). Khi đọc riêng câu này, ta có thể hiểu người viết chỉ đang nói về sở thích. Câu trước nói rõ giường cứng, còn câu sau ví giường với bê tông. Dựa vào đó, bước rà soát có AI hỗ trợ đã giữ \emph{beds} (giường) làm đối tượng và \emph{hard} (cứng) làm ý kiến tiêu cực về chất lượng tiện nghi trong phòng (\texttt{room\_amenities quality}). Tệp nhãn dẫn đến cả hai câu liền kề để người đọc đối chiếu.
 \end{document}

@@ -54,63 +54,32 @@
   \special{pdf:fstream @#1data (materials/#2) << /Type /EmbeddedFile >>}%
   \special{pdf:obj @#1spec << /Type /Filespec /F (#2) /UF (#2) /EF << /F @#1data >> >>}}
 \renewcommand{\bibname}{References}
+\input{materials/cover.tex}
 \begin{document}
+\newgeometry{left=14mm,right=14mm,top=11mm,bottom=17mm}
 \embedfileobject{testjson}{final_test_results.json}
 \embedfileobject{studyzip}{label-study-8447b6e.zip}
 \special{pdf:put @names << /EmbeddedFiles << /Names [(final_test_results.json) @testjsonspec (label-study-8447b6e.zip) @studyzipspec] >> >>}
-\thispagestyle{empty}
-\includegraphics[width=39mm]{materials/soict.png}\par
-\vspace{7mm}
-{\large\sffamily Hanoi University of Science and Technology\\
-School of Information and Communication Technology\par}
-\vspace{23mm}
-{\sffamily\bfseries\color{accent} IT4868E\enspace /\enspace FINAL REPORT\par}
-\vspace{4mm}
-{\fontsize{31}{36}\selectfont\sffamily\bfseries\color{ink}
-Generative Aspect-Based\\Sentiment Analysis on OATS\par}
-\vspace{5mm}
-{\large Output formats, model backbones and additional training annotations\par}
-\vspace{12mm}
-{\color{rulecolor}\rule{\linewidth}{0.7pt}}
-\vspace{5mm}
-
-{\large\sffamily\bfseries Group 08}\par
-\begin{tabular}{@{}ll@{}}
-Tran Quang Trong & 20235565 \\
-Hoang Van Nhan & 20235542 \\
-Le Nguyen Phuoc Thanh & 20235561 \\
-Nguyen Duc Manh & 20235525 \\
-\end{tabular}
-\clearpage
+\reportcover
+  {materials/hust-logo.png}
+  {HANOI UNIVERSITY OF SCIENCE AND\\TECHNOLOGY}
+  {SCHOOL OF INFORMATION AND\\COMMUNICATION TECHNOLOGY}
+  {Generative Aspect-Based Sentiment Analysis on OATS}
+  {Supervisor}
+  {Students}
+\restoregeometry
 
 \chapter*{Abstract}
 \addcontentsline{toc}{chapter}{Abstract}
-A review can praise one aspect of an experience and criticize another.
-Aspect Sentiment Quad Prediction (ASQP) captures each judgment as a target, aspect
-category, opinion expression and sentiment. We study three questions on English
-reviews from Amazon Fine Foods, Coursera and Hotels. First, we compare a
-GAS-style extraction format and a Paraphrase format using T5-base on the
-original OATS text splits. At seed 42, GAS obtains higher exact-match F1 on
-Amazon, while Paraphrase leads on Coursera and Hotels.
+“The room was cramped, but the staff were friendly.” A single review can criticize the room design and praise the service. For each judgment, our system extracts the target, the aspect, the words expressing the opinion, and the sentiment. We evaluate it on English reviews from Amazon Fine Foods, Coursera, and Hotels in OATS. A prediction counts as correct for F1 scoring only when all four fields match the reference.
 
-Second, we investigate whether adding missing quadruples to originally empty
-training annotations changes extraction accuracy. An AI review of 135 candidate
-sentences retained 147 new quadruples in 130 sentences across the three domains.
-We compare paired Paraphrase T5-small models on held-out reviews. Each pair
-sees the same 1,920 training sentences in the same order. On Coursera the
-additional annotations raise exact F1 from 15.99\% to 20.01\%, with 18 more
-true positives and 165 fewer false positives. The paired 95\% review-bootstrap
-interval for the gain is $[1.80,6.16]$ F1 points. The Amazon and Hotels point
-estimates increase by 0.34 and 0.11 points, respectively, and both intervals
-include zero. These results describe one training seed. Independent human
-validation of the supplemental labels remains open.
+\textbf{Does the output format matter?} We compare two ways for T5-base to express the same judgment. GAS outputs the four fields directly, while Paraphrase writes them as a short sentence. GAS scores higher on Amazon Fine Foods. Paraphrase scores higher on Coursera and Hotels.
 
-Third, we compare T5-base and BART-base under both output formats on the
-original TXT splits. \input{materials/bart_vs_t5_abstract.tex}
+\textbf{Does adding missing labels help?} An initial AI review of 135 candidate training sentences added 147 quadruples to 130 sentences. For each domain, we train two T5-small models on the same 1,920 sentences in the same order, using the original labels for one model and the supplemented labels for the other. On Coursera, F1 rises from \textbf{15.99\% to 20.01\%}. The 95\% confidence interval for the gain is 1.80--6.16 F1 points. The gains on Amazon Fine Foods and Hotels are smaller and remain uncertain.
 
-The accompanying prediction service exposes sentence-level extractions, and
-a dashboard aggregates them into aspect-specific sentiment distributions at
-the review level.
+\textbf{Which model scores higher, T5-base or BART-base?} We compare both models with GAS and Paraphrase across the three domains. \textbf{T5-base scores higher in all six comparisons.}
+
+The experiments use seed 42. The accompanying dashboard lets users inspect the predictions for individual sentences and see how sentiment varies by aspect within a review.
 
 \vspace{1em}
 \textbf{Keywords}\quad Aspect-based sentiment analysis, generative extraction,
@@ -124,285 +93,287 @@ OATS, T5, BART, annotation quality.
 \makeatother
 
 \chapter{Introduction}
-\section{Motivation and problem statement}
-A guest who calls a room cramped gives the hotel a specific piece of
-information: the complaint concerns the room design. A negative score for
-the entire review loses the link to the room. Across hundreds of reviews,
-that link lets a reader distinguish complaints about room design from
-complaints about service. ASQP extracts such links one sentence at a time.
+\begingroup
+\small
+\setlength{\parskip}{4pt}
+\section{Two challenges in analyzing reviews}
+When a guest writes “the room was cramped, but the staff were friendly,” the hotel learns two things. The guest criticizes the room design and praises the service. A single sentiment score for the whole review loses that detail. The first challenge is to identify what the reviewer is talking about, which words express the opinion, and how the reviewer feels about it.
 
-Training supervision introduces a second problem. Some OATS sentences have
-no reference quadruples. An empty annotation is appropriate for a sentence
-with no relevant judgment, but an omitted opinion gives a generative model
-the same training signal. This ambiguity motivated a targeted review of
-empty training annotations and a controlled test of the resulting edits.
+The second challenge comes from the training data. Some OATS sentences have empty labels. A sentence may simply describe an event, or it may contain praise or criticism that an annotator missed. In both cases, the model learns that there is no opinion to extract. We therefore review a selection of training sentences with empty labels and test whether adding missing labels improves the model’s predictions.
 
-\section{Research questions and scope}
-\textbf{RQ1.} With the T5-base backbone and the supplied OATS partitions
-fixed, how do extraction-style GAS and Paraphrase compare on exact
-quadruple recovery in each of the three domains?
+\section{Three research questions and the scope of evaluation}
+\textbf{1. Does the output format affect the results?} Using T5-base for both formats, we compare GAS, which lists the four fields directly, with Paraphrase, which expresses them in a short sentence.
 
-\textbf{RQ2.} On a fixed training schedule within each domain, how does
-adding reviewed quadruples to previously empty labels change precision,
-recall and exact F1 on held-out reviews?
+\textbf{2. Does adding labels help the model find more opinions and make fewer incorrect predictions?} We train two T5-small models on the same sentences in the same order. One learns from the original labels and the other from the supplemented labels.
 
-\textbf{RQ3.} With the domain, supplied TXT partition and output format
-fixed, how does switching from T5-base to BART-base change exact F1?
+\textbf{3. Which model extracts opinions more accurately, T5-base or BART-base?} We compare the models on the same data, once with GAS and once with Paraphrase. A prediction counts as correct when the target, aspect, opinion phrase, and sentiment all match the reference.
 
-We fine-tune separate models for each domain and evaluate English sentences.
-Review context informs annotation decisions. Each predictor receives one
-sentence at a time. The application subsequently groups predictions by review.
+We evaluate each domain separately using English reviews of food products, courses, and hotels. The model receives one sentence at a time. When reviewing labels, we also read the surrounding sentences for context.
 
-\section{Project contributions}
-The project supplies two output representations with a shared evaluation
-protocol, a set of training-label decisions with sentence-level rationales,
-and a paired experiment isolating the label change under a fixed training
-budget. The backbone comparison uses two pretrained model families under
-the same experiment settings for each format. The API and dashboard provide
-an application for inspecting the resulting predictions. The underlying code
-and evaluation records accompany this report.
+\section{Our experiments and tools}
+We built tools to train the models, extract opinions, and score the predictions. For the label experiment, we recorded each sentence we reviewed and why we kept, revised, or dropped a proposed label. Readers can check those decisions against the original data.
 
-\repoLink\par
-\expOneLink\par
-\hyperref[tab:experiment-two]{Experiment 2 test scores} and \hyperref[app:artifacts]{machine-readable results}
+We also built an API and a dashboard. The API returns the opinions the model finds in each sentence. The dashboard groups those opinions by aspect so users can see what a customer praises or criticizes within a review.
 
-\chapter{Background and Related Work}
+{\small
+\href{https://github.com/Trong-eng/Generative-Aspect-Based-Sentiment-Analysis-on-OATS}{Source code}\enspace·\enspace\href{https://github.com/Trong-eng/Generative-Aspect-Based-Sentiment-Analysis-on-OATS/blob/1789d28cdf99c9950cdf4eacd93b18d8fd6375dc/report/Thanh_03_Seed42_Execution_Report.md}{GAS–Paraphrase results}\enspace·\enspace\href{https://github.com/Trong-eng/Generative-Aspect-Based-Sentiment-Analysis-on-OATS/blob/471a6d0bdf48c4f7614d07e017f2ca4bd198d819/report/final-report/materials/final_test_results.json}{Label supplementation results}\enspace·\enspace\href{https://github.com/Trong-eng/Generative-Aspect-Based-Sentiment-Analysis-on-OATS/blob/471a6d0bdf48c4f7614d07e017f2ca4bd198d819/report/Thanh_04_BART_vs_T5_Seed42.md}{T5–BART results}\par}
+\endgroup
+
+\begingroup
+\titleformat{\chapter}[display]{\normalfont\sffamily\bfseries\color{ink}}
+  {\large\color{accent}\chaptertitlename\ \thechapter}{5pt}{\LARGE}
+\titlespacing*{\chapter}{0pt}{0pt}{8pt}
+\titlespacing*{\section}{0pt}{8pt}{2pt}
+\chapter{From review sentences to extracted opinions}
 \label{ch:background}
+\linespread{1}\small
+\setlength{\parskip}{3pt}
+\setlength{\abovedisplayskip}{5pt}
+\setlength{\belowdisplayskip}{5pt}
+\renewcommand{\arraystretch}{1}
+\section{Four fields for each opinion}
+In \emph{“No aftertaste.”}, the reviewer comments on the quality of a product without naming it. OATS records this opinion using four fields.
 
-\section{Aspect Sentiment Quad Prediction}
-Aspect-based sentiment analysis associates a judgment with the part of an
-entity that the writer evaluates. Aspect Sentiment Quad Prediction
-(ASQP) represents each association explicitly
-\cite{paraphrase2021}. Given a sentence \(x\) from domain \(d\), its
-annotation is a collection of quadruples
+\begin{tabular}{@{}l@{\quad}l@{}}
+\textbf{Target} & \texttt{NULL}, because the sentence does not name the product.\\
+\textbf{Aspect} & \texttt{food quality}\\
+\textbf{Opinion phrase} & \texttt{no aftertaste}\\
+\textbf{Sentiment} & \texttt{positive}
+\end{tabular}
+
+\textbf{Aspect Sentiment Quad Prediction (ASQP)} asks the model to identify all four fields for each opinion~\cite{paraphrase2021}. For a sentence \(x\) in domain \(d\), the annotation is
 \begin{equation}
   Q(x)=\{(t_i,a_i,o_i,s_i)\}_{i=1}^{m}, \qquad a_i\in\mathcal A_d,\quad m\geq 0 .
   \label{eq:asqp-task}
 \end{equation}
-The \emph{target} \(t_i\) is the entity or feature being evaluated. The
-\emph{aspect} \(a_i\) names a category from the domain inventory
-\(\mathcal A_d\). The \emph{opinion} \(o_i\) records the expression that
-conveys the judgment, and the \emph{sentiment} \(s_i\) takes one of the OATS
-values positive, negative, neutral, or conflict.
+Here, \(m\) is the number of annotated quadruples and \(\mathcal A_d\) is the set of aspects in that domain. OATS uses four sentiment labels: positive, negative, neutral, and conflict. \texttt{NULL} marks an implicit target or opinion phrase \textbf{within a quadruple}. An empty annotation means that \textbf{the sentence has no annotated quadruples} (\(m=0\)).
 
-An implicit target or opinion receives the value \texttt{NULL}. For example,
-the Amazon training sentence \emph{No aftertaste.} (review 1792, sentence 1)
-expresses a judgment about an unnamed product. The annotation is
-\[
-(\texttt{NULL},\ \text{food quality},\ \text{no aftertaste},\ \text{positive}).
-\]
-An empty annotation, by contrast, has \(m=0\). This distinction matters when
-reviewing potentially missing training labels.
+\section{How do T5 and BART extract opinions?}
+T5-base and BART-base both have two parts. The \textbf{encoder} reads the review sentence. The \textbf{decoder} uses information from that sentence to write the result. The models differ in how they learn before training on OATS. T5 learns to fill in masked spans of text~\cite{t5}, while BART learns to reconstruct the full original text from a corrupted version~\cite{bart2020}.
 
-\section{Generative Approaches to ASQP}
-T5 frames language tasks as conditional text generation \cite{t5}. Here the
-encoder reads a review sentence, and the decoder writes a sequence that can
-represent zero, one, or several quadruples. The decoder can generate a domain-specific aspect alongside target and
-opinion phrases drawn from the review.
-At inference, a parser converts the generated text back into the four
-fields used for scoring.
+On OATS, we train both models to perform the same task. For \emph{“No aftertaste.”}, both should produce an output showing that the reviewer uses \emph{“no aftertaste”} to express a positive opinion about food quality, even though the product is unnamed. We test two ways of writing the result, \textbf{GAS} and \textbf{Paraphrase}, with each model. Section~\ref{sec:output-formats} illustrates both formats. A prediction counts as correct when all four fields match the reference annotation for that sentence.
 
-\section{GAS, Paraphrase and the OATS Benchmark}
-Zhang et al.\ studied extraction-style and annotation-style generation for
-several ABSA tasks \cite{gas2021}. Group 08 follows the extraction-style
-approach and encodes ASQP quadruples in an ordered JSON array. The exact
-GAS target syntax behind the published OATS scores is unspecified, so
-the JSON representation is a design choice of this implementation.
-The Paraphrase approach of Zhang et al.\ expresses each quadruple through
-a short sentence with a fixed grammatical structure \cite{paraphrase2021}.
-It expresses polarity in English and links each opinion to its target.
+\section{Two output formats and the OATS dataset}
+\label{sec:output-formats}
+We use two ways to write the same quadruple. For \emph{“No aftertaste.”}, they produce the following outputs.
 
-Chebolu et al.\ introduced OATS with sentence-level quadruples and
-review-level aspect--sentiment annotations across food, education and
-hospitality \cite{oats2024}. We train on sentence-level labels and use review IDs to preserve context
-in the label study.
-\chapter{Data and Preprocessing}
+\textbf{GAS} lists the four fields directly in a JSON array~\cite{gas2021}.\\
+\texttt{\detokenize{[["NULL","food quality","no aftertaste","positive"]]}}
+
+\textbf{Paraphrase} fills in a fixed sentence template~\cite{paraphrase2021}.\\
+\texttt{food quality is great because it is no aftertaste}\\
+Here, \texttt{great} represents positive sentiment and \texttt{it} stands for the implicit target.
+
+JSON is the format we chose for our GAS implementation. The OATS paper reports GAS scores without specifying the exact output syntax~\cite{oats2024}.
+
+OATS provides sentence-level quadruples and review-level aspect--sentiment labels for food products, courses, and hotels. We train on the sentence-level quadruples and use review IDs to find surrounding sentences when checking labels.\par
+\endgroup
+
+\chapter[Preparing the OATS data for the experiments]{Preparing the OATS data\\for the experiments}
 \label{ch:data}
 
-\section{OATS Data Sources}
-OATS supplies English reviews of Amazon Fine Foods, Coursera courses and
-TripAdvisor hotels \cite{oats2024}. We used the authors' released
-\href{https://github.com/RiTUAL-MBZUAI/OATS-ABSA/tree/2089631462f06fc0d0ac07186fa65236e19784ce/data}{OATS data snapshot}
-at commit \texttt{2089631}. The release provides sentence-level annotations
-in two forms. Each line of a TXT split contains the sentence and its
-quadruples. The XML groups sentences by review and supplies identifiers,
-opinion annotations and span offsets where available. For Hotels, the
-project reads the corrected XML supplied in the release.
-Table~\ref{tab:oats-inventory} reports counts computed from these XML files.
+\section{What does the OATS dataset contain?}
+OATS brings together English reviews of food products on Amazon Fine Foods, courses on Coursera, and hotels on TripAdvisor~\cite{oats2024}. We use \href{https://github.com/RiTUAL-MBZUAI/OATS-ABSA/tree/2089631462f06fc0d0ac07186fa65236e19784ce/data}{version \texttt{2089631}} released by the authors.
 
-\begin{table}[htbp]
-\centering
+In the \textbf{TXT files}, each line contains one review sentence and its annotated quadruples. The \textbf{XML files} group sentences by review and provide identifiers and, where available, the positions of targets and opinion phrases in the text. This lets us find the surrounding sentences when we need to check an annotation. For the hotel reviews, we use the authors’ corrected XML file.
+
+\begin{samepage}
+\href{https://github.com/RiTUAL-MBZUAI/OATS-ABSA/blob/2089631462f06fc0d0ac07186fa65236e19784ce/data/amazon_ff/quads/train.txt\#L4827}{\textbf{Example 1 — One line in the TXT file}}\par\nopagebreak
+\begin{verbatim}
+No aftertaste .####
+  [['NULL', 'food quality', 'positive', 'No aftertaste']]
+\end{verbatim}
+\end{samepage}
+The text to the left of \verb|####| is the review sentence. To the right is the list of opinions annotated in that sentence. This example contains one opinion. In order, the four values tell us that the reviewer leaves the product unnamed (\texttt{NULL}), comments on food quality (\texttt{food quality}), and expresses positive sentiment (\texttt{positive}) through the phrase \texttt{No aftertaste}.
+
+\begin{samepage}
+\href{https://github.com/RiTUAL-MBZUAI/OATS-ABSA/blob/2089631462f06fc0d0ac07186fa65236e19784ce/data/amazon_ff/quads/Amazon_FF.xml\#L30399-L30404}{\textbf{Example 2 — The same sentence in the XML file}}\par\nopagebreak
+\begin{verbatim}
+<sentence sid="1792: 1">
+  <text>No aftertaste .</text>
+  <Opinions>
+    <Opinion category="FOOD#QUALITY" polarity="Positive" target="NULL"
+             target_from="15" target_to="15"
+             opinion_phrase="No aftertaste"
+             opinion_phrase_from="0" opinion_phrase_to="12"/>
+  </Opinions>
+</sentence>
+\end{verbatim}
+\end{samepage}
+{\raggedright In the XML, \verb|<text>| contains the original sentence, and \verb|<Opinion>| names each field. For example, \texttt{polarity="Positive"} gives the sentiment, and \texttt{opinion\_phrase="No aftertaste"} identifies the words that express it. The ID \texttt{1792: 1} lets us locate the sentence in review 1792 and read the surrounding sentences when checking its annotation.\par}
+
+\begin{table}[H]
 \small
-\caption[OATS corpus inventory]{OATS XML inventory before the label audit.
-Sentences with empty annotations and raw quadruples are counted before category filtering.
-The final column counts valid aspect categories after filtering.}
+\centering
+\caption[Reviews, sentences, and annotations in OATS]{Reviews, sentences, and annotations in the OATS XML files}
 \label{tab:oats-inventory}
 \begin{tabular}{@{}lrrrrr@{}}
 \toprule
-Domain & Reviews & Sentences & Empty labels & Raw quads & Valid aspects \\
+Source & Reviews & Sentences & \shortstack[r]{Sentences with\\no quadruples} & \shortstack[r]{Quadruples\\before filtering} & \shortstack[r]{Aspect categories\\after filtering}\\
 \midrule
-Amazon Fine Foods & 1,850 & 9,200 & 2,613 & 8,260 & 11 \\
-Coursera          & 1,850 & 8,985 & 2,825 & 7,875 & 27 \\
-Hotels            & 1,847 & 9,793 & 3,159 & 11,474 & 34 \\
+Amazon Fine Foods & 1,850 & 9,200 & 2,613 & 8,260 & 11\\
+Coursera & 1,850 & 8,985 & 2,825 & 7,875 & 27\\
+Hotels (TripAdvisor) & 1,847 & 9,793 & 3,159 & 11,474 & 34\\
 \bottomrule
 \end{tabular}
 \end{table}
+For example, 2,613 of the 9,200 food review sentences have no annotated quadruples in the original data. A sentence can express several opinions, so it can also have several quadruples.
 
-\section{Corpus Characteristics and Normalization}
-The domains differ in what reviewers discuss. \emph{Food general} and
-\emph{food quality} together account for 6,341 of the 8,248 valid Amazon
-quadruples. \emph{Course general} is the most frequent Coursera category,
-while the three most frequent Hotels categories concern the hotel overall,
-service and location. Positive judgments account for 78--83\% of the
-cleaned quadruples across the three domains. The conflict label occurs
-only five or six times per domain. The project preserves all four
-polarities, although a held-out split can contain very few examples of
-the rarest class.
+\section{Common labels and how we standardize them}
+On Amazon, two aspects, \emph{food in general} and \emph{food quality}, account for 6,341 of the 8,248 valid quadruples. On Coursera, learners most often comment on \emph{the course in general}. For hotels, the three most frequent aspects are \emph{the hotel in general}, \emph{service}, and \emph{location}. After filtering, about 78--83\% of the quadruples in each domain express positive sentiment. We keep all four sentiment labels, including \emph{conflict}, which appears only five or six times per domain.
 
-The TXT reader translates the source field order
-\((\text{target},\text{aspect},\text{sentiment},\text{opinion})\)
-into the project order in Equation~\eqref{eq:asqp-task}. The pipeline
-normalizes letter case and repeated whitespace in annotations, converts
-the aspect separator \texttt{\#} to a space, and preserves the canonical
-\texttt{NULL} value for implicit expressions. Cleaning rejects labels
-whose aspect uses the invalid \texttt{POLARITY\#} namespace and logs the
-affected annotation. This removed 12 quadruples in Amazon, 35 in Coursera
-and 37 in Hotels. Sentences with zero remaining quadruples stay in the
-data. An empty reference may describe a factual sentence, or it may omit
-an expressed opinion. The training-label study investigates the latter
-possibility.
+The sentence \emph{“No aftertaste.”} from Chapter~\ref{ch:background} illustrates how we standardize a label. The TXT file places the sentiment \texttt{positive} before the opinion phrase \texttt{No aftertaste}. We swap these fields to match Equation~\eqref{eq:asqp-task}, standardize capitalization and spacing, and keep \texttt{NULL} for the implicit target. In the XML, the aspect name \verb|FOOD#QUALITY| becomes \texttt{food quality}. The resulting quadruple is \texttt{(NULL, food quality, no aftertaste, positive)}.
+
+Some annotations put \verb|POLARITY#POSITIVE| in the aspect field, even though it describes sentiment. We record and remove quadruples with this type of \verb|POLARITY#| error, totaling \textbf{12 for Amazon, 35 for Coursera, and 37 for hotels}. If a sentence has no quadruples left, we keep it. It may simply state a fact, or it may contain an opinion that an annotator missed. This is why we review a selection of training sentences with empty annotations.
 
 \clearpage
-\section{Original TXT Splits and Review-Level Splits}
-Experiment~1 uses each supplied TXT line in its original partition.
-Duplicate text retains a separate identity through its domain, partition
-and line number. Because the files omit review IDs, review overlap across
-these partitions cannot be verified. In Experiment~2 the splitter
-shuffles the XML reviews separately for each domain using seed 42 and
-allocates approximately 80\%, 10\% and 10\% of reviews to train,
-development and test. All sentences from one review follow the same
-assignment. This also allows the annotation audit to read neighboring
-sentences inside a training review.
+\section{How do we split the data for each experiment?}
 
-\begin{table}[htbp]
+\textbf{Training set (train).} The model learns to extract opinions from these sentences and their labels.
+
+\textbf{Development set (dev).} For each model, we use dev to find the saved version (checkpoint) with the highest exact-match F1. We do this separately for T5-base and \mbox{BART-base}.
+
+\textbf{Test set (test).} We score the two selected checkpoints on the same test sentences to compare T5-base with BART-base.
+
+\textbf{We use the original TXT splits to compare methods and models.}
+When comparing GAS with Paraphrase or T5-base with BART-base, we use the splits supplied by OATS. Both alternatives in each comparison are scored on the same test sentences. If two lines contain identical text, we can still distinguish them by domain, split, and line number. The TXT files omit review IDs, so the overlap between splits at the review level is unknown from these files alone.
+
+\textbf{We split the XML data by review to test whether adding labels helps.}
+Within each domain, we shuffle the reviews using a fixed random seed of 42 and assign about 80\% of the reviews to training, 10\% to development, and 10\% to testing. All sentences from one review go into the same split. For example, all five sentences in review 1792, including \emph{“No aftertaste.”}, belong to the training set. When checking the label for that sentence, we can read the preceding sentence to see which product the reviewer means.
+
+\begin{table}[H]
 \centering
 \small
-\caption[Sentence counts under both split protocols]{Sentence counts under
-the two protocols. XML training counts refer to the full pool available
-before selecting the paired 1,920-sentence training schedule per domain.}
+\caption{Number of sentences in each split}
 \label{tab:oats-splits}
-\begin{tabular}{@{}lrrr@{\qquad}rrr@{}}
+\begin{tabular}{@{}llrrr@{}}
 \toprule
- & \multicolumn{3}{c}{Original TXT} & \multicolumn{3}{c}{Review-level XML} \\
-\cmidrule(lr){2-4}\cmidrule(l){5-7}
-Domain & Train & Dev & Test & Train & Dev & Test \\
+Domain & Split method & Training & Development & Test \\
 \midrule
-Amazon Fine Foods & 7,360 & 920 & 920 & 7,379 & 910 & 911 \\
-Coursera          & 7,188 & 898 & 899 & 7,175 & 916 & 894 \\
-Hotels            & 7,834 & 979 & 980 & 7,815 & 987 & 991 \\
+Amazon Fine Foods & Original TXT & 7,360 & 920 & 920 \\
+ & XML by review & 7,379 & 910 & 911 \\
+\addlinespace
+Coursera & Original TXT & 7,188 & 898 & 899 \\
+ & XML by review & 7,175 & 916 & 894 \\
+\addlinespace
+Hotels & Original TXT & 7,834 & 979 & 980 \\
+ & XML by review & 7,815 & 987 & 991 \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-Annotation density differs markedly between test partitions. In the
-supplied TXT files, 726 of 899 Coursera sentences and 850 of 980 Hotels
-sentences have no reference quadruple after cleaning. The corresponding
-counts on the review-level test sets are 286 of 894 and 346 of 991.
-A model that extracts an opinion from an empty-reference sentence incurs
-a false positive under exact matching. This difference in the reference
-distribution is one reason to interpret results within each protocol.
-\chapter{Methodology and System Design}
+The table counts \textbf{sentences}. The 80/10/10 split applies to \textbf{reviews}, so the proportions of sentences can vary slightly. In the label experiment, both models train on the same 1,920 sentences in the same order within each domain. One uses the original labels and the other uses the supplemented labels.
+
+\textbf{The split also matters when interpreting scores.}
+After filtering, 726 of the 899 Coursera test sentences have empty annotations in the original TXT split (about 81\%), compared with 286 of 894 in the review-level split (32\%). For hotels, the corresponding counts are 850 of 980 (87\%) and 346 of 991 (35\%). When a sentence has an empty reference annotation, every quadruple the model predicts for it counts as a false positive. We therefore compare alternatives on the same test set.
+
+\chapter{Training T5 and BART for the opinion extraction system}
 \label{ch:method}
 
-\section{System pipeline}
+\section[How does the system extract opinions from a review sentence?]{How does the system extract opinions\\from a review sentence?}
 
-The system processes one English review sentence at a time. A domain-specific
-T5 encoder--decoder generates text from that sentence. A parser converts the
-generated text into quadruples and records any fragments it cannot interpret.
-The evaluator compares those quadruples with reference annotations, while the
-application groups predictions by review and aspect. Figure~\ref{fig:method-pipeline}
-shows where the learned component ends and deterministic processing begins.
+In the model comparison, T5-base and BART-base read the same English review sentence and use the same output format, either GAS or Paraphrase. Each model writes its own answer. The parser reads the answers separately and extracts the target, aspect, opinion phrase, and sentiment for each opinion. It records any fragment it cannot interpret.
+
+For \emph{“No aftertaste.”}, the reference label gives the following example.
+
+\begin{tabular}{@{}l@{\quad}l@{}}
+Expected text & \texttt{food quality is great because it is no aftertaste}\\
+Parsed fields & \texttt{(NULL, food quality, no aftertaste, positive)}
+\end{tabular}
+
+Figure~\ref{fig:method-pipeline} shows how each model is scored against the same reference. A predicted quadruple counts as correct when all four fields match a reference quadruple for that sentence. The application can also group the extracted opinions by review and aspect.
 
 \begin{figure}[H]
 \centering
 \begin{tikzpicture}[x=1cm,y=1cm,font=\small\sffamily,
-  stage/.style={draw=rulecolor,rounded corners=2pt,fill=accent!4,
-    text=ink,align=center,minimum height=9mm,inner xsep=5pt},
-  route/.style={->,draw=muted,line width=0.7pt}]
-\node[stage] (input) at (0,0){English review\\sentence};
-\node[stage] (model) at (3.25,0){T5 encoder\\and decoder};
-\node[stage] (text) at (6.35,0){Generated\\text};
-\node[stage] (parser) at (9.5,0){Parser and\\normalization};
-\draw[route] (input)--(model); \draw[route] (model)--(text); \draw[route] (text)--(parser);
-\node[align=left,text=muted,anchor=east,font=\scriptsize\sffamily] at (9.30,-0.95){Structured quadruples};
-\draw[draw=muted,line width=0.7pt] (parser.south)--(9.5,-1.34);
-\node[stage] (eval) at (3.2,-2.05){Match references\\by sentence};
-\node[stage] (app) at (9.5,-2.05){Aggregate sentiments\\by review and aspect};
-\draw[route] (9.5,-1.34)-|(eval.north);
-\draw[route] (9.5,-1.34)--(app.north);
+  box/.style={draw=rulecolor,rounded corners=2pt,align=center,text=ink,
+    minimum height=8mm,inner xsep=6pt,inner ysep=2.5pt},
+  model/.style={box,draw=accent,fill=accent!7,minimum width=46mm},
+  result/.style={box,minimum width=46mm},
+  arrow/.style={->,draw=muted,line width=0.7pt}]
+\node[box,fill=accent!3] (input) at (0,0) {Same review sentence\quad\emph{“No aftertaste.”}};
+\node[model] (t5) at (-4.5,-1.25) {\textbf{T5-base}\\Generate text};
+\node[model] (bart) at (4.5,-1.25) {\textbf{BART-base}\\Generate text};
+\coordinate (fork) at (0,-0.58);
+\draw[draw=muted,line width=0.7pt] (input.south)--(fork);
+\draw[arrow] (fork)-|(t5.north);
+\draw[arrow] (fork)-|(bart.north);
+
+\node[result] (t5quads) at (-4.5,-2.52) {Parse the T5 output\\into quadruples};
+\node[result] (bartquads) at (4.5,-2.52) {Parse the BART output\\into quadruples};
+\draw[arrow] (t5)--(t5quads);
+\draw[arrow] (bart)--(bartquads);
+
+\node[result] (t5score) at (-4.5,-3.79) {Score T5 predictions};
+\node[result] (bartscore) at (4.5,-3.79) {Score BART predictions};
+\node[box,fill=accent!3] (reference) at (0,-3.79) {Shared reference\\quadruples};
+\draw[arrow] (t5quads)--(t5score);
+\draw[arrow] (bartquads)--(bartscore);
+\draw[arrow] (reference.west)--(t5score.east);
+\draw[arrow] (reference.east)--(bartscore.west);
 \end{tikzpicture}
-\caption{Sentence-level generation and the two uses of its structured output.}
+\caption[Independent T5 and BART predictions]{T5-base and BART-base make independent predictions for the same sentence. Each set of predicted quadruples is scored against the same reference.}
 \label{fig:method-pipeline}
 \end{figure}
 
-\section{T5 encoder--decoder and training objective}
+\section{How do T5 and BART learn and make predictions?}
 
-Let \(x\) be the tokenized input and \(y=(y_1,\ldots,y_T)\) the token sequence
-obtained by writing the reference quadruples in the chosen output format.
-In Experiment~1 the encoder receives the sentence directly. In Experiment~2
-both members of each training pair prepend the same domain name to it.
-The encoder represents the input in context. At each output position, the
-decoder attends to those representations and conditions its next-token
-distribution on the preceding output tokens~\cite{t5}. The sequence
-probability factors as
+\textbf{How do both models learn on OATS?} Each training example pairs a review sentence with a reference answer that expresses its labels as text. Both T5-base and BART-base read the review and learn to write the answer one token at a time. A token can be a word, part of a word, or punctuation. During training, the decoder sees the correct preceding tokens (\emph{teacher forcing})~\cite[Sec.~10.2.1]{goodfellow2016}. For example, when the reference answer begins with \texttt{food quality is great}, the model receives \texttt{food quality is} and learns to predict \texttt{great} next.
+
+\begin{samepage}
+Let \(m\) denote either model. Its encoder reads the tokenized review \(x\) and produces a representation \(H_m\). At position \(j\), its decoder uses \(H_m\) and the preceding tokens \(y_{<j}\). The output layer assigns a score \(z_{m,j,v}\) to each token \(v\) in the vocabulary \(V_m\). Softmax converts those scores into probabilities.
+\begin{gather*}
+ H_m = \operatorname{Enc}_m(x), \qquad
+ z_{m,j} = \operatorname{Head}_m\bigl(\operatorname{Dec}_m(H_m,y_{<j})\bigr),\\
+ p_m(v\mid x,y_{<j}) =
+ \frac{\exp(z_{m,j,v})}{\sum_{u\in V_m}\exp(z_{m,j,u})},\qquad v\in V_m.
+\end{gather*}
+\end{samepage}
+Multiplying the probabilities of all \(T\) tokens, including the end token, gives the probability of the full answer \(y=(y_1,\ldots,y_T)\).
 \begin{equation}
- p_\theta(y\mid x)=\prod_{j=1}^{T}p_\theta(y_j\mid y_{<j},x).
+ p_m(y\mid x) = \prod_{j=1}^{T} p_m(y_j\mid x,y_{<j}).
  \label{eq:t5-factorization}
 \end{equation}
-During training, the decoder receives the preceding reference tokens, a procedure known as \emph{teacher forcing}~\cite[Sec.~10.2.1]{goodfellow2016}.
-For a batch \(B\) of examples with \(T_i\) non-padding target tokens apiece,
-the token-level cross-entropy is
+
+The lower the probability assigned to the correct token \(y_{ij}\) at position \(j\) in example \(i\), the larger the penalty. The loss averages these penalties across a batch \(B\), where \(T_i\) counts the reference tokens in example \(i\), excluding padding.
 \begin{equation}
- \mathcal L(B) =
+ \mathcal L_m(B)=
  -\frac{1}{\sum_{i\in B}T_i}
-  \sum_{i\in B}\sum_{j=1}^{T_i}
-   \log p_\theta\!\left(y_{ij}\mid y_{i,<j},x_i\right).
+ \sum_{i\in B}\sum_{j=1}^{T_i}
+ \log p_m\bigl(y_{ij}\mid x_i,y_{i,<j}\bigr).
  \label{eq:t5-loss}
 \end{equation}
-The tokenizer supplies the end-of-sequence token. Padding positions do not
-contribute to the sum. At prediction time the decoder conditions on its own
-generated prefix. The paired label experiment uses greedy decoding, choosing
-the most probable next token until the end token or the 80-token limit.
+Each model updates its own weights \(\theta_m\) using AdamW and the loss gradient \(\nabla_{\theta_m}\mathcal L_m(B)\). In the T5--BART comparison, the gradient norm is clipped at 1 before each update.
 
-\subsection{Two ways to write the same quadruple}
+\textbf{How do the models differ?} Before training on OATS, T5-base learned to write the missing spans in partially masked text~\cite{t5}. BART-base learned to reconstruct the entire original text from a corrupted version~\cite{bart2020}. Each therefore starts OATS training with its own pretrained weights. Their tokenizers can also split the same reference answer into different units.
 
-The team's GAS adaptation follows extraction-style
-generation~\cite{gas2021}. It serializes a sentence's annotations as a JSON
-array of four-string arrays, with fields ordered as target, aspect, opinion,
-and sentiment. The JSON syntax is an implementation choice made by the team.
-Paraphrase-T5~\cite{paraphrase2021} writes one clause per quadruple, joining
-multiple clauses with \texttt{[SSEP]}. The polarity words are \emph{great},
-\emph{bad}, and \emph{ok} for positive, negative, and neutral. The team added
-\emph{mixed} for the OATS conflict label. An implicit target or opinion is
-written as \emph{it}.
+\textbf{How does a model write an answer for a new review?} Each model receives only the review sentence and generates its answer independently. Starting with its decoder's start token, it uses the review \(x\) and the tokens it has already written, \(\hat y_{m,<j}\), to choose its next token. It selects the most probable token among those allowed by its decoding rules, \(A_{m,j}\).
+\begin{equation}
+ \hat y_{m,j} =
+ \operatorname*{arg\,max}_{v\in A_{m,j}} p_m\bigl(v\mid x,\hat y_{m,<j}\bigr).
+ \label{eq:greedy-decode}
+\end{equation}
+The two models can produce different quadruples for the same review because each assigns its own probabilities to the possible next tokens. Section~\ref{sec:t5-bart-comparison} gives the decoding settings used in this comparison.
 
-Consider sentence \texttt{1934: 1} from the Hotels training set:
+\subsection{How do GAS and Paraphrase express the same annotated opinion?}
+
+Sentence \texttt{1934: 1} in the hotel training set records a guest's complaint.
 \begin{quote}
 \itshape but the room was cramped even though we went for the upgraded double.
 \end{quote}
-Its original annotation set was empty. The reviewed annotation identifies
-\emph{room} as the target and \emph{cramped} as an explicit negative opinion
-about room design. Table~\ref{tab:method-example} shows the target text that
-each serializer produces for this annotation.
+The original annotation was empty. During the label review, we added one
+quadruple. The target is the \emph{room}, the aspect is room design
+(\texttt{rooms design\_features}), the opinion word is \emph{cramped}, and the
+sentiment is \emph{negative}. Table~\ref{tab:method-example} shows how the
+same quadruple becomes the text the model is trained to write.
 
 \begin{table}[H]
 \centering
-\caption{Training target strings for the reviewed Hotels sentence.}
+\caption{Expected output for the complaint about a cramped room.}
 \label{tab:method-example}
-\small
 \begin{tabularx}{\linewidth}{@{}lX@{}}
 \toprule
-Method & Serialized reference \\
+Format & Text the model is trained to write \\
 \midrule
 GAS & \texttt{\detokenize{[["room","rooms design_features","cramped","negative"]]}}\\[2pt]
 Paraphrase & \texttt{\detokenize{rooms design_features is bad because room is cramped}}\\
@@ -410,54 +381,63 @@ Paraphrase & \texttt{\detokenize{rooms design_features is bad because room is cr
 \end{tabularx}
 \end{table}
 
-The example shows how the two investigations differ. Experiment~1 compares
-the choice of serializer on the supplied TXT annotations. Experiment~2 keeps
-the Paraphrase serializer fixed. For this training sentence, the baseline
-target consists only of the end token, while the supplemented target contains
-the clause in Table~\ref{tab:method-example} followed by that token. This
-changes the token predictions rewarded by Equation~\eqref{eq:t5-loss} for the
-same input. Both displayed strings encode the reference annotation.
+Our implementation of \textbf{GAS}~\cite{gas2021} uses JSON. Each inner
+array lists the target, aspect, opinion phrase, and sentiment in that order.
+\textbf{Paraphrase}~\cite{paraphrase2021} places the same information in a
+fixed English sentence template. In this example, \texttt{bad} expresses
+negative sentiment. The words \texttt{great}, \texttt{ok}, and \texttt{mixed}
+represent positive, neutral, and conflict sentiment, respectively. We added
+\texttt{mixed} for the OATS conflict label. The template uses \texttt{it}
+for an implicit target or opinion phrase. When a sentence contains several
+quadruples, Paraphrase joins their clauses with \texttt{[SSEP]}.
 
-\section{BART-base and the shared training protocol}
-BART is an encoder--decoder pretrained to reconstruct text from corrupted
-inputs \cite{bart2020}. We fine-tune \texttt{facebook/bart-base} with its
-own tokenizer on the same input texts and serialized targets as the
-corresponding T5-base run. Each pair uses one domain and one output
-representation. Both use seed 42, 20 epochs, an AdamW learning rate of
-\(3\times10^{-4}\), batch size 16, and greedy decoding with at most
-128 new tokens. The development-set exact-match F1 selects the checkpoint
-before any score is computed on the test set. Each checkpoint also retains
-its native generation defaults for options outside the shared decoding
-settings. BART retains its default trigram repetition constraint and
-special-token handling. The comparison measures the two checkpoint
-configurations as used, including their tokenizers and decoding defaults.
+In the \textbf{output-format experiment}, we keep the original TXT annotations
+and try both GAS and Paraphrase. In the \textbf{label supplementation
+experiment}, both T5-small models use Paraphrase, receive a domain prefix
+(e.g., \texttt{amazon\_ff: No aftertaste .}), and generate at most 80 new tokens. For the cramped-room
+sentence, the original label teaches the model to end its output immediately.
+The supplemented label teaches it to write the clause in
+Table~\ref{tab:method-example} and then stop. For the same input sentence,
+the model now learns to predict a different sequence of tokens under
+Equation~\eqref{eq:t5-loss}.
 
-\section{Reviewing missing training annotations}
+\section{How do we compare T5-base and BART-base?}
+\label{sec:t5-bart-comparison}
 
-The review targeted originally empty annotations in the review-level
-training split. For each domain, AI-assisted review covered 45 selected sentences
-with cues such as an evaluative adjective or an explicit judgment. The review used
-neighboring sentences from the same review to resolve what the author was
-discussing, then consulted labeled training examples to choose the aspect
-and the boundaries of the opinion phrase. Candidate selection favored
-clear cases. The fraction retained therefore describes these selected
-sentences and cannot estimate the prevalence of missing labels in OATS.
+We run \textbf{six paired comparisons}. In each of the three domains (food
+products, courses, and hotels), we compare T5-base and
+BART-base~\cite{bart2020} once with GAS and once with Paraphrase. For
+example, in the \emph{hotels--Paraphrase} pair, T5-base and BART-base learn
+from the same review sentences and the same expected output text. Each model
+uses its own tokenizer and weights.
 
-The final review kept, revised or withdrew each preliminary proposal.
-For example, two Coursera edits changed the boundaries of opinion phrases.
-An ambiguous Hotels proposal was withdrawn because the text could refer to
-either the hotel or the booking service. Table~\ref{tab:label-audit-method}
-counts the decisions by sentence. A single retained sentence can contribute
-multiple quadruples.
+For each pair, we use the original OATS TXT splits and fix the random seed
+at 42. Each model makes \textbf{20 passes} through the training set
+(20 epochs), processes \textbf{16 sentences per batch}, and updates its
+weights with AdamW at an initial learning rate of \(3\times10^{-4}\).
+
+On the \textbf{development set}, we select the T5-base checkpoint with the
+highest exact-match F1 and do the same for BART-base. We then score those
+two checkpoints on \textbf{the same test sentences}. During prediction,
+each model chooses the most probable allowed token at each step and stops
+at the end token or after 128 new tokens. Each model retains its own
+default decoding rules. For example, BART-base blocks a three-token
+sequence from appearing a second time. The test scores therefore reflect
+each model together with its tokenizer and decoding rules.
+
+\section{How did we identify and add missing training labels?}
+
+The Hotels sentence in Section~4.2.1 had an empty annotation even though the guest wrote \emph{the room was cramped}. To find similar cases, we selected 45 sentences with empty annotations from each domain's \textbf{training set}, prioritizing clear praise or criticism. With AI assistance, we read the surrounding review sentences and consulted labeled examples to identify the aspect and opinion phrase.
+
+We withdrew one Hotels proposal because the comment could refer to either the hotel or the booking service. For each addition, we saved the sentence, its identifier, the old and new labels, and the reason. Before training, the code checked the split, sentence and original labels, and located each explicit target and opinion phrase in the text. We finalized the labels before test scoring.
 
 \begin{table}[H]
 \centering
-\caption{Final decisions on the 45 candidate training sentences per domain.}
+\caption{How reviewing 135 sentences led to 147 additional quadruples.}
 \label{tab:label-audit-method}
-\small
 \begin{tabular}{@{}lrrrrr@{}}
 \toprule
-& \multicolumn{3}{c}{Proposal decision} & \multicolumn{2}{c}{Final additions}\\
+& \multicolumn{3}{c}{Decision on the proposal} & \multicolumn{2}{c}{Final additions}\\
 \cmidrule(lr){2-4}\cmidrule(l){5-6}
 Domain & Kept & Revised & Withdrawn & Sentences & Quadruples\\
 \midrule
@@ -470,100 +450,58 @@ Total             & 123 & 7 & 5 & 130 & 147\\
 \end{tabular}
 \end{table}
 
-The decision files preserve the sentence text, identifiers, original and new
-quadruples, and a written rationale for each addition. Before applying a
-change, the training code checks the partition fingerprint, row identifiers,
-source text and original labels. It also checks that each explicit target
-and opinion span occurs in the sentence. These checks establish provenance
-and span consistency. Semantic decisions, including the choice of aspect,
-were made by AI and await independent human adjudication. Final annotations
-were frozen before the held-out test evaluation.
+We kept 123 proposals, revised 7, and withdrew 5. This yielded \textbf{147 new quadruples across 130 sentences} because one sentence can express several opinions. These counts describe the chosen training sentences.
 
-\section{Prediction API and aspect dashboard}
+\section{How does the system turn sentence predictions into review-level summaries?}
 
-The FastAPI service maps a domain and model type to a configured checkpoint,
-loads it on demand and reuses it for later requests. The single-sentence
-endpoint, \texttt{POST /predict}, returns the raw generation, normalized
-quadruples and any invalid fragments. \texttt{POST /predict/batch} associates
-the results with input identifiers. This lets the dashboard join sentence
-predictions back to reviews. It can also read an exported prediction file
-directly.
+The system analyzes sentences. The dashboard groups their predictions by review. For one sentence, \texttt{POST /predict} returns the generated text, extracted quadruples and any fragments it could not parse. For a batch, \texttt{POST /predict/batch} returns sentence identifiers so the dashboard can link each prediction to its review. It can also read an exported prediction file.
 
-For each aspect, the dashboard counts each review at most once. Its
-denominator is the number of reviews in which the model predicts that
-aspect. Repeated mentions within a review therefore do not give a long review
-extra weight. A review containing both positive and negative opinions on the
-same aspect contributes one \emph{conflict} vote, as does a review with an
-explicit conflict prediction. A positive or negative opinion takes precedence
-over a neutral mention. Users can open an aspect to inspect opinion phrases
-and the source reviews behind its counts. These percentages describe the
-model's predictions on the uploaded reviews. The held-out accuracy of
-individual quadruples is evaluated separately in Chapter~\ref{ch:evaluation}.
+\textbf{Each review counts once per aspect.} Suppose ten reviews mention room cleanliness according to the model. If it classifies six as positive about cleanliness, the dashboard shows \(6/10=60\%\). Three compliments in one review still count as one vote. Both praise and criticism of the same aspect give one \emph{conflict} vote, as does an explicit conflict prediction. A positive or negative opinion takes precedence over a neutral mention.
 
-The documented browser check exercised batch handling and the dashboard with a mock predictor. Chapter~\ref{ch:evaluation} reports measurements from trained checkpoints evaluated through the research pipeline. End-to-end browser validation with a trained checkpoint remains a separate system test.
-\chapter{Experiments and Evaluation}\label{ch:evaluation}
+Users can open an aspect to read the phrases and reviews behind its percentage. The browser test used a mock predictor to check batch processing and the dashboard. Chapter~\ref{ch:evaluation} scores the trained models against test annotations.
+\chapter{What did the experiments show?}\label{ch:evaluation}
 
-\section{Evaluation metrics and exact matching}
+\section{When does a prediction count as correct?}
 
-Within each sentence, the scorer matches normalized predictions to reference
-annotations one-to-one. A true positive (TP) requires agreement on target,
-aspect, opinion and sentiment. An unmatched predicted quadruple contributes
-a false positive (FP), and an unmatched reference contributes a false negative
-(FN). Extending an opinion span by one word can therefore produce one FP and
-one FN even when the other three fields are correct. The scorer sums the
-counts over each domain's test sentences before computing precision, recall
-and balanced F1 from the pooled totals~\cite[Sec.~8.3]{manning2008}.
+Within each sentence, we match each predicted quadruple to at most one reference quadruple. A match requires the same target, aspect, opinion phrase, and sentiment after normalization. We count each match as a true positive (TP), each unmatched prediction as a false positive (FP), and each missed reference as a false negative (FN). The training loss in Equation~\eqref{eq:t5-loss} scores individual tokens. The test awards credit for a complete quadruple.
+
+Take the Paraphrase run on the original Coursera test set. The model predicted 772 valid quadruples. Of these, 73 matched one of the 236 reference quadruples. \textbf{Precision} asks how many predictions were correct, giving \(73/772=9.46\%\). \textbf{Recall} asks how many references the model found, giving \(73/236=30.93\%\). \textbf{F1} combines the two and gives \(146/(772+236)=14.48\%\). These scores use totals from all test sentences in the domain (micro-averaging)~\cite[Sec.~8.3]{manning2008}.
+
 \begin{equation}
  P=\frac{\mathrm{TP}}{\mathrm{TP}+\mathrm{FP}},\qquad
  R=\frac{\mathrm{TP}}{\mathrm{TP}+\mathrm{FN}},\qquad
  F_1=\frac{2\mathrm{TP}}{2\mathrm{TP}+\mathrm{FP}+\mathrm{FN}}.
  \label{eq:exact-micro-f1}
 \end{equation}
-These are micro-averaged scores. A sentence with neither a prediction nor a
-reference adds zero to all three counts. The tables give scores as percentages
-and differences as percentage points. Differences use the underlying counts
-before rounding.
-
-The training objective in Equation~\eqref{eq:t5-loss} rewards individual
-reference tokens. At evaluation, a partially correct quadruple earns no exact
-match. For example, the Paraphrase run on the supplied Coursera test set
-returned 772 valid quadruples. Exactly 73 matched the 236 references, so
-precision was \(73/772=9.46\%\), recall was \(73/236=30.93\%\), and F1 was
-\(146/(772+236)=14.48\%\).
+A sentence with an empty reference and no prediction adds zero to all three counts. The tables report scores as percentages and differences in percentage points, calculated before rounding.
 
 \begin{table}[H]
-\centering\small
-\caption[Design of the two experiments]{Training and evaluation decisions defining the two comparisons. Each domain has its own runs.}
-\begin{tabularx}{\linewidth}{@{}lXX@{}}
+\centering
+\caption[The three experiments]{What changes in each experiment? Each comparison is run separately for each domain.}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{.21\linewidth}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
 \toprule
- & Experiment 1 & Experiment 2 \\
+Experiment & What changes? & Shared conditions \\
 \midrule
-Variable changed & Target representation & Training annotations \\
-Backbone & T5-base & Paraphrase T5-small \\
-Data partition & Released TXT splits & XML split by review \\
-Training budget & 20 epochs & 240 updates per model \\
-Checkpoint rule & Highest development F1 & Fixed baseline and matched final-label run \\
+1. Output format & GAS or Paraphrase & T5-base, original TXT splits, 20 epochs \\
+2. Training labels & Original or supplemented labels & Paraphrase T5-small, XML split by review, 240 updates \\
+3. Model & T5-base or BART-base & Same output format, original TXT splits, 20 epochs \\
 \bottomrule
 \end{tabularx}
 \end{table}
+
 \clearpage
-\section{Experiment 1: GAS-T5 and Paraphrase-T5}
+\section{With T5-base, which output format works better?}
 \label{sec:exp-one}
 
-\subsection{Method comparison on the original TXT splits}
-How does the target representation affect extraction when the model backbone
-and data split are fixed? We trained a separate T5-base model for each
-combination of method and domain. Both methods used the original OATS TXT
-assignments, seed 42, 20 epochs, AdamW with a learning rate of
-\(3\times10^{-4}\), a batch size of 16 and greedy decoding with a limit of
-128 new tokens. We selected each checkpoint by development-set exact F1 and
-evaluated it on the corresponding test set. Within each domain, both methods
-used the same test rows and references. The execution record includes split
-fingerprints, selected epochs and six evaluation summaries. \expOneLink.
+\subsection{Which conditions did we keep the same?}
+We trained T5-base separately with GAS and Paraphrase in each domain. Both runs used the original OATS TXT splits, seed 42, 20 epochs, 16 sentences per batch, and AdamW with an initial learning rate of \(3\times10^{-4}\). Each run generated at most 128 new tokens using greedy decoding. We selected the checkpoint with the highest exact-match F1 on the development set for each run, then scored both formats on the same test sentences and references. The execution record lists the split fingerprints, selected epochs, and six evaluation summaries. \expOneLink.
 
-\subsection{Results by domain}
+\subsection{Which format scored higher in each domain?}
+\textbf{GAS scored higher on Amazon Fine Foods.} Its F1 was 22.66\%, compared with 21.01\% for Paraphrase. \textbf{Paraphrase scored higher on Coursera and Hotels}, with 14.48\% versus 11.10\% on Coursera, and 38.88\% versus 34.72\% on Hotels.
+
 \begin{table}[H]
- \centering\small
+ \centering
+ \setlength{\tabcolsep}{4pt}
  \caption[Experiment 1: T5-base method comparison]{Experiment 1. T5-base on
  the original OATS TXT test splits, seed 42. Bold indicates the higher exact F1
  within each domain.}
@@ -584,57 +522,25 @@ fingerprints, selected epochs and six evaluation summaries. \expOneLink.
  \end{tabular}
 \end{table}
 
-GAS led by 1.65 F1 points on Amazon Fine Foods, where it recovered four more
-reference quadruples and produced 106 fewer false positives. Paraphrase led
-by 3.38 points on Coursera and 4.16 on Hotels. In both domains it improved
-precision and recall. The test label distribution matters for interpreting
-these scores. On Coursera, 726 of 899 test rows had an empty reference.
-On Hotels the corresponding count was 850 of 980. A predicted quadruple on any
-of those rows counts as an FP. The TXT files lack review identifiers, which
-prevents checking whether sentences from the same review cross their split
-boundaries.
+On Amazon, GAS found four more reference quadruples and produced 106 fewer false positives, a lead of 1.65 F1 points. On Coursera and Hotels, Paraphrase improved both precision and recall, gaining 3.38 and 4.16 F1 points respectively. Empty references affect these scores. In fact, 726 of 899 Coursera test sentences and 850 of 980 Hotels test sentences had no reference quadruples. Every prediction on one of those sentences counts as a false positive. The TXT files omit review identifiers, so we cannot trace sentences across splits by review.
 
-The six-run error audit recorded 1,030 opinion-field mismatches, 477
-aspect mismatches, 469 target mismatches and 249 sentiment mismatches in
-paired predictions and references. One pair can differ in several fields.
-The opinion count suggests that recognizing a sentiment word often leaves
-a harder decision about the boundaries of the expression. For example,
-predicting \emph{enjoyed} for the reference \emph{greatly enjoyed} loses the
-exact match even if target, aspect and polarity agree. This is an illustration
-of the scoring rule.
+Across the six runs, an error audit found 1,030 mismatches in the opinion phrase, 477 in the aspect, 469 in the target, and 249 in the sentiment. A pair can differ in several fields. For example, predicting \emph{enjoyed} when the reference is \emph{greatly enjoyed} misses the exact match even if the other three fields agree.
 
 \clearpage
-\section{Experiment 2: Additional training annotations}
+\section[Do additional training labels help T5-small recover more opinions?]{Do additional training labels help T5-small\\recover more opinions?}
 \label{sec:exp-two}
 
-\subsection{Paired design on review-level splits}
-What changes when the same model sees the same training sentences with
-additional quadruple annotations? In each domain we initialized two
-Paraphrase T5-small models from the same pretrained weights. One received the
-original labels, the other the final supplemented labels. Both used seed 42,
-the same ordered schedule of 1,920 training examples, batch size 8, AdamW
-with a learning rate of \(5\times10^{-4}\), and 240 updates. Both schedules
-included all 45 candidates initially selected for that domain, including
-sentences whose proposed additions were later withdrawn. The measured effect
-therefore applies to this training schedule, which deliberately included the
-reviewed candidates.
+\subsection{Which labels did the two models learn from?}
+In each domain, two Paraphrase T5-small models started from identical pretrained weights and saw the same 1,920 training examples in the same order. One model learned from the original labels and the other from the supplemented labels. The schedule included all 45 sentences selected for review, even those whose proposed labels were withdrawn. Both runs used seed 42, batches of 8, and 240 AdamW updates at an initial learning rate of \(5\times10^{-4}\). They shared the aspect list derived from training data and used greedy decoding with at most 80 new tokens.
 
-Development pilots used preliminary labels. We froze the final annotations
-and the checkpoint-selection rule before scoring the test split. Each final
-pair used the original baseline checkpoint and a supplemented model trained
-on the final labels. We reused an existing supplemented checkpoint only if its
-training data matched the final version. Both models used the same
-training-derived aspect inventory and greedy decoding with up to 80 new
-tokens. Test scoring covered 911 sentences from 185 Amazon reviews, 894
-sentences from 185 Coursera reviews and 991 sentences from 186 hotel reviews.
-An independent scoring check reconstructed these 2,796 test rows from XML,
-matched sentence identifiers, texts and reference labels, and reparsed the
-saved generations. Its TP, FP and FN totals agreed with the recorded results.
-\expTwoLink.
+The early development runs used preliminary labels. Before test scoring, we finalized the labels and decided which checkpoints to compare. We kept the original-label checkpoint and paired it with the model trained on the final labels. We reused a supplemented checkpoint only when its training data matched the final version.
 
-\subsection{Results on the full test partitions}
+\subsection{How much did the test scores change?}
+\textbf{Coursera showed the clearest gain.} With additional labels, F1 rose from 15.99\% to 20.01\%. The model found 18 more reference quadruples and produced 165 fewer false positives. F1 changed by smaller amounts on Amazon Fine Foods and Hotels.
+
 \begin{table}[H]
- \centering\small
+ \centering
+ \setlength{\tabcolsep}{4pt}
  \caption[Experiment 2: original and supplemented labels]{Experiment 2.
  Paraphrase T5-small on the full review-level test sets, seed 42. The two
  rows for each domain share the same test references.}
@@ -655,18 +561,17 @@ saved generations. Its TP, FP and FN totals agreed with the recorded results.
  \end{tabular}
 \end{table}
 
+We scored 911 sentences from 185 Amazon reviews, 894 from 185 Coursera reviews, and 991 from 186 hotel reviews. A separate scoring check reconstructed all 2,796 test sentences from XML, verified their identifiers, text, and references, then parsed the saved predictions again. It reproduced the TP, FP, and FN totals. \expTwoLink.
+
 \clearpage
-\subsection{Paired changes and uncertainty}
-We estimated uncertainty in the paired exact-F1 difference by resampling
-whole test reviews with replacement 4,000 times in each domain. Each draw
-uses the same reviews, with the same multiplicities, for both systems.
-We aggregate the sentence counts within the sampled reviews, recompute both
-F1 scores and subtract the original-label score from the supplemented-label
-score. Following the percentile method of Efron and Tibshirani~\cite[Sec.~13.3]{efron1993},
-we take the 2.5th and 97.5th percentiles of those paired differences as the interval endpoints.
+\subsection{How uncertain are those changes?}
+Coursera gained \textbf{4.02 F1 points}, with a 95\% interval of \textbf{1.80 to 6.16 points}. Both ends are above zero. The intervals for Amazon Fine Foods and Hotels include zero, so the direction of change is uncertain in those domains.
+
+To estimate each interval, we drew 4,000 samples of whole test reviews with replacement. In each draw, both models were scored on exactly the same reviews, including repetitions. We added up the counts, recalculated F1, and subtracted the original-label score from the supplemented-label score. The interval runs from the 2.5th to the 97.5th percentile of these differences~\cite[Sec.~13.3]{efron1993}.
 
 \begin{table}[H]
- \centering\small
+ \centering
+ \setlength{\tabcolsep}{4pt}
  \caption[Paired annotation effects and uncertainty]{Experiment 2.
  Changes with supplemented training labels. Intervals are paired 95\%
  review-bootstrap intervals in F1 points.}
@@ -682,13 +587,7 @@ we take the 2.5th and 97.5th percentiles of those paired differences as the inte
  \end{tabular}
 \end{table}
 
-Coursera shows the clearest gain. Precision rose by 6.06 points and recall
-by 2.25 points. On Amazon Fine Foods, the model gained 42 reference matches and lost 36, a net gain of six true
-positives alongside 33 additional false positives. Precision remained
-15.40\% to two decimal places. On Hotels, 53 fewer false positives improved
-precision, while the model lost 74 previous matches and gained 67 new matches,
-reducing recall from 28.86\% to 28.22\%. Both the Amazon and Hotels
-intervals include zero.
+On Coursera, precision rose by 6.06 points and recall by 2.25. On Amazon, the supplemented model gained 42 matches and lost 36. It produced 33 additional false positives, leaving precision at 15.40\% to two decimal places. On Hotels, it gained 67 matches, lost 74, and made 53 fewer false positives. Precision rose and recall fell from 28.86\% to 28.22\%.
 
 \begin{figure}[H]
 \centering
@@ -708,35 +607,36 @@ intervals include zero.
 \label{fig:interval}
 \end{figure}
 
-Identical wording can occur in distinct reviews. As a sensitivity check,
-we excluded test sentences whose text matched a supplemented training
-sentence after normalizing case and whitespace. This excluded one Amazon
-sentence, seven Coursera sentences and three Hotels sentences. The resulting
-F1 changes were \(+0.34\), \(+4.12\) and \(+0.10\) points, respectively.
-Table~\ref{tab:experiment-two} retains every held-out test sentence.
+Some reviews contain identical wording. As a check, we removed test sentences identical to a supplemented training sentence after normalizing case and whitespace. We removed one Amazon sentence, seven Coursera sentences, and three Hotels sentences. The F1 differences were then \(+0.34\), \(+4.12\), and \(+0.10\) points respectively. Table~\ref{tab:experiment-two} includes the full test sets.
 
 \clearpage
-\clearpage
-\section{T5-base and BART-base Comparison on OATS}
+
+\section{Which model scores higher when the data and output format are the same?}
 \label{sec:exp-three}
-We pair the six archived T5-base evaluations with six BART-base evaluations
-on the supplied OATS TXT splits (\texttt{provided\_split}). The comparison
-verifies the formulation, seed, split fingerprints, and test sample counts
-before computing the difference. Each difference is BART-base minus T5-base
-in percentage points, computed from unrounded exact-match F1.
+
+T5-base achieved higher exact-match F1 than BART-base in all six pairs at seed~42.
+Its smallest lead was on Coursera with GAS, where T5-base scored 11.10\% and
+BART-base scored 9.26\%, a difference of 1.84 F1 points. Its largest lead was
+on Amazon Fine Foods with GAS, where the scores were 22.66\% and 2.55\%,
+a difference of 20.11 points.
+
+Table~\ref{tab:experiment-three} compares the models on the original OATS TXT
+test sets. For each pair, we verified the output format, seed, split fingerprints
+and number of test sentences. The last column subtracts the unrounded T5-base
+F1 from the unrounded BART-base F1. A negative value means T5-base scored
+higher. Figure~\ref{fig:bart-t5} shows the same six comparisons.
 
 \begin{table}[H]
- \centering\small
- \setlength{\tabcolsep}{3pt}
- \caption[T5-base and BART-base test comparison]{Test precision, recall and
- exact-match F1 (\%) on the supplied TXT splits at seed 42.}
+ \centering
+ \setlength{\tabcolsep}{2.5pt}
+ \caption[T5-base and BART-base on the same test sentences]{Test precision (P), recall (R) and exact-match F1 (\%) at seed~42. The Test column counts sentences.}
  \label{tab:experiment-three}
  \input{materials/bart_vs_t5_rows.tex}
  \begin{tabular}{@{}llrrrrrrrr@{}}
  \toprule
  & & & \multicolumn{3}{c}{T5-base} & \multicolumn{3}{c}{BART-base} & \\
  \cmidrule(lr){4-6}\cmidrule(lr){7-9}
- Domain & Method & Test & P & R & F1 & P & R & F1 & $\Delta$F1 \\
+ Domain & Format & Test & P & R & F1 & P & R & F1 & $\Delta$F1 \\
  \midrule
  \BartComparisonRows
  \bottomrule
@@ -746,38 +646,33 @@ in percentage points, computed from unrounded exact-match F1.
 \begin{figure}[H]
  \centering
  \includegraphics[width=\linewidth]{materials/bart_vs_t5_seed42.pdf}
- \caption{Exact-match F1 by backbone, formulation and domain on the
- supplied TXT test splits, seed 42.}
+ \caption{Exact-match F1 for T5-base and BART-base by domain and output format on the original TXT test sets, seed~42.}
  \label{fig:bart-t5}
 \end{figure}
 
-\input{materials/bart_vs_t5_discussion.tex}
+\section{Why can a model recognize praise and still lose the exact match?}
 
-\section{Error analysis and discussion}
+Consider the Coursera test sentence \emph{This was a fantastic class}
+(review 1585, sentence 0). Both T5-small models identified the aspect
+\emph{course general}, the opinion word \emph{fantastic} and the positive
+sentiment. The model trained on the original labels returned \texttt{NULL}
+for the target. The model trained on the supplemented labels returned
+\emph{class}, the word used in the review. Only the second prediction matched all four fields.
 
-The Coursera test sentence \emph{This was a fantastic class} (review 1585,
-sentence 0) illustrates what the exact score measures. Both models predicted
-the reference aspect \emph{course general}, opinion \emph{fantastic} and
-positive sentiment. The original-label model generated an implicit target
-(\texttt{NULL}). The supplemented model generated \emph{class}, matching
-the annotated target and recovering the quadruple. Another source of change
-was prediction on sentences with empty references. The Coursera model
-produced 171 false positives on such sentences with the original labels
-and 125 with supplementation. This accounts for 46 of the net reduction of
-165 false positives.
+The labels also affected how often the model extracted an opinion from a
+sentence with an empty reference. On those Coursera sentences, false positives
+fell from 171 to 125. This accounts for 46 of the overall reduction of 165.
 
-The dashboard uses the aspect and sentiment fields when aggregating
-predictions. A second diagnostic projects each quadruple down to those two
-fields and computes micro-F1 within the same test sentences.
-Table~\ref{tab:projected} shows that the Hotels pair score increased even
-though exact F1 barely moved. On Amazon it fell despite a small increase in
-exact F1. An incorrect target or opinion span can cost an exact match while
-leaving an aspect--sentiment pair intact. These sentence-level counts do
-not directly measure error in review-level dashboard percentages.
+What happens if we score just the aspect and sentiment? For the course review example
+above, both predictions receive credit. Table~\ref{tab:projected} applies this
+rule to all test sentences. On Hotels, the two-field F1 rose from 50.71\% to
+52.23\%, while exact F1 changed by only 0.11 points. On Amazon Fine Foods,
+the two-field score fell despite a small rise in exact F1. These scores describe
+individual sentences. The dashboard percentages count whole reviews.
 
 \begin{table}[H]
-\centering\small
-\caption[Aspect--sentiment pair diagnostic]{Experiment 2. Sentence-level micro-F1 (\%) for aspect--sentiment pairs, ignoring the target and opinion spans.}
+\centering
+\caption[F1 for aspect and sentiment together]{Experiment 2. Sentence-level micro-F1 (\%) when matching only the aspect and sentiment.}
 \label{tab:projected}
 \begin{tabular}{@{}lrr@{}}
 \toprule
@@ -790,93 +685,83 @@ Hotels            & 50.71 & 52.23 \\
 \end{tabular}
 \end{table}
 
-\section{Limitations}
+\section{How far do these results generalize?}
 
-The intervals in Table~\ref{tab:paired-effects} quantify variation across
-test reviews for one trained pair per domain. Independent training seeds
-would be needed to estimate variation from model training. AI adjudicated
-the proposed additions. Their agreement with independent human annotators
-remains unknown, particularly for ambiguous targets and opinion boundaries.
-The annotation experiment and the backbone comparison differ in training
-data, model size and training budget. The effect associated with additional annotations is the
-within-domain difference in Table~\ref{tab:paired-effects}. Table~\ref{tab:experiment-one}
-answers the question about target representation with T5-base. The backbone
-ranking in Table~\ref{tab:experiment-three} is specific to the supplied TXT
-splits and one training seed.
+Each experiment answers a different question. Compare GAS and Paraphrase
+within each domain in Table~\ref{tab:experiment-one}, where both use T5-base.
+For the effect of adding labels, compare the two T5-small runs within the
+same domain in Table~\ref{tab:paired-effects}. Their intervals show how the
+measured F1 change varies when whole test reviews are resampled. For the
+choice of base model, compare T5-base and BART-base on the same TXT split
+and output format in Table~\ref{tab:experiment-three}. Across experiments,
+the models, data splits and training budgets differ.
 
-\chapter{Conclusion and Future Work}
-\section{Findings}
-The choice of output format mattered even with the same T5-base backbone.
-On the supplied TXT test splits, GAS led on Amazon Fine Foods, and
-Paraphrase led on Coursera and Hotels. Neither format led in every domain.
+\chapter{Conclusions and next steps}
+\section{Three answers from the experiments}
 
-Adding reviewed training labels had its clearest effect on Coursera.
-The Paraphrase T5-small model recovered more annotated quadruples while
-producing fewer false positives. Amazon traded more false positives for
-higher recall. Hotels made fewer predictions and recovered fewer reference
-quadruples overall. The review-bootstrap intervals for both domains include zero. These two
-small changes leave the direction of improvement uncertain at this training seed.
+\textbf{Which output format worked better?} With T5-base, GAS scored higher
+on food reviews. Paraphrase scored higher on course and hotel reviews.
 
-\input{materials/bart_vs_t5_abstract.tex}
+\textbf{Did adding training labels help?} On Coursera, where the gain was clearest,
+Paraphrase T5-small found 18 more reference quadruples and produced 165 fewer
+false positives, raising F1 from 15.99\% to 20.01\%. On Amazon, the model
+found more reference quadruples but also made more incorrect predictions.
+On Hotels, it made fewer incorrect predictions but missed more reference
+quadruples. The F1 changes in both domains were small and their review-based
+intervals included zero.
 
-\section{Future work}
-Independent annotators could label a blinded sample containing both audited
-sentences and other empty training sentences. Comparing their decisions on
-aspect category and span boundaries would test the quality of the additions
-and help estimate how often the candidate search missed a label. Repeating
-the paired training runs at several seeds would then measure whether the
-observed Coursera gain persists across training runs. For the dashboard,
-a further test could compare predicted review-level aspect sentiment shares
-with the OATS review annotations.
+\textbf{Which base model scored higher?} With data and output format held fixed,
+T5-base achieved higher exact-match F1 than BART-base in all six pairs at seed~42.
+
+\section{What should we test next?}
+
+\textbf{Which opinions did the label review miss?} Draw a sample of training
+sentences that still have empty labels and were outside the initial review.
+Checking this sample for missing opinions would help estimate how often the
+original search overlooked an annotation.
+
+\textbf{How accurate are the dashboard percentages?} For each aspect, calculate
+the shares of positive, negative, neutral and conflict reviews using the OATS
+review-level annotations. Compare these shares with the dashboard percentages
+for the same reviews to measure the size and direction of any differences.
+
+\section{Team Contributions}
+
+\textbf{Trần Quang Trọng (20235565) --- 25\%.} Built the pipeline for loading and standardizing the OATS data. Designed the label supplementation experiment and compared the two T5-small models trained on the original and supplemented labels.
+
+\textbf{Hoàng Văn Nhân (20235542) --- 25\%.} Built the prediction API and the review analysis interface. Developed the aspect-level sentiment dashboard and tested in the browser how it groups sentence predictions from the same review.
+
+\textbf{Lê Nguyễn Phước Thành (20235561) --- 25\%.} Trained and evaluated T5-base and BART-base with the GAS and Paraphrase formats across all three domains. Compiled the test scores and produced the chart comparing the six T5--BART pairs.
+
+\textbf{Nguyễn Đức Mạnh (20235525) --- 25\%.} Analyzed extraction errors by comparing model predictions with the reference annotations. Selected examples and explained why a prediction can identify the correct sentiment yet miss the exact match across all four fields.
 
 \clearpage
 \phantomsection\addcontentsline{toc}{chapter}{References}
 \bibliographystyle{plain}
 \bibliography{references}
 \appendix
-\chapter{Source Code and Evaluation Records}\label{app:artifacts}
-\section*{Source code}
-\repoLink. The shared project implements data preparation, GAS and
-Paraphrase serialization, training, metrics, the prediction API and the
-dashboard. The upstream dataset revision used throughout is
-\href{https://github.com/RiTUAL-MBZUAI/OATS-ABSA/tree/2089631462f06fc0d0ac07186fa65236e19784ce}{OATS revision \texttt{2089631}}.
+\chapter{Where can readers find the code and check the results?}\label{app:artifacts}
 
-\section*{Experiment 1\enspace /\enspace Output representation}
-The \expOneLink{} lists the six T5-base runs, selected epochs and test counts for each domain. The training and evaluation code for
-these runs is pinned to
-\href{https://github.com/Trong-eng/Generative-Aspect-Based-Sentiment-Analysis-on-OATS/tree/8a6e20cb880ad8749370a48a6d8b53a19a75aa2b}{revision \texttt{8a6e20c}}.
-Table~\ref{tab:experiment-one} gives the test metrics in English.
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}p{0.42\linewidth}@{}}
+\toprule
+What would you like to check? & Where to look \\
+\midrule
+Data preparation, training, scoring, API and dashboard & \repoLink \\
+GAS and Paraphrase on the same test sentences & \expOneLink \\
+Test scores with original and supplemented labels & \href{https://github.com/Trong-eng/Generative-Aspect-Based-Sentiment-Analysis-on-OATS/blob/471a6d0bdf48c4f7614d07e017f2ca4bd198d819/report/final-report/materials/final_test_results.json}{Experiment 2 results (JSON)} \\
+Each T5-base and BART-base comparison & \href{https://github.com/Trong-eng/Generative-Aspect-Based-Sentiment-Analysis-on-OATS/tree/471a6d0bdf48c4f7614d07e017f2ca4bd198d819/report/results/bart_vs_t5_seed42}{Six paired evaluation records} \\
+\bottomrule
+\end{tabularx}
 
-\section*{Experiment 2\enspace /\enspace Additional training annotations}
-Table~\ref{tab:experiment-two} contains the full-test scores, and
-Table~\ref{tab:paired-effects} contains the changes and review-bootstrap
-intervals. The underlying records are available in the PDF reader's
-\emph{Attachments} panel and in the \texttt{materials/} folder of the LaTeX source package.
+\section*{How can readers reproduce the tables?}
+All experiments use \href{https://github.com/RiTUAL-MBZUAI/OATS-ABSA/tree/2089631462f06fc0d0ac07186fa65236e19784ce}{OATS revision \texttt{2089631}}.
 
-\textbf{\href{https://github.com/Trong-eng/Generative-Aspect-Based-Sentiment-Analysis-on-OATS/blob/471a6d0bdf48c4f7614d07e017f2ca4bd198d819/report/final-report/materials/final_test_results.json}{\nolinkurl{final_test_results.json}}}\par
-Per-domain test counts, unrounded scores, confidence intervals, training
-settings and SHA-256 fingerprints identify the runs behind the tables.
+\textbf{Experiment 1.} The evaluation record lists the selected epoch and test counts for each of the six T5-base runs in Table~\ref{tab:experiment-one}. It uses the \href{https://github.com/Trong-eng/Generative-Aspect-Based-Sentiment-Analysis-on-OATS/tree/8a6e20cb880ad8749370a48a6d8b53a19a75aa2b}{training and scoring code at \texttt{8a6e20c}}.
 
-\textbf{\nolinkurl{label-study-8447b6e.zip}}\par
-The archive contains the training and scoring scripts, the final annotations
-and their rationales, tests and experiment notes. Extract it over
-\href{https://github.com/Trong-eng/Generative-Aspect-Based-Sentiment-Analysis-on-OATS/tree/1789d28cdf99c9950cdf4eacd93b18d8fd6375dc}{project revision \texttt{1789d28}}
-to reconstruct the source at revision \texttt{8447b6e}.
+\textbf{Experiment 2.} Open the PDF's \emph{Attachments} panel or the source package's \texttt{materials/} folder. The file \nolinkurl{final_test_results.json} gives the counts, unrounded scores, intervals, settings and SHA-256 fingerprints behind Tables~\ref{tab:experiment-two} and~\ref{tab:paired-effects}. The archive \nolinkurl{label-study-8447b6e.zip} contains the scripts, tests, experiment notes and reasons for the final labels. Extract it over \href{https://github.com/Trong-eng/Generative-Aspect-Based-Sentiment-Analysis-on-OATS/tree/1789d28cdf99c9950cdf4eacd93b18d8fd6375dc}{project revision \texttt{1789d28}} to reconstruct revision \texttt{8447b6e}.
 
-\section*{Experiment 3\enspace /\enspace Model backbones}
-The \href{https://github.com/Trong-eng/Generative-Aspect-Based-Sentiment-Analysis-on-OATS/tree/471a6d0bdf48c4f7614d07e017f2ca4bd198d819/configs}{experiment configurations},
-\href{https://github.com/Trong-eng/Generative-Aspect-Based-Sentiment-Analysis-on-OATS/tree/471a6d0bdf48c4f7614d07e017f2ca4bd198d819/report/results/bart_vs_t5_seed42}{six comparison records},
-and \href{https://github.com/Trong-eng/Generative-Aspect-Based-Sentiment-Analysis-on-OATS/blob/471a6d0bdf48c4f7614d07e017f2ca4bd198d819/experiments/bart_report.py}{plotting script}
-accompany the source. The LaTeX package includes copies of the comparison
-records, the plotting script and its command in the README, and the
-generated chart and table. The test metrics are in Table~\ref{tab:experiment-three}.
+\textbf{Experiment 3.} The six records give the test scores in Table~\ref{tab:experiment-three}. The repository includes the \href{https://github.com/Trong-eng/Generative-Aspect-Based-Sentiment-Analysis-on-OATS/tree/471a6d0bdf48c4f7614d07e017f2ca4bd198d819/configs}{training configurations} and \href{https://github.com/Trong-eng/Generative-Aspect-Based-Sentiment-Analysis-on-OATS/blob/471a6d0bdf48c4f7614d07e017f2ca4bd198d819/experiments/bart_report.py}{plotting script}. The source package includes the records, the script and the command to regenerate the chart and table.
 
-\section*{A label decision in context}
-The Hotels training sentence \emph{If you don't like hard beds then this is
-not the place for you.} (review 481, sentence 1) could be read as a statement
-of preference. The preceding sentence explicitly calls the beds hard, and
-the following sentence compares them to concrete. Based on this context the
-AI review retained \emph{beds} as the target and \emph{hard} as a negative
-opinion in the \texttt{room\_amenities quality} category. The decision file links both neighboring
-sentences so a human reviewer can revisit the judgment.
+\section*{Why read the surrounding sentences?}
+A hotel guest wrote \emph{“If you don't like hard beds then this is not the place for you.”} (review 481, sentence 1). Read alone, the sentence could express a preference. The preceding sentence calls the beds hard, and the next compares them to concrete. On that evidence, the AI-assisted review kept \emph{beds} as the target and \emph{hard} as a negative opinion about \texttt{room\_amenities quality}. The annotation record points to both neighboring sentences.
 \end{document}

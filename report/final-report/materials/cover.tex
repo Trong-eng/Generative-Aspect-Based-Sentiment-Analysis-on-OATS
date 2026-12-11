@@ -1,0 +1,29 @@
+\newcommand{\reportcover}[6]{%
+  \thispagestyle{empty}%
+  \begingroup
+  \centering
+  \setlength{\parskip}{0pt}%
+  \parbox[c][19mm][c]{\linewidth}{%
+    \centering\fontsize{24}{26}\selectfont\bfseries #2\par}\par
+  \vspace{3mm}%
+  {\fontsize{20}{24}\selectfont\bfseries #3\par}%
+  \vspace{14mm}%
+  \includegraphics[height=78mm]{#1}\par
+  \vspace{13mm}%
+  {\fontsize{17}{20}\selectfont\bfseries Web mining - IT4868E\par}%
+  \vspace{12mm}%
+  {\color{black!75}\rule{\linewidth}{0.5pt}\par}%
+  \vspace{15mm}%
+  {\fontsize{17}{21}\selectfont\bfseries #4\par}%
+  \vspace{2mm}%
+  {\fontsize{15}{18}\selectfont\textbf{#5:} Nguyen Kiem Hieu\par}%
+  \vspace{11mm}%
+  {\fontsize{15}{18}\selectfont\bfseries #6:\par}%
+  \vspace{3mm}%
+  {\fontsize{13}{19}\selectfont
+    Trần Quang Trọng -- 20235565\\
+    Hoàng Văn Nhân -- 20235542\\
+    Lê Nguyễn Phước Thành -- 20235561\\
+    Nguyễn Đức Mạnh -- 20235525\par}%
+  \endgroup
+}
