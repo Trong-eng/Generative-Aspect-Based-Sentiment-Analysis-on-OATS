@@ -7,9 +7,17 @@ interface DomainModelFieldsProps {
   onDomainChange: (domain: Domain) => void;
   onModelTypeChange: (modelType: ModelType) => void;
   disabled?: boolean;
+  modelDisabled?: boolean;
 }
 
-export function DomainModelFields({ domain, modelType, onDomainChange, onModelTypeChange, disabled }: DomainModelFieldsProps) {
+export function DomainModelFields({
+  domain,
+  modelType,
+  onDomainChange,
+  onModelTypeChange,
+  disabled,
+  modelDisabled,
+}: DomainModelFieldsProps) {
   const ids = { domain: useId(), model: useId() };
   return (
     <div className="field-row">
@@ -35,7 +43,7 @@ export function DomainModelFields({ domain, modelType, onDomainChange, onModelTy
           id={ids.model}
           name="model_type"
           value={modelType}
-          disabled={disabled}
+          disabled={disabled || modelDisabled}
           onChange={(event) => onModelTypeChange(event.target.value as ModelType)}
         >
           {MODEL_TYPES.map((value) => (

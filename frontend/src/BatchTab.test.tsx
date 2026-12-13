@@ -1,4 +1,4 @@
-import { render, screen, within } from "@testing-library/react";
+import { act, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import sampleCsv from "../public/samples/hotels_reviews_sample.csv?raw";
@@ -30,6 +30,15 @@ function aspectRow(name: string) {
   return screen.getByRole("button", { name }).closest("tr")!;
 }
 
+function domainPredictions(aspect: string) {
+  const records = Array.from({ length: 20 }, (_, index) => ({
+    review_id: String(index),
+    text: "It was disappointing.",
+    predicted_quadruples: [{ target: "NULL", aspect, opinion: "disappointing", sentiment: "negative" }],
+  }));
+  return new Response(records.map((record) => JSON.stringify(record)).join("\n"));
+}
+
 describe("tabs", () => {
   it("switches with click and arrow keys and keeps each tab's state", async () => {
     render(<App service={createMockPredictionService({ delayMs: 0 })} />);
@@ -51,6 +60,101 @@ describe("tabs", () => {
 });
 
 describe("review file dashboard", () => {
+  it("loads the selected domain's saved predictions on Analyze", async () => {
+    const fetchDataset = vi.spyOn(globalThis, "fetch")
+      .mockResolvedValueOnce(domainPredictions("rooms cleanliness"))
+      .mockResolvedValueOnce(domainPredictions("course quality"));
+    const service = createMockPredictionService({ delayMs: 0 });
+    const predict = vi.spyOn(service, "predictBatch");
+    render(<App service={service} />);
+    const user = await openBatchTab();
+    const panel = within(screen.getByRole("tabpanel", { name: "Review file & dashboard" }));
+
+    expect(panel.getByLabelText("Domain")).toHaveValue("hotels");
+    await user.click(panel.getByRole("button", { name: "Analyze" }));
+    expect(await panel.findByRole("rowheader", { name: "rooms cleanliness" })).toBeVisible();
+    await user.selectOptions(panel.getByLabelText("Domain"), "coursera");
+    expect(panel.queryByRole("rowheader", { name: "rooms cleanliness" })).toBeNull();
+    expect(fetchDataset).toHaveBeenCalledTimes(1);
+    await user.click(panel.getByRole("button", { name: "Analyze" }));
+
+    expect(await panel.findByRole("rowheader", { name: "course quality" })).toBeVisible();
+    expect(panel.getByRole("region", { name: "Aspect dashboard" })).toHaveTextContent("Coursera reviews · Paraphrase-T5 predictions");
+    expect(panel.queryByRole("region", { name: "Model evaluation" })).toBeNull();
+    expect(panel.queryByText(/^(Precision|Recall|Exact-match F1|Invalid generations)$/i)).toBeNull();
+    expect(panel.queryByRole("rowheader", { name: "rooms cleanliness" })).toBeNull();
+    expect(fetchDataset.mock.calls.map(([url]) => String(url))).toEqual([
+      "/samples/domains/hotels.jsonl",
+      "/samples/domains/coursera.jsonl",
+    ]);
+    expect(predict).not.toHaveBeenCalled();
+  });
+
+  it("uses the new domain's dataset after analyzing a custom upload", async () => {
+    const fetchDataset = vi.spyOn(globalThis, "fetch").mockResolvedValueOnce(domainPredictions("food quality"));
+    render(<App service={createMockPredictionService({ delayMs: 0 })} />);
+    const user = await openBatchTab();
+    await uploadAndAnalyze(user, file("my-reviews.csv", sampleCsv));
+    expect(await screen.findByRole("rowheader", { name: "rooms cleanliness" })).toBeVisible();
+    expect(fetchDataset).not.toHaveBeenCalled();
+
+    const panel = within(screen.getByRole("tabpanel", { name: "Review file & dashboard" }));
+    await user.selectOptions(panel.getByLabelText("Domain"), "amazon_ff");
+    expect(panel.getByLabelText("Reviews file")).toHaveValue("");
+    await user.click(panel.getByRole("button", { name: "Analyze" }));
+
+    expect(await panel.findByRole("rowheader", { name: "food quality" })).toBeVisible();
+    expect(panel.queryByRole("rowheader", { name: "rooms cleanliness" })).toBeNull();
+    expect(fetchDataset.mock.calls[0]![0]).toBe("/samples/domains/amazon_ff.jsonl");
+  });
+
+  it("waits for a GAS predictions file and ignores a late Paraphrase dataset", async () => {
+    let finishParaphrase!: (response: Response) => void;
+    const paraphraseResponse = new Promise<Response>((resolve) => { finishParaphrase = resolve; });
+    const fetchDataset = vi.spyOn(globalThis, "fetch").mockReturnValueOnce(paraphraseResponse);
+    const service = createMockPredictionService({ delayMs: 0 });
+    const predict = vi.spyOn(service, "predictBatch");
+    render(<App service={service} />);
+    const user = await openBatchTab();
+    const panel = within(screen.getByRole("tabpanel", { name: "Review file & dashboard" }));
+    const model = panel.getByLabelText("Model");
+
+    expect(model).toHaveValue("paraphrase");
+    await user.click(panel.getByRole("button", { name: "Analyze" }));
+    await user.selectOptions(model, "gas");
+    expect(panel.getByRole("button", { name: "Analyze" })).toBeDisabled();
+    expect(panel.getByLabelText("Reviews file")).toBeEnabled();
+    expect(panel.getAllByText(/GAS-T5/).some((node) => /prediction/i.test(node.textContent ?? ""))).toBe(true);
+    expect(panel.queryByRole("region", { name: "Model evaluation" })).toBeNull();
+    await act(async () => {
+      finishParaphrase(domainPredictions("rooms cleanliness"));
+    });
+    expect(panel.queryByRole("rowheader", { name: "rooms cleanliness" })).toBeNull();
+    expect(panel.getByRole("button", { name: "Analyze" })).toBeDisabled();
+    const predictions = await domainPredictions("rooms comfort").text();
+    await uploadAndAnalyze(user, file("gas_hotels.jsonl", predictions));
+    expect(await panel.findByRole("rowheader", { name: "rooms comfort" })).toBeVisible();
+    expect(panel.queryByRole("region", { name: "Model evaluation" })).toBeNull();
+    expect(fetchDataset.mock.calls.map(([url]) => String(url))).toEqual(["/samples/domains/hotels.jsonl"]);
+    expect(predict).not.toHaveBeenCalled();
+  });
+
+  it("lets the user retry Analyze after the domain dataset fails to load", async () => {
+    const fetchDataset = vi.spyOn(globalThis, "fetch")
+      .mockResolvedValueOnce(new Response(null, { status: 503 }))
+      .mockResolvedValueOnce(domainPredictions("rooms comfort"));
+    render(<App service={createMockPredictionService({ delayMs: 0 })} />);
+    const user = await openBatchTab();
+    const panel = within(screen.getByRole("tabpanel", { name: "Review file & dashboard" }));
+
+    await user.click(panel.getByRole("button", { name: "Analyze" }));
+    expect(await panel.findByRole("alert")).toHaveTextContent("Paraphrase-T5");
+    await user.click(panel.getByRole("button", { name: "Analyze" }));
+    expect(await panel.findByRole("rowheader", { name: "rooms comfort" })).toBeVisible();
+    expect(panel.queryByRole("alert")).toBeNull();
+    expect(fetchDataset).toHaveBeenCalledTimes(2);
+  });
+
   it("analyzes the sample file in mock mode and highlights the most negative aspect", async () => {
     render(<App service={createMockPredictionService({ delayMs: 0 })} />);
     const user = await openBatchTab();
@@ -145,6 +249,8 @@ describe("review file dashboard", () => {
     await uploadAndAnalyze(user, file("predictions.jsonl", lines.join("\n")));
 
     expect(await screen.findByText(/Using the predictions included in the uploaded file/)).toBeInTheDocument();
+    const panel = within(screen.getByRole("tabpanel", { name: "Review file & dashboard" }));
+    expect(panel.getByLabelText("Model")).toBeDisabled();
     expect(screen.getByTestId("weakest-aspect")).toHaveTextContent("100% of the 3 reviews");
     expect(spy).not.toHaveBeenCalled();
   });

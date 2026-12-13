@@ -42,7 +42,7 @@ export function App({ service }: { service: PredictionService }) {
           <p className="muted">Extract (target, aspect, opinion, sentiment) quadruples from reviews.</p>
         </div>
         {service.mode === "mock" ? (
-          <span className="mode-badge mode-mock">Mock mode — sample outputs, not model predictions</span>
+          <span className="mode-badge mode-mock">Text input · Mock mode</span>
         ) : (
           <span className="mode-badge mode-api">API mode</span>
         )}
@@ -81,7 +81,7 @@ export function App({ service }: { service: PredictionService }) {
       </main>
 
       <footer className="app-footer muted">
-        Research prototype. Model quality has not been evaluated here; no accuracy figures are shown.
+        OATS research prototype
       </footer>
     </div>
   );

@@ -151,6 +151,12 @@ UI hiện `message` (tối đa 300 ký tự) và `code`. Body không đúng shap
 
 ## Dashboard theo aspect
 
+Trong tab **Review file & dashboard**, chọn **Domain**, chọn **Paraphrase-T5** và bấm **Analyze** để xem cảm xúc theo khía cạnh và đọc review gốc. Để trình bày ví dụ Hotels bằng thao tác tải tệp, chọn [hotels.jsonl](public/samples/domains/hotels.jsonl) ở **Reviews file**, bấm **Analyze file** rồi đặt **Minimum reviews** bằng 20. Tệp dùng dự đoán từ thí nghiệm Paraphrase-T5-small của nhóm.
+
+Để xem dự đoán GAS-T5, chọn tệp `evaluation/predictions.jsonl` của lượt chạy GAS tương ứng. Nếu tệp thiếu `review_id` và `id`, mỗi dòng được tính riêng.
+
+Để xem dữ liệu riêng, chọn domain của tệp trước, chọn tệp ở **Reviews file**, rồi bấm **Analyze file**. Tệp có sẵn dự đoán dùng trực tiếp các bộ bốn trong tệp. Khi đổi domain, lần phân tích sau dùng kết quả của domain vừa chọn.
+
 ### Định dạng file
 
 | Định dạng | Nội dung |
@@ -184,7 +190,7 @@ UI hiện `message` (tối đa 300 ký tự) và `code`. Body không đúng shap
 - **Most negative aspect**: aspect có % tiêu cực cao nhất (trong số aspect đủ mẫu) kèm các lời chê phổ biến.
 - Bảng: % và số review cho Positive / Negative / Neutral / Conflict, thanh phân bố; sắp xếp theo % tiêu cực (mặc định), số review tiêu cực, số review nhắc tới, hoặc tên.
 - **Group by**: theo category đầy đủ (`rooms cleanliness`) hoặc theo entity (`rooms`) để nhìn tổng quan rồi đi sâu.
-- **Minimum reviews** (mặc định 3): ẩn aspect quá ít mẫu để tránh kết luận “100% tiêu cực” từ 1–2 review.
+- **Minimum reviews** chỉ hiển thị các khía cạnh có ít nhất số review đã nhập. Ngưỡng mặc định là 20 khi xem tập kiểm thử có sẵn và 3 khi xem tệp riêng.
 - Bấm tên aspect → top opinion tiêu cực/tích cực và review mẫu, lọc theo nhãn.
 - **Export CSV**: bảng đang hiện (số lượng, %, top opinion tiêu cực); ô bắt đầu bằng `= + - @` được vô hiệu hóa để Excel không chạy như công thức.
 
@@ -253,6 +259,6 @@ Chưa chạy với backend thật.
 ## Giới hạn hiện tại
 
 - Backend HTTP (`POST /predict`, `POST /predict/batch`) **không thuộc task này** và chưa tồn tại.
-- Chưa có kết quả huấn luyện/đánh giá; UI không hiển thị F1 hay số đo chất lượng. % trên dashboard khi dùng mô hình chỉ là **ước tính** — nên đo độ chính xác của cặp (aspect, sentiment) trước khi dùng để ra quyết định.
+- Tỷ lệ cảm xúc theo khía cạnh được tính trên các review có nhắc đến khía cạnh đó.
 - Mô hình học ở mức câu; mỗi dòng file được gửi nguyên văn. Review dài nhiều câu nên được tách câu (ở backend, hoặc tách sẵn trong file và dùng chung `review_id`).
 - Chỉ 3 domain (thực phẩm, khóa học, khách sạn), tiếng Anh, danh sách aspect cố định của OATS. Lĩnh vực hoặc ngôn ngữ khác cần gán nhãn và huấn luyện lại.

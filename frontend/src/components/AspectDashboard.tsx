@@ -17,8 +17,7 @@ interface AspectDashboardProps {
   rows: AnalyzedRow[];
   domain: Domain;
   modelType: ModelType;
-  /** Where the quadruples came from: the mock rules, the API model, or the uploaded file. */
-  source: "mock" | "api" | "file";
+  source: "mock" | "api" | "file" | "dataset";
 }
 
 function downloadCsv(content: string, fileName: string) {
@@ -40,6 +39,9 @@ function SourceNote({ source, domain, modelType }: Pick<AspectDashboardProps, "s
   }
   if (source === "file") {
     return <p className="notice">Using the predictions included in the uploaded file ({DOMAIN_LABELS[domain]}).</p>;
+  }
+  if (source === "dataset") {
+    return <p className="notice">{DOMAIN_LABELS[domain]} reviews · {MODEL_LABELS[modelType]} predictions</p>;
   }
   return (
     <p className="notice">
@@ -64,7 +66,7 @@ function DistributionBar({ stat }: { stat: AspectStat }) {
 export function AspectDashboard({ rows, domain, modelType, source }: AspectDashboardProps) {
   const [groupBy, setGroupBy] = useState<GroupBy>("category");
   const [sortKey, setSortKey] = useState<SortKey>("negative_share");
-  const [minReviewsInput, setMinReviewsInput] = useState("3");
+  const [minReviewsInput, setMinReviewsInput] = useState(source === "dataset" ? "20" : "3");
   const minReviews = Math.max(1, Math.floor(Number(minReviewsInput)) || 1);
   const [selected, setSelected] = useState<string | null>(null);
   const ids = { group: useId(), sort: useId(), min: useId() };
@@ -137,8 +139,8 @@ export function AspectDashboard({ rows, domain, modelType, source }: AspectDashb
               setSelected(null);
             }}
           >
-            <option value="category">Aspect category (e.g. rooms cleanliness)</option>
-            <option value="entity">Entity (e.g. rooms)</option>
+            <option value="category">Aspect category</option>
+            <option value="entity">Entity</option>
           </select>
         </div>
         <div className="field">
